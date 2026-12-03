@@ -6,7 +6,8 @@
 - Existing `/pole/:code` destinations and QR associations are unchanged. Active, non-archived pole pages link to registration; other statuses explain why they cannot accept new complaints.
 - Legacy `/complaint/register?poleId=CODE` remains supported.
 - Existing home, gallery, login and administrator routes remain in place.
-- `/track` supports privacy-limited lookup by reference and full registered mobile number. Administrator complaint management is a separate module.
+- `/track` supports privacy-limited lookup by reference and full registered mobile number.
+- Administrator management is now implemented; see [Administrator complaint management](admin-complaint-management.md).
 
 ## Database migration
 

@@ -74,6 +74,9 @@ router.post("/auth/logout", async (req, res): Promise<void> => {
 });
 
 // Any future administrative endpoint inherits server-side role checks.
-router.use("/admin", requireAdmin);
+router.use("/admin", (_req, res, next) => {
+  res.set({ "Cache-Control": "no-store, private", Pragma: "no-cache" });
+  next();
+}, requireAdmin);
 
 export default router;

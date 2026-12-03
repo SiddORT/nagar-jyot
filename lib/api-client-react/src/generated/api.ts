@@ -26,7 +26,13 @@ import type {
 
 import type {
   Admin,
+  AdminComplaintDetail,
+  AdminComplaintList,
+  AdminComplaintOptions,
+  AdminComplaintSummary,
+  AdminComplaintUpdate,
   ComplaintConfirmation,
+  ComplaintHistoryEvent,
   ComplaintLookupInput,
   ComplaintSubmission,
   ComplaintTracking,
@@ -34,6 +40,7 @@ import type {
   GetComplaintPoleOptions200,
   GetComplaintPoleOptionsParams,
   HealthStatus,
+  ListAdminComplaintsParams,
   ListPolesParams,
   LoginInput,
   Message,
@@ -158,6 +165,674 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getLookupComplaintMutationOptions(options), queryClient);
     }
+
+export const getGetAdminComplaintOptionsUrl = () => {
+
+
+
+
+  return `/api/admin/complaints/options`
+}
+
+export const getAdminComplaintOptions = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminComplaintOptions> => {
+
+  return customFetch<AdminComplaintOptions>(getGetAdminComplaintOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminComplaintOptionsQueryKey = () => {
+    return [
+    `/api/admin/complaints/options`
+    ] as const;
+    }
+
+
+export const getGetAdminComplaintOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminComplaintOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminComplaintOptions>>> = ({ signal }) => getAdminComplaintOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminComplaintOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminComplaintOptions>>>
+export type GetAdminComplaintOptionsQueryError = ErrorType<unknown>
+
+
+export function useGetAdminComplaintOptions<TData = Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintOptions<TData = Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintOptions<TData = Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetAdminComplaintOptions<TData = Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminComplaintOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminComplaintSummaryUrl = () => {
+
+
+
+
+  return `/api/admin/complaints/summary`
+}
+
+export const getAdminComplaintSummary = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminComplaintSummary> => {
+
+  return customFetch<AdminComplaintSummary>(getGetAdminComplaintSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminComplaintSummaryQueryKey = () => {
+    return [
+    `/api/admin/complaints/summary`
+    ] as const;
+    }
+
+
+export const getGetAdminComplaintSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminComplaintSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminComplaintSummary>>> = ({ signal }) => getAdminComplaintSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminComplaintSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminComplaintSummary>>>
+export type GetAdminComplaintSummaryQueryError = ErrorType<unknown>
+
+
+export function useGetAdminComplaintSummary<TData = Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintSummary<TData = Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintSummary<TData = Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetAdminComplaintSummary<TData = Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminComplaintSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminComplaintsUrl = (params?: ListAdminComplaintsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/complaints?${stringifiedParams}` : `/api/admin/complaints`
+}
+
+export const listAdminComplaints = async (params?: ListAdminComplaintsParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminComplaintList> => {
+
+  return customFetch<AdminComplaintList>(getListAdminComplaintsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminComplaintsQueryKey = (params?: ListAdminComplaintsParams,) => {
+    return [
+    `/api/admin/complaints`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminComplaintsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminComplaints>>, TError = ErrorType<unknown>>(params?: ListAdminComplaintsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminComplaints>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminComplaintsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminComplaints>>> = ({ signal }) => listAdminComplaints(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminComplaints>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminComplaintsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminComplaints>>>
+export type ListAdminComplaintsQueryError = ErrorType<unknown>
+
+
+export function useListAdminComplaints<TData = Awaited<ReturnType<typeof listAdminComplaints>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListAdminComplaintsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminComplaints>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminComplaints>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminComplaints>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminComplaints<TData = Awaited<ReturnType<typeof listAdminComplaints>>, TError = ErrorType<unknown>>(
+ params?: ListAdminComplaintsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminComplaints>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminComplaints>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminComplaints>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminComplaints<TData = Awaited<ReturnType<typeof listAdminComplaints>>, TError = ErrorType<unknown>>(
+ params?: ListAdminComplaintsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminComplaints>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListAdminComplaints<TData = Awaited<ReturnType<typeof listAdminComplaints>>, TError = ErrorType<unknown>>(
+ params?: ListAdminComplaintsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminComplaints>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminComplaintsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminComplaintUrl = (reference: string,) => {
+
+
+
+
+  return `/api/admin/complaints/${reference}`
+}
+
+export const getAdminComplaint = async (reference: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminComplaintDetail> => {
+
+  return customFetch<AdminComplaintDetail>(getGetAdminComplaintUrl(reference),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminComplaintQueryKey = (reference: string,) => {
+    return [
+    `/api/admin/complaints/${reference}`
+    ] as const;
+    }
+
+
+export const getGetAdminComplaintQueryOptions = <TData = Awaited<ReturnType<typeof getAdminComplaint>>, TError = ErrorType<unknown>>(reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaint>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminComplaintQueryKey(reference);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminComplaint>>> = ({ signal }) => getAdminComplaint(reference, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: reference !== null && reference !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaint>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminComplaintQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminComplaint>>>
+export type GetAdminComplaintQueryError = ErrorType<unknown>
+
+
+export function useGetAdminComplaint<TData = Awaited<ReturnType<typeof getAdminComplaint>>, TError = ErrorType<unknown>>(
+ reference: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaint>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaint>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaint>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaint<TData = Awaited<ReturnType<typeof getAdminComplaint>>, TError = ErrorType<unknown>>(
+ reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaint>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaint>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaint>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaint<TData = Awaited<ReturnType<typeof getAdminComplaint>>, TError = ErrorType<unknown>>(
+ reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaint>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetAdminComplaint<TData = Awaited<ReturnType<typeof getAdminComplaint>>, TError = ErrorType<unknown>>(
+ reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaint>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminComplaintQueryOptions(reference,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminComplaintUrl = (reference: string,) => {
+
+
+
+
+  return `/api/admin/complaints/${reference}`
+}
+
+export const updateAdminComplaint = async (reference: string,
+    adminComplaintUpdate: AdminComplaintUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AdminComplaintDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminComplaintDetail>(getUpdateAdminComplaintUrl(reference),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminComplaintUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminComplaintMutationKey = () => ['updateAdminComplaint'] as const;
+
+export const getUpdateAdminComplaintMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminComplaint>>, TError,UpdateAdminComplaintMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminComplaint>>, TError,UpdateAdminComplaintMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminComplaintMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminComplaint>>, UpdateAdminComplaintMutationVariables> = (props) => {
+          const {reference,data} = props ?? {};
+
+          return  updateAdminComplaint(reference,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminComplaintMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminComplaint>>>
+    export type UpdateAdminComplaintMutationBody = BodyType<AdminComplaintUpdate>
+    export type UpdateAdminComplaintMutationError = ErrorType<void>
+    export type UpdateAdminComplaintMutationVariables = {reference: string;data: BodyType<AdminComplaintUpdate>}
+
+    export const useUpdateAdminComplaint = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminComplaint>>, TError,UpdateAdminComplaintMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminComplaint>>,
+        TError,
+        UpdateAdminComplaintMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminComplaintMutationOptions(options), queryClient);
+    }
+
+export const getGetAdminComplaintHistoryUrl = (reference: string,) => {
+
+
+
+
+  return `/api/admin/complaints/${reference}/history`
+}
+
+export const getAdminComplaintHistory = async (reference: string, options?: Parameters<typeof customFetch>[1]): Promise<ComplaintHistoryEvent[]> => {
+
+  return customFetch<ComplaintHistoryEvent[]>(getGetAdminComplaintHistoryUrl(reference),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminComplaintHistoryQueryKey = (reference: string,) => {
+    return [
+    `/api/admin/complaints/${reference}/history`
+    ] as const;
+    }
+
+
+export const getGetAdminComplaintHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError = ErrorType<unknown>>(reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminComplaintHistoryQueryKey(reference);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminComplaintHistory>>> = ({ signal }) => getAdminComplaintHistory(reference, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: reference !== null && reference !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminComplaintHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminComplaintHistory>>>
+export type GetAdminComplaintHistoryQueryError = ErrorType<unknown>
+
+
+export function useGetAdminComplaintHistory<TData = Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError = ErrorType<unknown>>(
+ reference: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintHistory<TData = Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError = ErrorType<unknown>>(
+ reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintHistory<TData = Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError = ErrorType<unknown>>(
+ reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetAdminComplaintHistory<TData = Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError = ErrorType<unknown>>(
+ reference: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminComplaintHistoryQueryOptions(reference,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminComplaintPhotoUrl = (reference: string,
+    attachmentId: number,) => {
+
+
+
+
+  return `/api/admin/complaints/${reference}/attachments/${attachmentId}`
+}
+
+export const getAdminComplaintPhoto = async (reference: string,
+    attachmentId: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetAdminComplaintPhotoUrl(reference,attachmentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminComplaintPhotoQueryKey = (reference: string,
+    attachmentId: number,) => {
+    return [
+    `/api/admin/complaints/${reference}/attachments/${attachmentId}`
+    ] as const;
+    }
+
+
+export const getGetAdminComplaintPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError = ErrorType<unknown>>(reference: string,
+    attachmentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminComplaintPhotoQueryKey(reference,attachmentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminComplaintPhoto>>> = ({ signal }) => getAdminComplaintPhoto(reference,attachmentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: reference !== null && reference !== undefined && attachmentId !== null && attachmentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminComplaintPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminComplaintPhoto>>>
+export type GetAdminComplaintPhotoQueryError = ErrorType<unknown>
+
+
+export function useGetAdminComplaintPhoto<TData = Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError = ErrorType<unknown>>(
+ reference: string,
+    attachmentId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintPhoto>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintPhoto>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintPhoto<TData = Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError = ErrorType<unknown>>(
+ reference: string,
+    attachmentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminComplaintPhoto>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminComplaintPhoto>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminComplaintPhoto<TData = Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError = ErrorType<unknown>>(
+ reference: string,
+    attachmentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetAdminComplaintPhoto<TData = Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError = ErrorType<unknown>>(
+ reference: string,
+    attachmentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminComplaintPhoto>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminComplaintPhotoQueryOptions(reference,attachmentId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetComplaintPoleOptionsUrl = (params?: GetComplaintPoleOptionsParams,) => {
   const normalizedParams = new URLSearchParams();

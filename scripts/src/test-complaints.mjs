@@ -7,6 +7,7 @@ import { db, pool, lightPoles, complaints, complaintAttachments, complaintPhotoS
 import { registerComplaint } from "../../artifacts/api-server/src/lib/complaints.ts";
 import { parseComplaint, validatePhoto } from "../../artifacts/api-server/src/lib/complaint-validation.ts";
 import { cleanupComplaintPhotos, photoStore } from "../../artifacts/api-server/src/lib/complaint-storage.ts";
+import { cleanupFixtureComplaints } from "./complaint-test-cleanup.mjs";
 const require = createRequire(new URL("../../artifacts/api-server/package.json", import.meta.url));
 const sharp = require("sharp");
 const { eq, inArray, sql } = require("drizzle-orm");
@@ -162,8 +163,7 @@ try {
       const cids=rows.map(x=>x.id);
       const attachments=await db.select().from(complaintAttachments).where(inArray(complaintAttachments.complaintId,cids));
       for (const a of attachments) if (!a.storageKey.startsWith("/test-private")) await photoStore.remove(a.storageKey);
-      await db.delete(complaintAttachments).where(inArray(complaintAttachments.complaintId,cids));
-      await db.delete(complaints).where(inArray(complaints.id,cids));
+      await cleanupFixtureComplaints(cids, ids);
     }
     await db.delete(lightPoles).where(inArray(lightPoles.id,ids));
   }

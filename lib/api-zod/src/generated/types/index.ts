@@ -7,13 +7,27 @@
  */
 
 export * from './admin';
+export * from './adminComplaintDetail';
+export * from './adminComplaintList';
+export * from './adminComplaintOptions';
+export * from './adminComplaintPole';
+export * from './adminComplaintRow';
+export * from './adminComplaintStatus';
+export * from './adminComplaintSummary';
+export * from './adminComplaintUpdate';
 export * from './adminRole';
+export * from './complaintCategory';
 export * from './complaintConfirmation';
 export * from './complaintConfirmationStatus';
+export * from './complaintHistoryEvent';
+export * from './complaintHistoryEventActorType';
+export * from './complaintHistoryEventType';
 export * from './complaintInput';
 export * from './complaintInputCategory';
 export * from './complaintInputPriority';
 export * from './complaintLookupInput';
+export * from './complaintPhotoMetadata';
+export * from './complaintPriority';
 export * from './complaintSubmission';
 export * from './complaintTracking';
 export * from './complaintTrackingStatus';
@@ -21,6 +35,8 @@ export * from './downloadPoleQrBulkParams';
 export * from './getComplaintPoleOptions200';
 export * from './getComplaintPoleOptionsParams';
 export * from './healthStatus';
+export * from './listAdminComplaintsParams';
+export * from './listAdminComplaintsSort';
 export * from './listPolesParams';
 export * from './loginInput';
 export * from './message';

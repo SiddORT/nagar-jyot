@@ -35,6 +35,168 @@ export interface ComplaintTracking {
   status: ComplaintTrackingStatus;
 }
 
+export type ComplaintCategory = typeof ComplaintCategory[keyof typeof ComplaintCategory];
+
+
+export const ComplaintCategory = {
+  Light_Not_Working: 'Light Not Working',
+  Light_Flickering: 'Light Flickering',
+  Dim_Light: 'Dim Light',
+  Pole_Damaged: 'Pole Damaged',
+  Exposed_Wiring: 'Exposed Wiring',
+  Pole_Missing: 'Pole Missing',
+  Other: 'Other',
+} as const;
+
+export type ComplaintPriority = typeof ComplaintPriority[keyof typeof ComplaintPriority];
+
+
+export const ComplaintPriority = {
+  Low: 'Low',
+  Medium: 'Medium',
+  High: 'High',
+  Emergency: 'Emergency',
+} as const;
+
+export type AdminComplaintStatus = typeof AdminComplaintStatus[keyof typeof AdminComplaintStatus];
+
+
+export const AdminComplaintStatus = {
+  Open: 'Open',
+  In_Progress: 'In Progress',
+  Resolved: 'Resolved',
+} as const;
+
+export interface WardOption {
+  name: string;
+  zone: string;
+}
+
+export interface AdminComplaintOptions {
+  zones: string[];
+  wards: WardOption[];
+  categories: string[];
+  priorities: string[];
+  statuses: string[];
+  teams: string[];
+}
+
+export interface AdminComplaintRow {
+  reference: string;
+  poleCode: string;
+  zone: string;
+  ward: string;
+  street: string;
+  category: ComplaintCategory;
+  priority: ComplaintPriority;
+  citizenName: string;
+  createdAt: string;
+  status: AdminComplaintStatus;
+  version: number;
+  /** @nullable */
+  assignedTeam: string | null;
+  /** @nullable */
+  resolvedAt: string | null;
+  /** @nullable */
+  resolvedBy: number | null;
+}
+
+export interface AdminComplaintSummary {
+  scope: string;
+  total: number;
+  open: number;
+  inProgress: number;
+  resolved: number;
+  emergency: number;
+  recent: AdminComplaintRow[];
+}
+
+export interface AdminComplaintList {
+  items: AdminComplaintRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface AdminComplaintPole {
+  poleCode: string;
+  zone: string;
+  ward: string;
+  street: string;
+  address: string;
+  /** @nullable */
+  latitude: number | null;
+  /** @nullable */
+  longitude: number | null;
+  operationalStatus: string;
+  archived: boolean;
+}
+
+export interface ComplaintPhotoMetadata {
+  id: number;
+  contentType: string;
+  width: number;
+  height: number;
+}
+
+export type AdminComplaintDetail = AdminComplaintRow & ({
+  remarks: string;
+  mobile: string;
+  /** @nullable */
+  email: string | null;
+  pole: AdminComplaintPole;
+  attachments: ComplaintPhotoMetadata[];
+});
+
+export type ComplaintHistoryEventType = typeof ComplaintHistoryEventType[keyof typeof ComplaintHistoryEventType];
+
+
+export const ComplaintHistoryEventType = {
+  submission: 'submission',
+  status: 'status',
+  priority: 'priority',
+  assignment: 'assignment',
+} as const;
+
+export type ComplaintHistoryEventActorType = typeof ComplaintHistoryEventActorType[keyof typeof ComplaintHistoryEventActorType];
+
+
+export const ComplaintHistoryEventActorType = {
+  citizen: 'citizen',
+  system: 'system',
+  administrator: 'administrator',
+} as const;
+
+export interface ComplaintHistoryEvent {
+  id: number;
+  type: ComplaintHistoryEventType;
+  /** @nullable */
+  oldValue: string | null;
+  /** @nullable */
+  newValue: string | null;
+  /** @nullable */
+  remarks: string | null;
+  actorName: string;
+  actorType: ComplaintHistoryEventActorType;
+  /** @nullable */
+  actorId: number | null;
+  createdAt: string;
+}
+
+export interface AdminComplaintUpdate {
+  /** @minimum 1 */
+  version: number;
+  status?: AdminComplaintStatus;
+  priority?: ComplaintPriority;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  assignedTeam?: string | null;
+  /** @maxLength 2000 */
+  remarks?: string;
+}
+
 export type ComplaintInputCategory = typeof ComplaintInputCategory[keyof typeof ComplaintInputCategory];
 
 
@@ -234,11 +396,6 @@ export interface PoleList {
   pageSize: number;
 }
 
-export interface WardOption {
-  name: string;
-  zone: string;
-}
-
 export interface PoleOptions {
   zones: string[];
   wards: WardOption[];
@@ -296,6 +453,55 @@ export interface Message {
 export interface HealthStatus {
   status: string;
 }
+
+export type ListAdminComplaintsParams = {
+/**
+ * @maxLength 200
+ */
+search?: string;
+/**
+ * @maxLength 200
+ */
+zone?: string;
+/**
+ * @maxLength 200
+ */
+ward?: string;
+category?: ComplaintCategory;
+priority?: ComplaintPriority;
+status?: AdminComplaintStatus;
+/**
+ * Inclusive UTC calendar day, YYYY-MM-DD
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+from?: string;
+/**
+ * Inclusive UTC calendar day, YYYY-MM-DD
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+to?: string;
+sort?: ListAdminComplaintsSort;
+/**
+ * @minimum 1
+ * @maximum 100000
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+pageSize?: number;
+};
+
+export type ListAdminComplaintsSort = typeof ListAdminComplaintsSort[keyof typeof ListAdminComplaintsSort];
+
+
+export const ListAdminComplaintsSort = {
+  newest: 'newest',
+  oldest: 'oldest',
+  priority_desc: 'priority_desc',
+  priority_asc: 'priority_asc',
+} as const;
 
 export type GetComplaintPoleOptionsParams = {
 /**

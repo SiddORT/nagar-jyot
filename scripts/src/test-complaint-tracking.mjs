@@ -8,6 +8,7 @@ import { db, pool, complaints, complaintAttachments, lightPoles } from "../../li
 import { registerComplaint } from "../../artifacts/api-server/src/lib/complaints.ts";
 import { parseComplaint } from "../../artifacts/api-server/src/lib/complaint-validation.ts";
 import { readTrackedComplaint } from "../../artifacts/api-server/src/lib/complaint-tracking.ts";
+import { cleanupFixtureComplaints } from "./complaint-test-cleanup.mjs";
 import { LookupComplaintResponse } from "../../lib/api-zod/src/index.ts";
 import app from "../../artifacts/api-server/src/app.ts";
 const require = createRequire(new URL("../../artifacts/api-server/package.json", import.meta.url));
@@ -118,21 +119,18 @@ try {
   // Unauthenticated /admin/* returns 401 even for missing routes: inspect the
   // mounted modules rather than misreporting that authorization response.
   const routes = readFileSync(new URL("../../artifacts/api-server/src/routes/index.ts", import.meta.url),"utf8");
-  check(!routes.includes("adminComplaints") && !routes.includes("admin-complaints"), "admin complaint module not mounted in this branch");
+  check(routes.includes("adminComplaints") || routes.includes("admin-complaints"), "admin complaint module remains mounted alongside private tracking");
   const select = db.select;
   try {
     db.select = () => { throw new Error(`private SQL ${credentials.mobile}`); };
     r = await lookup({reference:"CMP-1902-00001",mobile:"9876543210"},{ip:"192.0.2.3"});
     check(r.status === 503 && (await r.text()) === '{"error":"Lookup is temporarily unavailable. Please try again."}', "database failures return safe retry response");
   } finally { db.select = select; }
-  console.log(`PASS: ${checks} tracking privacy/verification checks. SKIP admin status lifecycle: endpoints and three-status database constraint are not available in this branch. No real complaints modified.`);
+  console.log(`PASS: ${checks} tracking privacy/verification checks. Run test-admin-tracking-compatibility.mjs for the persisted administrator lifecycle. No real complaints modified.`);
 } finally {
   if (pole) {
     const rows = await db.select({id:complaints.id}).from(complaints).where(eq(complaints.poleId,pole.id));
-    for (const row of rows) {
-      await db.delete(complaintAttachments).where(eq(complaintAttachments.complaintId,row.id));
-      await db.delete(complaints).where(eq(complaints.id,row.id));
-    }
+    await cleanupFixtureComplaints(rows.map(row => row.id), [pole.id]);
     await db.delete(lightPoles).where(eq(lightPoles.id,pole.id));
   }
   await new Promise(resolve => server.close(resolve));

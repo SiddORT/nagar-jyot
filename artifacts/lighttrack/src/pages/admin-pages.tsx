@@ -1,5 +1,47 @@
 import { Link, useLocation } from 'wouter';
-import { ArrowUpRight, Construction } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Construction } from 'lucide-react';
+import { useGetAdminComplaintSummary, getGetAdminComplaintSummaryQueryKey } from '@workspace/api-client-react';
+import { sameOrigin } from '@/lib/auth';
+import { SummaryCards, PriorityBadge, StatusBadge, QueryError, fmtDate, type SummaryKey } from '@/components/complaint/admin-complaint-ui';
+
+const AVAILABLE = ['/admin/light-poles', '/admin/complaints'];
+const cardHref = (k: SummaryKey) => k === 'total' ? '/admin/complaints' : k === 'emergency' ? '/admin/complaints?priority=Emergency'
+  : `/admin/complaints?status=${encodeURIComponent(k === 'open' ? 'Open' : k === 'inProgress' ? 'In Progress' : 'Resolved')}`;
+
+function ComplaintsOverview() {
+  const s = useGetAdminComplaintSummary({ query: { queryKey: getGetAdminComplaintSummaryQueryKey() }, request: sameOrigin });
+  return (
+    <section className="mt-8" aria-labelledby="complaints-overview">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="complaints-overview" className="text-base font-bold text-lt-black">Complaints</h3>
+        <Link href="/admin/complaints" data-testid="link-view-all-complaints" className="inline-flex items-center gap-1 text-sm font-semibold text-lt-black underline decoration-lt-orange underline-offset-4">
+          View All Complaints <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+      <div className="mt-4">
+        {s.isError ? <QueryError error={s.error} onRetry={() => s.refetch()} what="complaint summary" />
+          : <SummaryCards data={s.data} loading={s.isLoading} hrefFor={cardHref} />}
+      </div>
+      {!s.isError && (
+        <div className="mt-4 overflow-hidden rounded-xl border border-card-border bg-card">
+          <p className="border-b border-lt-light-silver px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-lt-support">Recent complaints</p>
+          {s.isLoading ? <div className="space-y-2 p-4">{[0, 1, 2].map((i) => <div key={i} className="h-9 animate-pulse rounded bg-lt-light-silver" />)}</div>
+            : !s.data?.recent.length ? <p className="px-4 py-8 text-center text-sm text-lt-support">No complaints have been registered yet.</p>
+            : <ul>{s.data.recent.map((r) => (
+              <li key={r.reference} className="border-t border-lt-light-silver first:border-t-0">
+                <Link href={`/admin/complaints/${encodeURIComponent(r.reference)}`} data-testid={`link-recent-${r.reference}`}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm hover:bg-lt-off-white focus-visible:outline-2 focus-visible:outline-lt-focus">
+                  <span className="font-mono text-xs font-medium text-lt-black">{r.reference}</span>
+                  <span className="min-w-0 flex-1 truncate text-lt-body">{r.category} · {r.ward}, {r.street}</span>
+                  <PriorityBadge value={r.priority} /><StatusBadge value={r.status} />
+                  <span className="w-full text-xs text-lt-support sm:w-auto">{fmtDate(r.createdAt, true)}</span>
+                </Link>
+              </li>))}</ul>}
+        </div>
+      )}
+    </section>
+  );
+}
 import { NAV } from '@/components/admin-shell';
 import { useAuth } from '@/lib/auth';
 
@@ -22,13 +64,15 @@ export function DashboardPage() {
         <p className="relative text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-orange">Administration portal</p>
         <h2 className="relative mt-3 font-serif text-2xl sm:text-3xl">Welcome, {admin?.name ?? 'Administrator'}</h2>
         <p className="relative mt-2 max-w-xl text-sm text-lt-inverse/75">
-          You are signed in to Nagarjyot. Operational modules are being built and will appear here as they become available.
+          You are signed in to Nagarjyot. Review incoming streetlight complaints and manage the pole registry. Further modules will appear here as they become available.
         </p>
       </section>
 
+      <ComplaintsOverview />
+
       <div className="mt-8 flex items-baseline justify-between">
         <h3 className="text-base font-bold text-lt-black">Modules</h3>
-        <span className="text-xs text-lt-support">1 available · {modules.length - 1} planned</span>
+        <span className="text-xs text-lt-support">{AVAILABLE.length} available · {modules.length - AVAILABLE.length} planned</span>
       </div>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map((m, i) => {
@@ -46,7 +90,7 @@ export function DashboardPage() {
                     <ArrowUpRight className="ml-auto h-4 w-4 text-lt-support opacity-0 transition group-hover:opacity-100" />
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-lt-support">{DESCRIPTIONS[m.href]}</span>
-                  {m.href === '/admin/light-poles'
+                  {AVAILABLE.includes(m.href)
                     ? <span className="mt-3 inline-flex rounded-full bg-success/10 px-2 py-0.5 text-[10.5px] font-semibold text-success-text">Available</span>
                     : <span className="mt-3 inline-flex rounded-full bg-warning/12 px-2 py-0.5 text-[10.5px] font-semibold text-warning-text">Not yet implemented</span>}
                 </span>

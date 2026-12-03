@@ -21,3 +21,4 @@ export * from "./auth";
 export * from "./light-poles";
 export * from "./complaints";
 export * from "./complaint-attachments";
+export * from "./complaint-history";

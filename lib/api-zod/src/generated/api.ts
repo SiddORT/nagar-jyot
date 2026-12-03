@@ -33,6 +33,239 @@ export const LookupComplaintResponse = zod.object({
 })
 
 
+export const GetAdminComplaintOptionsResponse = zod.object({
+  "zones": zod.array(zod.string()),
+  "wards": zod.array(zod.object({
+  "name": zod.string(),
+  "zone": zod.string()
+})),
+  "categories": zod.array(zod.string()),
+  "priorities": zod.array(zod.string()),
+  "statuses": zod.array(zod.string()),
+  "teams": zod.array(zod.string())
+})
+
+
+export const GetAdminComplaintSummaryResponse = zod.object({
+  "scope": zod.string(),
+  "total": zod.int(),
+  "open": zod.int(),
+  "inProgress": zod.int(),
+  "resolved": zod.int(),
+  "emergency": zod.int(),
+  "recent": zod.array(zod.object({
+  "reference": zod.string(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']),
+  "citizenName": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']),
+  "version": zod.int(),
+  "assignedTeam": zod.string().nullable(),
+  "resolvedAt": zod.coerce.date().nullable(),
+  "resolvedBy": zod.int().nullable()
+}))
+})
+
+
+export const listAdminComplaintsQuerySearchMax = 200;
+
+export const listAdminComplaintsQueryZoneMax = 200;
+
+export const listAdminComplaintsQueryWardMax = 200;
+
+export const listAdminComplaintsQueryFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAdminComplaintsQueryToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAdminComplaintsQuerySortDefault = `newest`;
+export const listAdminComplaintsQueryPageDefault = 1;
+export const listAdminComplaintsQueryPageMax = 100000;
+
+export const listAdminComplaintsQueryPageSizeDefault = 10;
+export const listAdminComplaintsQueryPageSizeMax = 50;
+
+
+
+export const ListAdminComplaintsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminComplaintsQuerySearchMax).optional(),
+  "zone": zod.coerce.string().max(listAdminComplaintsQueryZoneMax).optional(),
+  "ward": zod.coerce.string().max(listAdminComplaintsQueryWardMax).optional(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']).optional(),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']).optional(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']).optional(),
+  "from": zod.coerce.string().regex(listAdminComplaintsQueryFromRegExp).optional().describe('Inclusive UTC calendar day, YYYY-MM-DD'),
+  "to": zod.coerce.string().regex(listAdminComplaintsQueryToRegExp).optional().describe('Inclusive UTC calendar day, YYYY-MM-DD'),
+  "sort": zod.enum(['newest', 'oldest', 'priority_desc', 'priority_asc']).default(listAdminComplaintsQuerySortDefault),
+  "page": zod.coerce.number().int().min(1).max(listAdminComplaintsQueryPageMax).default(listAdminComplaintsQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminComplaintsQueryPageSizeMax).default(listAdminComplaintsQueryPageSizeDefault)
+})
+
+export const ListAdminComplaintsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "reference": zod.string(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']),
+  "citizenName": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']),
+  "version": zod.int(),
+  "assignedTeam": zod.string().nullable(),
+  "resolvedAt": zod.coerce.date().nullable(),
+  "resolvedBy": zod.int().nullable()
+})),
+  "total": zod.int(),
+  "page": zod.int(),
+  "pageSize": zod.int()
+})
+
+
+export const getAdminComplaintPathReferenceRegExp = new RegExp('^CMP-[0-9]{4}-[0-9]{5,}$');
+
+
+export const GetAdminComplaintParams = zod.object({
+  "reference": zod.coerce.string().regex(getAdminComplaintPathReferenceRegExp)
+})
+
+export const GetAdminComplaintResponse = zod.object({
+  "reference": zod.string(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']),
+  "citizenName": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']),
+  "version": zod.int(),
+  "assignedTeam": zod.string().nullable(),
+  "resolvedAt": zod.coerce.date().nullable(),
+  "resolvedBy": zod.int().nullable()
+}).and(zod.object({
+  "remarks": zod.string(),
+  "mobile": zod.string(),
+  "email": zod.string().nullable(),
+  "pole": zod.object({
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
+  "operationalStatus": zod.string(),
+  "archived": zod.boolean()
+}),
+  "attachments": zod.array(zod.object({
+  "id": zod.int(),
+  "contentType": zod.string(),
+  "width": zod.int(),
+  "height": zod.int()
+}))
+}))
+
+
+export const updateAdminComplaintPathReferenceRegExp = new RegExp('^CMP-[0-9]{4}-[0-9]{5,}$');
+
+
+export const UpdateAdminComplaintParams = zod.object({
+  "reference": zod.coerce.string().regex(updateAdminComplaintPathReferenceRegExp)
+})
+
+
+export const updateAdminComplaintBodyAssignedTeamMax = 120;
+
+export const updateAdminComplaintBodyRemarksMax = 2000;
+
+
+
+export const UpdateAdminComplaintBody = zod.object({
+  "version": zod.int().min(1),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']).optional(),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']).optional(),
+  "assignedTeam": zod.string().max(updateAdminComplaintBodyAssignedTeamMax).nullish(),
+  "remarks": zod.string().max(updateAdminComplaintBodyRemarksMax).optional()
+})
+
+export const UpdateAdminComplaintResponse = zod.object({
+  "reference": zod.string(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']),
+  "citizenName": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']),
+  "version": zod.int(),
+  "assignedTeam": zod.string().nullable(),
+  "resolvedAt": zod.coerce.date().nullable(),
+  "resolvedBy": zod.int().nullable()
+}).and(zod.object({
+  "remarks": zod.string(),
+  "mobile": zod.string(),
+  "email": zod.string().nullable(),
+  "pole": zod.object({
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
+  "operationalStatus": zod.string(),
+  "archived": zod.boolean()
+}),
+  "attachments": zod.array(zod.object({
+  "id": zod.int(),
+  "contentType": zod.string(),
+  "width": zod.int(),
+  "height": zod.int()
+}))
+}))
+
+
+export const getAdminComplaintHistoryPathReferenceRegExp = new RegExp('^CMP-[0-9]{4}-[0-9]{5,}$');
+
+
+export const GetAdminComplaintHistoryParams = zod.object({
+  "reference": zod.coerce.string().regex(getAdminComplaintHistoryPathReferenceRegExp)
+})
+
+export const GetAdminComplaintHistoryResponseItem = zod.object({
+  "id": zod.int(),
+  "type": zod.enum(['submission', 'status', 'priority', 'assignment']),
+  "oldValue": zod.string().nullable(),
+  "newValue": zod.string().nullable(),
+  "remarks": zod.string().nullable(),
+  "actorName": zod.string(),
+  "actorType": zod.enum(['citizen', 'system', 'administrator']),
+  "actorId": zod.int().nullable(),
+  "createdAt": zod.coerce.date()
+})
+export const GetAdminComplaintHistoryResponse = zod.array(GetAdminComplaintHistoryResponseItem)
+
+
+export const getAdminComplaintPhotoPathReferenceRegExp = new RegExp('^CMP-[0-9]{4}-[0-9]{5,}$');
+
+
+
+export const GetAdminComplaintPhotoParams = zod.object({
+  "reference": zod.coerce.string().regex(getAdminComplaintPhotoPathReferenceRegExp),
+  "attachmentId": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminComplaintPhotoResponse = zod.unknown()
+
+
 export const getComplaintPoleOptionsQueryZoneMax = 160;
 
 export const getComplaintPoleOptionsQueryWardMax = 160;

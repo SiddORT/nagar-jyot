@@ -12,6 +12,8 @@ import PublicPolePage from '@/pages/public-pole';
 import HomePage from '@/pages/home';
 import PublicPolesPage from '@/pages/public-poles';
 import TrackPage from '@/pages/track';
+import AdminComplaintsPage from '@/pages/admin-complaints';
+import AdminComplaintDetailPage from '@/pages/admin-complaint-detail';
 import ComplaintRegisterPage from '@/pages/complaint-register';
 import { AdminShell } from '@/components/admin-shell';
 import { useCrossTabAuthSync } from '@/lib/auth';
@@ -21,7 +23,7 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 });
 
-const PLACEHOLDERS = ['complaints', 'gis-map', 'ward-analytics', 'reports', 'settings'];
+const PLACEHOLDERS = ['gis-map', 'ward-analytics', 'reports', 'settings'];
 
 function AdminRoutes() {
   return (
@@ -31,6 +33,8 @@ function AdminRoutes() {
           <Route path="/admin" component={DashboardPage} />
           <Route path="/admin/light-poles" component={LightPolesPage} />
           <Route path="/admin/light-poles/:code" component={PoleDetailPage} />
+          <Route path="/admin/complaints" component={AdminComplaintsPage} />
+          <Route path="/admin/complaints/:reference" component={AdminComplaintDetailPage} />
           {PLACEHOLDERS.map((p) => (
             <Route key={p} path={`/admin/${p}`} component={PlaceholderPage} />
           ))}

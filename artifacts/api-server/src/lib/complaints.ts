@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import { db, complaints, complaintAttachments, complaintPhotoStaging, lightPoles } from "@workspace/db";
+import { db, complaints, complaintAttachments, complaintPhotoStaging, complaintHistory, lightPoles } from "@workspace/db";
 import { SubmitComplaintResponse } from "@workspace/api-zod";
 import { ComplaintError, type ComplaintValues, type ValidPhoto } from "./complaint-validation";
 import { photoStore, type PhotoStore } from "./complaint-storage";
@@ -8,7 +8,8 @@ import { logger } from "./logger";
 
 export const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 function confirmation(c: typeof complaints.$inferSelect, poleCode: string) {
-  return SubmitComplaintResponse.parse({ reference:c.complaintCode,poleCode,category:c.category,priority:c.priority,createdAt:c.createdAt,status:c.status });
+  // Registration is an immutable receipt, not a tracking response.
+  return SubmitComplaintResponse.parse({ reference:c.complaintCode,poleCode,category:c.category,priority:c.priority,createdAt:c.createdAt,status:"Open" });
 }
 export async function registerComplaint(values: ComplaintValues, key: string, photo?: ValidPhoto, store: PhotoStore = photoStore) {
   const payloadHash = hash(JSON.stringify([values, photo?.originalHash ?? null]));
@@ -32,7 +33,9 @@ export async function registerComplaint(values: ComplaintValues, key: string, ph
         if (existing.payloadHash !== payloadHash) throw new ComplaintError(409, "This submission key was already used with different details. Retry the original submission.");
         const [pole] = await tx.select().from(lightPoles).where(eq(lightPoles.id, existing.poleId));
         safeToRemove = true; // this attempt has not uploaded anything
-        return confirmation(existing, pole.poleCode);
+        // The original normalized submission is still available in `values`,
+        // verified above against the immutable payload hash.
+        return confirmation({ ...existing, priority: values.priority }, pole.poleCode);
       }
       // FOR SHARE blocks concurrent archival/status changes until commit.
       const [pole] = await tx.select().from(lightPoles).where(eq(lightPoles.poleCode, values.poleCode)).for("share");
@@ -44,6 +47,10 @@ export async function registerComplaint(values: ComplaintValues, key: string, ph
       }
       const { poleCode: _code, ...fields } = values;
       const [created] = await tx.insert(complaints).values({ ...fields,poleId:pole.id,idempotencyKey:key,payloadHash }).returning();
+      await tx.insert(complaintHistory).values({
+        complaintId: created.id, type: "submission", newValue: "Open",
+        actorType: "citizen", actorName: "Citizen", createdAt: created.createdAt,
+      });
       if (photo && storageKey) await tx.insert(complaintAttachments).values({
         complaintId:created.id,storageKey,contentType:photo.contentType,byteSize:photo.bytes.length,width:photo.width,height:photo.height,
       });
