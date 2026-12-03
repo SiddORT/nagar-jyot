@@ -19,6 +19,10 @@ export interface Pole {
   installationDate: string;
   operationalStatus: PoleOperationalStatus;
   remarks: string;
+  /** @nullable */
+  statusChangeReason: string | null;
+  /** @nullable */
+  statusChangedAt: string | null;
   qrUrl: string;
   createdAt: string;
   updatedAt: string;

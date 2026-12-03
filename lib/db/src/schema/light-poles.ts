@@ -16,6 +16,8 @@ export const lightPoles = pgTable("light_poles", {
   longitude: doublePrecision("longitude").notNull(),
   installationDate: date("installation_date", { mode: "string" }).notNull(),
   operationalStatus: text("operational_status").notNull(),
+  statusChangeReason: text("status_change_reason"),
+  statusChangedAt: timestamp("status_changed_at", { withTimezone: true }),
   remarks: text("remarks").notNull().default(""),
   qrUrl: text("qr_url").notNull().unique().generatedAlwaysAs(sql`'/pole/' || (${codeSql})`),
   isDemo: boolean("is_demo").notNull().default(false),

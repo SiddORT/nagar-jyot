@@ -4,7 +4,7 @@ import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { useGetPole, getGetPoleQueryKey } from '@workspace/api-client-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { sameOrigin, errorStatus } from '@/lib/auth';
-import { apiMessage, coord, formatDate, useAuthErrorWatch } from '@/lib/poles';
+import { apiMessage, coord, formatDate, formatDateTime, useAuthErrorWatch } from '@/lib/poles';
 import { DemoTag, ErrorPanel, Field, StatusBadge } from '@/components/poles/bits';
 import { PoleLocationMap } from '@/components/poles/pole-map';
 import { QrPanel } from '@/components/poles/qr-panel';
@@ -78,6 +78,17 @@ export default function PoleDetailPage() {
               <div className="sm:col-span-2"><Field label="Permanent QR path" mono>{p.qrUrl}</Field></div>
               {p.remarks && <div className="sm:col-span-2 lg:col-span-3"><Field label="Remarks">{p.remarks}</Field></div>}
             </dl>
+          </section>
+          <section className="lt-rise rounded-xl border border-card-border bg-white p-5 sm:p-6" style={{ animationDelay: '80ms' }} data-testid="section-status-change">
+            <h3 className="text-sm font-bold text-[#164E50]">Latest status change</h3>
+            {p.statusChangeReason || p.statusChangedAt ? (
+              <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[1fr_220px]">
+                <Field label="Reason"><span className="whitespace-pre-wrap break-words" data-testid="text-status-reason">{p.statusChangeReason || 'No reason recorded'}</span></Field>
+                <Field label="Changed on"><span className="tabular-nums" data-testid="text-status-changed-at">{p.statusChangedAt ? formatDateTime(p.statusChangedAt) : 'Not recorded'}</span></Field>
+              </dl>
+            ) : (
+              <p className="mt-3 rounded-lg border border-dashed border-[#164E50]/20 bg-[#F4F7F5] px-4 py-3 text-sm text-[#64716D]" data-testid="text-status-empty">No status changes recorded since registration.</p>
+            )}
           </section>
           <section className="lt-rise rounded-xl border border-card-border bg-white p-5 sm:p-6" style={{ animationDelay: '100ms' }}>
             <h3 className="mb-3 text-sm font-bold text-[#164E50]">Location</h3>

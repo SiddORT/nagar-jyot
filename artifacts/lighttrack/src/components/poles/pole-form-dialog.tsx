@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Hash, Loader2, MapPin } from 'lucide-react';
 import {
   useCreatePole, useGetPoleOptions, useUpdatePole, getGetPoleOptionsQueryKey,
-  type Pole, type PoleInput,
+  type Pole, type PoleUpdateInput,
 } from '@workspace/api-client-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -34,6 +34,7 @@ const schema = z.object({
   installationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick an installation date'),
   operationalStatus: z.enum(['Active', 'Inactive', 'Under Maintenance'], { message: 'Select a status' }),
   remarks: z.string().max(2000).optional(),
+  statusChangeReason: z.string().optional(),
 });
 type FormValues = z.infer<typeof schema>;
 const selectClass = "h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-[#263238] outline-none focus:ring-2 focus:ring-[#164E50]/20 disabled:opacity-60";
@@ -45,6 +46,7 @@ function toDefaults(p?: Pole | null): FormValues {
     installationDate: p?.installationDate?.slice(0, 10) ?? '',
     operationalStatus: (p?.operationalStatus ?? 'Active') as FormValues['operationalStatus'],
     remarks: p?.remarks ?? '',
+    statusChangeReason: '',
   };
 }
 
@@ -59,15 +61,25 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
   const create = useCreatePole({ request: sameOrigin });
   const update = useUpdatePole({ request: sameOrigin });
   const pending = create.isPending || update.isPending;
+  const inFlight = useRef(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toDefaults(pole) });
+  const savedStatus = pole?.operationalStatus;
+  const resolverSchema = useMemo(() => schema.superRefine((v, ctx) => {
+    if (!savedStatus || v.operationalStatus === savedStatus) return;
+    const r = (v.statusChangeReason ?? '').trim();
+    if (!r) ctx.addIssue({ code: 'custom', path: ['statusChangeReason'], message: 'A reason is required when changing status' });
+    else if (r.length > 1000) ctx.addIssue({ code: 'custom', path: ['statusChangeReason'], message: 'Reason must be 1000 characters or fewer' });
+  }), [savedStatus]);
+  const form = useForm<FormValues>({ resolver: zodResolver(resolverSchema), defaultValues: toDefaults(pole) });
 
   useEffect(() => {
     if (open) { form.reset(toDefaults(pole)); setServerError(null); }
   }, [open, pole?.poleCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const zone = form.watch('zone');
+  const statusVal = form.watch('operationalStatus');
+  const statusChanged = isEdit && statusVal !== savedStatus;
   const latStr = form.watch('latitude');
   const lngStr = form.watch('longitude');
   const lat = latStr.trim() === '' ? null : Number(latStr);
@@ -77,12 +89,15 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
   const statuses = opts.data?.statuses?.length ? opts.data.statuses : ['Active', 'Inactive', 'Under Maintenance'];
 
   const onSubmit = (v: FormValues) => {
+    if (pending || inFlight.current) return;
+    inFlight.current = true;
     setServerError(null);
-    const data: PoleInput = {
+    const data: PoleUpdateInput = {
       zone: v.zone, ward: v.ward, street: v.street.trim(), address: v.address.trim(),
       latitude: Number(v.latitude), longitude: Number(v.longitude),
       installationDate: v.installationDate, operationalStatus: v.operationalStatus,
       remarks: v.remarks?.trim() || undefined,
+      ...(statusChanged ? { statusChangeReason: (v.statusChangeReason ?? '').trim() } : {}),
     };
     const onError = (err: unknown) => {
       if (handleAuthError(qc, err)) return;
@@ -94,8 +109,9 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
       onOpenChange(false);
       onSaved?.(saved);
     };
-    if (pole) update.mutate({ code: pole.poleCode, data }, { onSuccess, onError });
-    else create.mutate({ data }, { onSuccess, onError });
+    const onSettled = () => { inFlight.current = false; };
+    if (pole) update.mutate({ code: pole.poleCode, data }, { onSuccess, onError, onSettled });
+    else { const { statusChangeReason: _omit, ...createData } = data; void _omit; create.mutate({ data: createData }, { onSuccess, onError, onSettled }); }
   };
 
   return (
@@ -176,12 +192,22 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
                 <FormField control={form.control} name="operationalStatus" render={({ field }) => (
                   <FormItem><FormLabel>Operational status</FormLabel>
                     <FormControl>
-                      <select {...field} className={selectClass} data-testid="select-form-status" disabled={pending}>
+                      <select {...field} className={selectClass} data-testid="select-form-status" disabled={pending}
+                        onChange={(e) => { field.onChange(e.target.value); if (e.target.value === savedStatus) form.setValue('statusChangeReason', ''); form.clearErrors('statusChangeReason'); }}>
                         {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
                     </FormControl><FormMessage /></FormItem>
                 )} />
               </div>
+              {statusChanged && (
+                <FormField control={form.control} name="statusChangeReason" render={({ field }) => (
+                  <FormItem className="rounded-lg border border-[#F3A65A]/40 bg-[#F3A65A]/8 p-3">
+                    <FormLabel>Reason for status change <span className="font-normal text-[#64716D]">({savedStatus} to {statusVal})</span></FormLabel>
+                    <FormControl><Textarea rows={3} maxLength={1200} placeholder="Why is the status changing?" {...field} value={field.value ?? ''} disabled={pending} data-testid="input-status-change-reason" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              )}
               <FormField control={form.control} name="remarks" render={({ field }) => (
                 <FormItem><FormLabel>Remarks <span className="font-normal text-[#64716D]">(optional)</span></FormLabel><FormControl><Textarea rows={3} {...field} data-testid="input-remarks" /></FormControl><FormMessage /></FormItem>
               )} />

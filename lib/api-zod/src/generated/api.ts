@@ -78,6 +78,14 @@ export const ListPolesQueryParams = zod.object({
   "pageSize": zod.coerce.number().int().min(1).max(listPolesQueryPageSizeMax).default(listPolesQueryPageSizeDefault)
 })
 
+export const listPolesResponseStatusCountsActiveMin = 0;
+
+export const listPolesResponseStatusCountsInactiveMin = 0;
+
+export const listPolesResponseStatusCountsUnderMaintenanceMin = 0;
+
+
+
 export const ListPolesResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.int(),
@@ -91,6 +99,8 @@ export const ListPolesResponse = zod.object({
   "installationDate": zod.string(),
   "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
   "remarks": zod.string(),
+  "statusChangeReason": zod.string().nullable(),
+  "statusChangedAt": zod.string().nullable(),
   "qrUrl": zod.string(),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -99,6 +109,11 @@ export const ListPolesResponse = zod.object({
 })),
   "total": zod.int(),
   "totalRegistered": zod.int(),
+  "statusCounts": zod.object({
+  "active": zod.int().min(listPolesResponseStatusCountsActiveMin),
+  "inactive": zod.int().min(listPolesResponseStatusCountsInactiveMin),
+  "underMaintenance": zod.int().min(listPolesResponseStatusCountsUnderMaintenanceMin)
+}),
   "page": zod.int(),
   "pageSize": zod.int()
 })
@@ -147,6 +162,8 @@ export const CreatePoleResponse = zod.object({
   "installationDate": zod.string(),
   "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
   "remarks": zod.string(),
+  "statusChangeReason": zod.string().nullable(),
+  "statusChangedAt": zod.string().nullable(),
   "qrUrl": zod.string(),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -174,6 +191,8 @@ export const GetPoleResponse = zod.object({
   "installationDate": zod.string(),
   "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
   "remarks": zod.string(),
+  "statusChangeReason": zod.string().nullable(),
+  "statusChangedAt": zod.string().nullable(),
   "qrUrl": zod.string(),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -189,36 +208,40 @@ export const UpdatePoleParams = zod.object({
   "code": zod.coerce.string().regex(updatePolePathCodeRegExp)
 })
 
-export const updatePoleBodyZoneMax = 80;
+export const updatePoleBodyOneZoneMax = 80;
 
-export const updatePoleBodyWardMax = 80;
+export const updatePoleBodyOneWardMax = 80;
 
-export const updatePoleBodyStreetMax = 160;
+export const updatePoleBodyOneStreetMax = 160;
 
-export const updatePoleBodyAddressMax = 500;
+export const updatePoleBodyOneAddressMax = 500;
 
-export const updatePoleBodyLatitudeMin = -90;
-export const updatePoleBodyLatitudeMax = 90;
+export const updatePoleBodyOneLatitudeMin = -90;
+export const updatePoleBodyOneLatitudeMax = 90;
 
-export const updatePoleBodyLongitudeMin = -180;
-export const updatePoleBodyLongitudeMax = 180;
+export const updatePoleBodyOneLongitudeMin = -180;
+export const updatePoleBodyOneLongitudeMax = 180;
 
-export const updatePoleBodyRemarksDefault = ``;
-export const updatePoleBodyRemarksMax = 2000;
+export const updatePoleBodyOneRemarksDefault = ``;
+export const updatePoleBodyOneRemarksMax = 2000;
+
+export const updatePoleBodyTwoStatusChangeReasonMax = 1000;
 
 
 
 export const UpdatePoleBody = zod.object({
-  "zone": zod.string().min(1).max(updatePoleBodyZoneMax),
-  "ward": zod.string().min(1).max(updatePoleBodyWardMax),
-  "street": zod.string().min(1).max(updatePoleBodyStreetMax),
-  "address": zod.string().min(1).max(updatePoleBodyAddressMax),
-  "latitude": zod.number().min(updatePoleBodyLatitudeMin).max(updatePoleBodyLatitudeMax),
-  "longitude": zod.number().min(updatePoleBodyLongitudeMin).max(updatePoleBodyLongitudeMax),
+  "zone": zod.string().min(1).max(updatePoleBodyOneZoneMax),
+  "ward": zod.string().min(1).max(updatePoleBodyOneWardMax),
+  "street": zod.string().min(1).max(updatePoleBodyOneStreetMax),
+  "address": zod.string().min(1).max(updatePoleBodyOneAddressMax),
+  "latitude": zod.number().min(updatePoleBodyOneLatitudeMin).max(updatePoleBodyOneLatitudeMax),
+  "longitude": zod.number().min(updatePoleBodyOneLongitudeMin).max(updatePoleBodyOneLongitudeMax),
   "installationDate": zod.coerce.date(),
   "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
-  "remarks": zod.string().max(updatePoleBodyRemarksMax).default(updatePoleBodyRemarksDefault)
-})
+  "remarks": zod.string().max(updatePoleBodyOneRemarksMax).default(updatePoleBodyOneRemarksDefault)
+}).and(zod.object({
+  "statusChangeReason": zod.string().min(1).max(updatePoleBodyTwoStatusChangeReasonMax).optional()
+}))
 
 export const UpdatePoleResponse = zod.object({
   "id": zod.int(),
@@ -232,6 +255,8 @@ export const UpdatePoleResponse = zod.object({
   "installationDate": zod.string(),
   "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
   "remarks": zod.string(),
+  "statusChangeReason": zod.string().nullable(),
+  "statusChangedAt": zod.string().nullable(),
   "qrUrl": zod.string(),
   "createdAt": zod.string(),
   "updatedAt": zod.string(),
@@ -249,6 +274,47 @@ export const DeletePoleParams = zod.object({
 
 export const DeletePoleResponse = zod.object({
   "message": zod.string()
+})
+
+
+/**
+ * @summary Change operational status with an administrator reason
+ */
+export const changePoleStatusPathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const ChangePoleStatusParams = zod.object({
+  "code": zod.coerce.string().regex(changePoleStatusPathCodeRegExp)
+})
+
+export const changePoleStatusBodyStatusChangeReasonMax = 1000;
+
+
+
+export const ChangePoleStatusBody = zod.object({
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "statusChangeReason": zod.string().min(1).max(changePoleStatusBodyStatusChangeReasonMax)
+})
+
+export const ChangePoleStatusResponse = zod.object({
+  "id": zod.int(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "installationDate": zod.string(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "remarks": zod.string(),
+  "statusChangeReason": zod.string().nullable(),
+  "statusChangedAt": zod.string().nullable(),
+  "qrUrl": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "complaintsCount": zod.int(),
+  "isDemo": zod.boolean()
 })
 
 

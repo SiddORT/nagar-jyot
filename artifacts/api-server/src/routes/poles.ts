@@ -5,7 +5,7 @@ import { db, lightPoles } from "@workspace/db";
 import {
   ListPolesQueryParams, ListPolesResponse, CreatePoleBody, CreatePoleResponse,
   GetPoleParams, GetPoleResponse, UpdatePoleBody, UpdatePoleResponse,
-  GetPoleQrResponse, GetPoleOptionsResponse,
+  GetPoleQrResponse, GetPoleOptionsResponse, ChangePoleStatusBody, ChangePoleStatusResponse,
 } from "@workspace/api-zod";
 import { requireAdmin } from "../lib/auth";
 import { wards, statuses, serializePole, poleDestination, qrPng } from "../lib/poles";
@@ -46,14 +46,21 @@ router.get("/admin/poles", async (req, res): Promise<void> => {
   if (zone) conditions.push(eq(lightPoles.zone, zone));
   if (status) conditions.push(eq(lightPoles.operationalStatus, status));
   const where = and(...conditions);
-  const [items, [filtered], [registered]] = await Promise.all([
+  const [items, [filtered], grouped] = await Promise.all([
     db.select().from(lightPoles).where(where).orderBy(asc(lightPoles.id)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(lightPoles).where(where),
-    db.select({ value: count() }).from(lightPoles).where(isNull(lightPoles.deletedAt)),
+    db.select({ status: lightPoles.operationalStatus, value: count() }).from(lightPoles)
+      .where(isNull(lightPoles.deletedAt)).groupBy(lightPoles.operationalStatus),
   ]);
+  const statusCounts = { active: 0, inactive: 0, underMaintenance: 0 };
+  for (const row of grouped) {
+    if (row.status === "Active") statusCounts.active = row.value;
+    if (row.status === "Inactive") statusCounts.inactive = row.value;
+    if (row.status === "Under Maintenance") statusCounts.underMaintenance = row.value;
+  }
   res.json(ListPolesResponse.parse({
     items: items.map(serializePole), total: filtered!.value,
-    totalRegistered: registered!.value, page, pageSize,
+    totalRegistered: grouped.reduce((sum, row) => sum + row.value, 0), statusCounts, page, pageSize,
   }));
 });
 
@@ -123,11 +130,48 @@ router.get("/admin/poles/:code", loadPole, (_req, res) => {
 router.put("/admin/poles/:code", loadPole, async (req, res): Promise<void> => {
   const validated = validateInput(req.body, true);
   if (!validated.data) { res.status(400).json({ error: validated.error }); return; }
-  const [pole] = await db.update(lightPoles).set({ ...validated.data, updatedAt: new Date() })
-    .where(and(eq(lightPoles.id, res.locals.pole.id), isNull(lightPoles.deletedAt))).returning();
-  if (!pole) { res.status(409).json({ error: "This pole was archived. Refresh the page." }); return; }
+  const result = await savePoleChange(res.locals.pole.id, validated.data, req.body.statusChangeReason);
+  if (result.error !== undefined) { res.status(result.status).json({ error: result.error }); return; }
+  const pole = result.pole;
   res.json(UpdatePoleResponse.parse(serializePole(pole)));
 });
+router.post("/admin/poles/:code/status", loadPole, async (req, res): Promise<void> => {
+  const parsed = ChangePoleStatusBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Select a supported status and provide a reason between 1 and 1000 characters." }); return;
+  }
+  const result = await savePoleChange(res.locals.pole.id,
+    { operationalStatus: parsed.data.operationalStatus }, parsed.data.statusChangeReason, true);
+  if (result.error !== undefined) { res.status(result.status).json({ error: result.error }); return; }
+  res.json(ChangePoleStatusResponse.parse(serializePole(result.pole)));
+});
+
+/** Lock before comparing status: concurrent general edits cannot bypass the reason requirement. */
+async function savePoleChange(
+  id: number,
+  input: Partial<typeof lightPoles.$inferInsert> & { operationalStatus: string },
+  rawReason: unknown,
+  statusOnly = false,
+) {
+  return db.transaction(async (tx) => {
+    const [current] = await tx.select().from(lightPoles).where(eq(lightPoles.id, id)).for("update");
+    if (!current || current.deletedAt) return { status: 410, error: "This light pole has been archived." } as const;
+    const changed = input.operationalStatus !== current.operationalStatus;
+    if (statusOnly && !changed) return { status: 400, error: "Choose a different operational status." } as const;
+    const reason = typeof rawReason === "string" ? rawReason.trim() : "";
+    if ((changed && !reason) || (rawReason !== undefined && (typeof rawReason !== "string" || rawReason.length > 1000))) {
+      return { status: 400, error: "A status change requires a non-blank reason of at most 1000 characters." } as const;
+    }
+    // Never trust context fields from the caller; only actual transitions may set them.
+    const { statusChangeReason: _reason, statusChangedAt: _time, ...details } = input;
+    const now = new Date();
+    const [pole] = await tx.update(lightPoles).set({
+      ...details, updatedAt: now,
+      ...(changed ? { statusChangeReason: reason, statusChangedAt: now } : {}),
+    }).where(eq(lightPoles.id, id)).returning();
+    return { pole: pole! } as const;
+  });
+}
 router.delete("/admin/poles/:code", loadPole, async (_req, res): Promise<void> => {
   await db.update(lightPoles).set({ deletedAt: new Date(), updatedAt: new Date() })
     .where(eq(lightPoles.id, res.locals.pole.id));

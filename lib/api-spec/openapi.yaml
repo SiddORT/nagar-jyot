@@ -122,7 +122,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/PoleInput" }
+            schema: { $ref: "#/components/schemas/PoleUpdateInput" }
       responses:
         "200":
           description: Updated pole, retaining its code and QR association
@@ -137,6 +137,33 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Message" }
+  /admin/poles/{code}/status:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
+    post:
+      operationId: changePoleStatus
+      summary: Change operational status with an administrator reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PoleStatusInput" }
+      responses:
+        "200":
+          description: Status and latest change context saved atomically
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pole" }
+        "400":
+          description: Unsupported or unchanged status, or invalid reason
+        "401":
+          description: Administrator authentication required
+        "403":
+          description: Cross-site request rejected
+        "409":
+          description: Pole changed concurrently
+        "410":
+          description: Pole archived
   /admin/poles/{code}/qr:
     parameters:
       - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
@@ -219,7 +246,6 @@ components:
   schemas:
     PoleInput:
       type: object
-      additionalProperties: false
       required: [zone, ward, street, address, latitude, longitude, installationDate, operationalStatus]
       properties:
         zone: { type: string, minLength: 1, maxLength: 80 }
@@ -231,9 +257,21 @@ components:
         installationDate: { type: string, format: date }
         operationalStatus: { type: string, enum: [Active, Inactive, Under Maintenance] }
         remarks: { type: string, maxLength: 2000, default: "" }
+    PoleUpdateInput:
+      allOf:
+        - $ref: "#/components/schemas/PoleInput"
+        - type: object
+          properties:
+            statusChangeReason: { type: string, minLength: 1, maxLength: 1000 }
+    PoleStatusInput:
+      type: object
+      required: [operationalStatus, statusChangeReason]
+      properties:
+        operationalStatus: { type: string, enum: [Active, Inactive, Under Maintenance] }
+        statusChangeReason: { type: string, minLength: 1, maxLength: 1000 }
     Pole:
       type: object
-      required: [id, poleCode, zone, ward, street, address, latitude, longitude, installationDate, operationalStatus, remarks, qrUrl, createdAt, updatedAt, complaintsCount, isDemo]
+      required: [id, poleCode, zone, ward, street, address, latitude, longitude, installationDate, operationalStatus, remarks, qrUrl, createdAt, updatedAt, complaintsCount, isDemo, statusChangeReason, statusChangedAt]
       properties:
         id: { type: integer }
         poleCode: { type: string }
@@ -246,6 +284,8 @@ components:
         installationDate: { type: string }
         operationalStatus: { type: string, enum: [Active, Inactive, Under Maintenance] }
         remarks: { type: string }
+        statusChangeReason: { type: [string, "null"] }
+        statusChangedAt: { type: [string, "null"] }
         qrUrl: { type: string }
         createdAt: { type: string }
         updatedAt: { type: string }
@@ -253,11 +293,18 @@ components:
         isDemo: { type: boolean }
     PoleList:
       type: object
-      required: [items, total, totalRegistered, page, pageSize]
+      required: [items, total, totalRegistered, statusCounts, page, pageSize]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Pole" } }
         total: { type: integer }
         totalRegistered: { type: integer }
+        statusCounts:
+          type: object
+          required: [active, inactive, underMaintenance]
+          properties:
+            active: { type: integer, minimum: 0 }
+            inactive: { type: integer, minimum: 0 }
+            underMaintenance: { type: integer, minimum: 0 }
         page: { type: integer }
         pageSize: { type: integer }
     PoleOptions:

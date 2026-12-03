@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Download, Eye, Lightbulb, Loader2, Pencil, Plus, QrCode, Search, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Eye, Lightbulb, Loader2, Pencil, Plus, QrCode, RefreshCw, ToggleLeft, Search, Trash2, X } from 'lucide-react';
 import {
   useListPoles, getListPolesQueryKey, useGetPoleOptions, getGetPoleOptionsQueryKey, type ListPolesParams, type Pole,
 } from '@workspace/api-client-react';
@@ -9,11 +9,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { sameOrigin } from '@/lib/auth';
-import { apiMessage, coord, downloadPoleQrZip, DownloadError, handleAuthError, useAuthErrorWatch } from '@/lib/poles';
+import { apiMessage, coord, STATUS_STYLES, downloadPoleQrZip, DownloadError, handleAuthError, useAuthErrorWatch } from '@/lib/poles';
 import { DemoTag, ErrorPanel, StatusBadge } from '@/components/poles/bits';
 import { PoleFormDialog } from '@/components/poles/pole-form-dialog';
 import { QrDialog } from '@/components/poles/qr-panel';
 import { DeletePoleDialog } from '@/components/poles/delete-pole-dialog';
+import { ChangeStatusDialog } from '@/components/poles/change-status-dialog';
 
 const PAGE_SIZE = 10;
 
@@ -51,6 +52,7 @@ export default function LightPolesPage() {
   const [qrCode, setQrCode] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [zipping, setZipping] = useState(false);
+  const [statusPole, setStatusPole] = useState<Pole | null>(null);
 
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -112,10 +114,39 @@ export default function LightPolesPage() {
         <div className="grid h-10 w-10 place-items-center rounded-lg bg-white/10"><Lightbulb className="h-5 w-5 text-[#F3A65A]" /></div>
         <div>
           <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/60">Total registered poles</div>
-          {data ? <div className="text-2xl font-extrabold tabular-nums" data-testid="text-total-registered">{data.totalRegistered.toLocaleString('en-IN')}</div> : <Skeleton className="mt-1 h-7 w-16 bg-white/15" />}
+          {data ? <div className="text-2xl font-extrabold tabular-nums" data-testid="text-total-registered">{data.totalRegistered.toLocaleString('en-IN')}</div> : list.isError ? <div className="text-sm">Unavailable</div> : <Skeleton className="mt-1 h-7 w-16 bg-white/15" />}
         </div>
         {data && filtered && <div className="ml-auto text-sm text-white/75" data-testid="text-filtered-total">{data.total} matching filters</div>}
       </div>
+
+      <div className="lt-rise mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" style={{ animationDelay: '80ms' }} aria-label="Poles by operational status">
+        {([['Active', 'active'], ['Inactive', 'inactive'], ['Under Maintenance', 'underMaintenance']] as const).map(([label, key]) => {
+          const n = data?.statusCounts?.[key];
+          const on = status === label;
+          return (
+            <button key={key} type="button" onClick={() => { setStatus(on ? '' : label); setPage(1); }} aria-pressed={on} data-testid={`card-status-${key}`}
+              className={`flex items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-[#F3A65A] ${on ? 'border-[#164E50] ring-2 ring-[#164E50]/15' : 'border-card-border hover:border-[#164E50]/30'}`}>
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_STYLES[label].dot}`} />
+              <span className="flex-1">
+                <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#64716D]">{label}</span>
+                {n !== undefined
+                  ? <span className="block text-xl font-extrabold tabular-nums text-[#164E50]" data-testid={`text-count-${key}`}>{n.toLocaleString('en-IN')}</span>
+                  : list.isError ? <span className="block text-sm font-semibold text-[#B23B37]" data-testid={`text-count-${key}`}>Unavailable</span>
+                  : <Skeleton className="mt-1 h-6 w-12" />}
+              </span>
+              {on && <span className="text-[10px] font-semibold uppercase tracking-wider text-[#164E50]">Filtered</span>}
+            </button>
+          );
+        })}
+      </div>
+      {data && list.isError && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-[#D9534F]/30 bg-[#D9534F]/6 px-4 py-2.5 text-sm text-[#B23B37]" role="alert" data-testid="status-refetch-error">
+          <span>Showing last loaded data. Refresh failed: {apiMessage(list.error)}</span>
+          <button onClick={() => list.refetch()} disabled={list.isFetching} className="ml-auto inline-flex items-center gap-1.5 font-semibold hover:underline disabled:opacity-60" data-testid="button-retry-refetch">
+            <RefreshCw className={`h-3.5 w-3.5 ${list.isFetching ? 'animate-spin' : ''}`} /> Retry
+          </button>
+        </div>
+      )}
 
       <div className="lt-rise mt-4 flex flex-col gap-3 lg:flex-row lg:items-center" style={{ animationDelay: '100ms' }}>
         <label className="relative flex-1">
@@ -146,7 +177,7 @@ export default function LightPolesPage() {
       <div className="lt-rise mt-4 overflow-hidden rounded-xl border border-card-border bg-white" style={{ animationDelay: '140ms' }}>
         {list.isLoading ? (
           <div className="divide-y divide-border">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="flex gap-4 px-4 py-4"><Skeleton className="h-4 w-24" /><Skeleton className="h-4 flex-1" /><Skeleton className="h-4 w-20" /></div>)}</div>
-        ) : list.isError ? (
+        ) : list.isError && !data ? (
           <div className="p-4"><ErrorPanel title="Couldn't load light poles" message={apiMessage(list.error)} onRetry={() => list.refetch()} retrying={list.isFetching} /></div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-16 text-center" data-testid="status-empty">
@@ -194,6 +225,7 @@ export default function LightPolesPage() {
                         <Link href={`/admin/light-poles/${p.poleCode}`} title="View" aria-label="View" data-testid={`button-view-${p.poleCode}`}
                           className="grid h-8 w-8 place-items-center rounded-md text-[#64716D] transition hover:-translate-y-px hover:bg-[#164E50]/8 hover:text-[#164E50]"><Eye className="h-4 w-4" /></Link>
                         <IconAction label="Edit" onClick={() => { setEditing(p); setFormOpen(true); }} testId={`button-edit-${p.poleCode}`}><Pencil className="h-4 w-4" /></IconAction>
+                        <IconAction label={`Change status of ${p.poleCode}`} onClick={() => setStatusPole(p)} testId={`button-status-${p.poleCode}`}><ToggleLeft className="h-4 w-4" /></IconAction>
                         <IconAction label="Generate / view QR" onClick={() => setQrCode(p.poleCode)} testId={`button-qr-action-${p.poleCode}`}><QrCode className="h-4 w-4" /></IconAction>
                         <IconAction label="Delete" danger onClick={() => setDeleting(p.poleCode)} testId={`button-delete-${p.poleCode}`}><Trash2 className="h-4 w-4" /></IconAction>
                       </div>
@@ -220,6 +252,7 @@ export default function LightPolesPage() {
       <p className="mt-3 text-xs text-[#64716D]">Records tagged Fictional demo are demonstration data with representative Mumbai coordinates, not actual municipal assets.</p>
 
       <PoleFormDialog open={formOpen} onOpenChange={setFormOpen} pole={editing} />
+      <ChangeStatusDialog pole={statusPole} onOpenChange={(o) => !o && setStatusPole(null)} />
       <QrDialog code={qrCode} onOpenChange={(o) => !o && setQrCode(null)} />
       <DeletePoleDialog code={deleting} onOpenChange={(o) => !o && setDeleting(null)}
         onDeleted={(c) => setSelected((s) => { const n = new Set(s); n.delete(c); return n; })} />

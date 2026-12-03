@@ -6,11 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Pole } from './pole';
+import type { PoleListStatusCounts } from './poleListStatusCounts';
 
 export interface PoleList {
   items: Pole[];
   total: number;
   totalRegistered: number;
+  statusCounts: PoleListStatusCounts;
   page: number;
   pageSize: number;
 }

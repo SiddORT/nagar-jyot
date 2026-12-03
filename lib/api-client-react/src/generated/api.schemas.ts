@@ -51,6 +51,32 @@ export interface PoleInput {
   remarks?: string;
 }
 
+export type PoleUpdateInput = PoleInput & {
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  statusChangeReason?: string;
+};
+
+export type PoleStatusInputOperationalStatus = typeof PoleStatusInputOperationalStatus[keyof typeof PoleStatusInputOperationalStatus];
+
+
+export const PoleStatusInputOperationalStatus = {
+  Active: 'Active',
+  Inactive: 'Inactive',
+  Under_Maintenance: 'Under Maintenance',
+} as const;
+
+export interface PoleStatusInput {
+  operationalStatus: PoleStatusInputOperationalStatus;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  statusChangeReason: string;
+}
+
 export type PoleOperationalStatus = typeof PoleOperationalStatus[keyof typeof PoleOperationalStatus];
 
 
@@ -72,6 +98,10 @@ export interface Pole {
   installationDate: string;
   operationalStatus: PoleOperationalStatus;
   remarks: string;
+  /** @nullable */
+  statusChangeReason: string | null;
+  /** @nullable */
+  statusChangedAt: string | null;
   qrUrl: string;
   createdAt: string;
   updatedAt: string;
@@ -79,10 +109,20 @@ export interface Pole {
   isDemo: boolean;
 }
 
+export type PoleListStatusCounts = {
+  /** @minimum 0 */
+  active: number;
+  /** @minimum 0 */
+  inactive: number;
+  /** @minimum 0 */
+  underMaintenance: number;
+};
+
 export interface PoleList {
   items: Pole[];
   total: number;
   totalRegistered: number;
+  statusCounts: PoleListStatusCounts;
   page: number;
   pageSize: number;
 }

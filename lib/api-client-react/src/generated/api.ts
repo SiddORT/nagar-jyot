@@ -36,6 +36,8 @@ import type {
   PoleList,
   PoleOptions,
   PoleQr,
+  PoleStatusInput,
+  PoleUpdateInput,
   PublicPole
 } from './api.schemas';
 
@@ -796,7 +798,7 @@ export const getUpdatePoleUrl = (code: string,) => {
 }
 
 export const updatePole = async (code: string,
-    poleInput: PoleInput, options?: Parameters<typeof customFetch>[1]): Promise<Pole> => {
+    poleUpdateInput: PoleUpdateInput, options?: Parameters<typeof customFetch>[1]): Promise<Pole> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -817,7 +819,7 @@ return customFetch<Pole>(getUpdatePoleUrl(code),
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(poleInput)
+    body: JSON.stringify(poleUpdateInput)
   }
 );}
 
@@ -855,9 +857,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdatePoleMutationResult = NonNullable<Awaited<ReturnType<typeof updatePole>>>
-    export type UpdatePoleMutationBody = BodyType<PoleInput>
+    export type UpdatePoleMutationBody = BodyType<PoleUpdateInput>
     export type UpdatePoleMutationError = ErrorType<unknown>
-    export type UpdatePoleMutationVariables = {code: string;data: BodyType<PoleInput>}
+    export type UpdatePoleMutationVariables = {code: string;data: BodyType<PoleUpdateInput>}
 
     export const useUpdatePole = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePole>>, TError,UpdatePoleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -936,6 +938,95 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getDeletePoleMutationOptions(options), queryClient);
+    }
+
+export const getChangePoleStatusUrl = (code: string,) => {
+
+
+
+
+  return `/api/admin/poles/${code}/status`
+}
+
+/**
+ * @summary Change operational status with an administrator reason
+ */
+export const changePoleStatus = async (code: string,
+    poleStatusInput: PoleStatusInput, options?: Parameters<typeof customFetch>[1]): Promise<Pole> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Pole>(getChangePoleStatusUrl(code),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(poleStatusInput)
+  }
+);}
+
+
+
+
+
+export const getChangePoleStatusMutationKey = () => ['changePoleStatus'] as const;
+
+export const getChangePoleStatusMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePoleStatus>>, TError,ChangePoleStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changePoleStatus>>, TError,ChangePoleStatusMutationVariables, TContext> => {
+
+const mutationKey = getChangePoleStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changePoleStatus>>, ChangePoleStatusMutationVariables> = (props) => {
+          const {code,data} = props ?? {};
+
+          return  changePoleStatus(code,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangePoleStatusMutationResult = NonNullable<Awaited<ReturnType<typeof changePoleStatus>>>
+    export type ChangePoleStatusMutationBody = BodyType<PoleStatusInput>
+    export type ChangePoleStatusMutationError = ErrorType<void>
+    export type ChangePoleStatusMutationVariables = {code: string;data: BodyType<PoleStatusInput>}
+
+    /**
+ * @summary Change operational status with an administrator reason
+ */
+export const useChangePoleStatus = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePoleStatus>>, TError,ChangePoleStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof changePoleStatus>>,
+        TError,
+        ChangePoleStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChangePoleStatusMutationOptions(options), queryClient);
     }
 
 export const getGetPoleQrUrl = (code: string,) => {

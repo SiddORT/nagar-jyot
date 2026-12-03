@@ -13,6 +13,7 @@ export const statuses = ["Active", "Inactive", "Under Maintenance"];
 export function serializePole(pole: LightPole) {
   return {
     ...pole, createdAt: pole.createdAt.toISOString(), updatedAt: pole.updatedAt.toISOString(),
+    statusChangedAt: pole.statusChangedAt?.toISOString() ?? null,
     // Complaint submission does not exist in this stage: no complaint records yet.
     complaintsCount: 0,
   };
