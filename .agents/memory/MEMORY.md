@@ -1,0 +1,1 @@
+- [Form validation compatibility](form-validation-compatibility.md) — keep Zod and React Hook Form resolver versions compatible; partial validation must return field errors.

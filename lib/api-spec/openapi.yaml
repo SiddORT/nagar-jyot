@@ -67,8 +67,198 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Message"
+  /admin/poles/options:
+    get:
+      operationId: getPoleOptions
+      responses:
+        "200":
+          description: Registry dropdown choices
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PoleOptions" }
+  /admin/poles:
+    get:
+      operationId: listPoles
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: ward, in: query, schema: { type: string } }
+        - { name: zone, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+      responses:
+        "200":
+          description: Paginated inventory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PoleList" }
+    post:
+      operationId: createPole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PoleInput" }
+      responses:
+        "201":
+          description: Registered pole with permanent generated code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pole" }
+  /admin/poles/{code}:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
+    get:
+      operationId: getPole
+      responses:
+        "200":
+          description: Pole details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pole" }
+    put:
+      operationId: updatePole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PoleInput" }
+      responses:
+        "200":
+          description: Updated pole, retaining its code and QR association
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pole" }
+    delete:
+      operationId: deletePole
+      responses:
+        "200":
+          description: Pole archived without deleting history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+  /admin/poles/{code}/qr:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
+    get:
+      operationId: getPoleQr
+      responses:
+        "200":
+          description: Real QR image and encoded destination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PoleQr" }
+  /poles/{code}:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
+    get:
+      operationId: getPublicPole
+      responses:
+        "200":
+          description: Public pole information only; no complaint submission
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicPole" }
+  /admin/poles/{code}/qr.png:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
+    get:
+      operationId: downloadPoleQr
+      responses:
+        "200":
+          description: Downloadable QR PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+  /admin/poles/qr.zip:
+    get:
+      operationId: downloadPoleQrBulk
+      parameters:
+        - { name: codes, in: query, required: true, schema: { type: string, maxLength: 2000 } }
+      responses:
+        "200":
+          description: ZIP of selected pole QR PNG files
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
 components:
   schemas:
+    PoleInput:
+      type: object
+      additionalProperties: false
+      required: [zone, ward, street, address, latitude, longitude, installationDate, operationalStatus]
+      properties:
+        zone: { type: string, minLength: 1, maxLength: 80 }
+        ward: { type: string, minLength: 1, maxLength: 80 }
+        street: { type: string, minLength: 1, maxLength: 160 }
+        address: { type: string, minLength: 1, maxLength: 500 }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        installationDate: { type: string, format: date }
+        operationalStatus: { type: string, enum: [Active, Inactive, Under Maintenance] }
+        remarks: { type: string, maxLength: 2000, default: "" }
+    Pole:
+      type: object
+      required: [id, poleCode, zone, ward, street, address, latitude, longitude, installationDate, operationalStatus, remarks, qrUrl, createdAt, updatedAt, complaintsCount, isDemo]
+      properties:
+        id: { type: integer }
+        poleCode: { type: string }
+        zone: { type: string }
+        ward: { type: string }
+        street: { type: string }
+        address: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        installationDate: { type: string }
+        operationalStatus: { type: string, enum: [Active, Inactive, Under Maintenance] }
+        remarks: { type: string }
+        qrUrl: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        complaintsCount: { type: integer }
+        isDemo: { type: boolean }
+    PoleList:
+      type: object
+      required: [items, total, totalRegistered, page, pageSize]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Pole" } }
+        total: { type: integer }
+        totalRegistered: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    PoleOptions:
+      type: object
+      required: [zones, wards, statuses]
+      properties:
+        zones: { type: array, items: { type: string } }
+        wards: { type: array, items: { $ref: "#/components/schemas/WardOption" } }
+        statuses: { type: array, items: { type: string } }
+    WardOption:
+      type: object
+      required: [name, zone]
+      properties:
+        name: { type: string }
+        zone: { type: string }
+    PoleQr:
+      type: object
+      required: [poleCode, url, imageDataUrl, isPreview]
+      properties:
+        poleCode: { type: string }
+        url: { type: string }
+        imageDataUrl: { type: string }
+        isPreview: { type: boolean }
+    PublicPole:
+      type: object
+      required: [poleCode, zone, ward, street, latitude, longitude, operationalStatus, isDemo]
+      properties:
+        poleCode: { type: string }
+        zone: { type: string }
+        ward: { type: string }
+        street: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        operationalStatus: { type: string }
+        isDemo: { type: boolean }
     LoginInput:
       type: object
       required: [email, password, rememberMe]

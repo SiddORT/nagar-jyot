@@ -28,7 +28,7 @@ export function DashboardPage() {
 
       <div className="mt-8 flex items-baseline justify-between">
         <h3 className="text-base font-bold text-[#164E50]">Modules</h3>
-        <span className="text-xs text-[#64716D]">{modules.length} planned</span>
+        <span className="text-xs text-[#64716D]">1 available · {modules.length - 1} planned</span>
       </div>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map((m, i) => {
@@ -46,7 +46,9 @@ export function DashboardPage() {
                     <ArrowUpRight className="ml-auto h-4 w-4 text-[#64716D] opacity-0 transition group-hover:opacity-100" />
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-[#64716D]">{DESCRIPTIONS[m.href]}</span>
-                  <span className="mt-3 inline-flex rounded-full bg-[#E6A23C]/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#9a6612]">Not yet implemented</span>
+                  {m.href === '/admin/light-poles'
+                    ? <span className="mt-3 inline-flex rounded-full bg-[#2F9E6B]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#1F7A50]">Available</span>
+                    : <span className="mt-3 inline-flex rounded-full bg-[#E6A23C]/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#9a6612]">Not yet implemented</span>}
                 </span>
               </Link>
             </li>

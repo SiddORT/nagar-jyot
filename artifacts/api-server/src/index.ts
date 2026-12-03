@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { seedAdministrator } from "./lib/auth";
+import { seedPoles } from "./lib/poles";
 
 const rawPort = process.env["PORT"];
 
@@ -17,6 +18,7 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 await seedAdministrator();
+await seedPoles();
 
 app.listen(port, (err) => {
   if (err) {

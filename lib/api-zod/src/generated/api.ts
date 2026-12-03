@@ -50,3 +50,260 @@ export const LogoutAdminResponse = zod.object({
 })
 
 
+export const GetPoleOptionsResponse = zod.object({
+  "zones": zod.array(zod.string()),
+  "wards": zod.array(zod.object({
+  "name": zod.string(),
+  "zone": zod.string()
+})),
+  "statuses": zod.array(zod.string())
+})
+
+
+export const listPolesQuerySearchMax = 100;
+
+export const listPolesQueryPageDefault = 1;
+
+export const listPolesQueryPageSizeDefault = 10;
+export const listPolesQueryPageSizeMax = 100;
+
+
+
+export const ListPolesQueryParams = zod.object({
+  "search": zod.coerce.string().max(listPolesQuerySearchMax).optional(),
+  "ward": zod.coerce.string().optional(),
+  "zone": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional(),
+  "page": zod.coerce.number().int().min(1).default(listPolesQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listPolesQueryPageSizeMax).default(listPolesQueryPageSizeDefault)
+})
+
+export const ListPolesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.int(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "installationDate": zod.string(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "remarks": zod.string(),
+  "qrUrl": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "complaintsCount": zod.int(),
+  "isDemo": zod.boolean()
+})),
+  "total": zod.int(),
+  "totalRegistered": zod.int(),
+  "page": zod.int(),
+  "pageSize": zod.int()
+})
+
+
+export const createPoleBodyZoneMax = 80;
+
+export const createPoleBodyWardMax = 80;
+
+export const createPoleBodyStreetMax = 160;
+
+export const createPoleBodyAddressMax = 500;
+
+export const createPoleBodyLatitudeMin = -90;
+export const createPoleBodyLatitudeMax = 90;
+
+export const createPoleBodyLongitudeMin = -180;
+export const createPoleBodyLongitudeMax = 180;
+
+export const createPoleBodyRemarksDefault = ``;
+export const createPoleBodyRemarksMax = 2000;
+
+
+
+export const CreatePoleBody = zod.object({
+  "zone": zod.string().min(1).max(createPoleBodyZoneMax),
+  "ward": zod.string().min(1).max(createPoleBodyWardMax),
+  "street": zod.string().min(1).max(createPoleBodyStreetMax),
+  "address": zod.string().min(1).max(createPoleBodyAddressMax),
+  "latitude": zod.number().min(createPoleBodyLatitudeMin).max(createPoleBodyLatitudeMax),
+  "longitude": zod.number().min(createPoleBodyLongitudeMin).max(createPoleBodyLongitudeMax),
+  "installationDate": zod.coerce.date(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "remarks": zod.string().max(createPoleBodyRemarksMax).default(createPoleBodyRemarksDefault)
+})
+
+export const CreatePoleResponse = zod.object({
+  "id": zod.int(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "installationDate": zod.string(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "remarks": zod.string(),
+  "qrUrl": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "complaintsCount": zod.int(),
+  "isDemo": zod.boolean()
+})
+
+
+export const getPolePathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const GetPoleParams = zod.object({
+  "code": zod.coerce.string().regex(getPolePathCodeRegExp)
+})
+
+export const GetPoleResponse = zod.object({
+  "id": zod.int(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "installationDate": zod.string(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "remarks": zod.string(),
+  "qrUrl": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "complaintsCount": zod.int(),
+  "isDemo": zod.boolean()
+})
+
+
+export const updatePolePathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const UpdatePoleParams = zod.object({
+  "code": zod.coerce.string().regex(updatePolePathCodeRegExp)
+})
+
+export const updatePoleBodyZoneMax = 80;
+
+export const updatePoleBodyWardMax = 80;
+
+export const updatePoleBodyStreetMax = 160;
+
+export const updatePoleBodyAddressMax = 500;
+
+export const updatePoleBodyLatitudeMin = -90;
+export const updatePoleBodyLatitudeMax = 90;
+
+export const updatePoleBodyLongitudeMin = -180;
+export const updatePoleBodyLongitudeMax = 180;
+
+export const updatePoleBodyRemarksDefault = ``;
+export const updatePoleBodyRemarksMax = 2000;
+
+
+
+export const UpdatePoleBody = zod.object({
+  "zone": zod.string().min(1).max(updatePoleBodyZoneMax),
+  "ward": zod.string().min(1).max(updatePoleBodyWardMax),
+  "street": zod.string().min(1).max(updatePoleBodyStreetMax),
+  "address": zod.string().min(1).max(updatePoleBodyAddressMax),
+  "latitude": zod.number().min(updatePoleBodyLatitudeMin).max(updatePoleBodyLatitudeMax),
+  "longitude": zod.number().min(updatePoleBodyLongitudeMin).max(updatePoleBodyLongitudeMax),
+  "installationDate": zod.coerce.date(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "remarks": zod.string().max(updatePoleBodyRemarksMax).default(updatePoleBodyRemarksDefault)
+})
+
+export const UpdatePoleResponse = zod.object({
+  "id": zod.int(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "installationDate": zod.string(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "remarks": zod.string(),
+  "qrUrl": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "complaintsCount": zod.int(),
+  "isDemo": zod.boolean()
+})
+
+
+export const deletePolePathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const DeletePoleParams = zod.object({
+  "code": zod.coerce.string().regex(deletePolePathCodeRegExp)
+})
+
+export const DeletePoleResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const getPoleQrPathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const GetPoleQrParams = zod.object({
+  "code": zod.coerce.string().regex(getPoleQrPathCodeRegExp)
+})
+
+export const GetPoleQrResponse = zod.object({
+  "poleCode": zod.string(),
+  "url": zod.string(),
+  "imageDataUrl": zod.string(),
+  "isPreview": zod.boolean()
+})
+
+
+export const getPublicPolePathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const GetPublicPoleParams = zod.object({
+  "code": zod.coerce.string().regex(getPublicPolePathCodeRegExp)
+})
+
+export const GetPublicPoleResponse = zod.object({
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "operationalStatus": zod.string(),
+  "isDemo": zod.boolean()
+})
+
+
+export const downloadPoleQrPathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const DownloadPoleQrParams = zod.object({
+  "code": zod.coerce.string().regex(downloadPoleQrPathCodeRegExp)
+})
+
+export const DownloadPoleQrResponse = zod.unknown()
+
+
+export const downloadPoleQrBulkQueryCodesMax = 2000;
+
+
+
+export const DownloadPoleQrBulkQueryParams = zod.object({
+  "codes": zod.coerce.string().max(downloadPoleQrBulkQueryCodesMax)
+})
+
+export const DownloadPoleQrBulkResponse = zod.unknown()
+
+

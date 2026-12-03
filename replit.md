@@ -38,9 +38,12 @@ Light Pole Complaint Management System — Smart Streetlight Monitoring & Compla
 
 ## Product
 
-Current scope: administrator login, backend authentication, protected admin navigation, logout, and a dashboard shell.
-Light Pole Master, Complaints, GIS Map, Ward Analytics, Reports, and Settings remain explicit placeholders.
-Do not implement complaint management, QR generation, GIS functionality, or analytics unless requested later.
+Current scope: administrator login/logout, protected dashboard shell, and Light Pole Master:
+inventory CRUD, immutable IDs/QR associations, QR PNG/ZIP downloads, printed stickers,
+Leaflet pole location selection/previews, and public read-only pole information.
+Complaints, GIS Map, Ward Analytics, Reports, and Settings remain explicit placeholders.
+Do not implement citizen complaint submission, complaint management, the full GIS module, or analytics until requested.
+The user specifically requires preserving the existing login/dashboard appearance while adding this module.
 
 ## User preferences
 
@@ -55,6 +58,10 @@ The user wants a working application, not static mockups, and explicitly restric
 - Apply schema changes in development with Drizzle; production schema is handled by the Publish flow.
 - Demo credentials from the product brief must never appear in frontend source.
 - Before public real-world use, replace the intentionally public demo administrator account with privately provisioned credentials.
+- Deleting a pole archives it. Never recycle pole codes or remove history: printed stickers must keep referring to the original asset.
+- QR associations store permanent relative pole paths; complete QR destinations use the current serving origin, or `PUBLIC_APP_URL` when configured to a verified published URL.
+- Preview QR codes are test-only. Publish before printing permanent field stickers, and retain the published origin for already printed codes.
+- `node scripts/src/test-light-poles.mjs` — checks API CRUD, ID concurrency, validation, QR decoding/downloads, and unauthorized access; creates and archives only its own test poles.
 
 ## Pointers
 

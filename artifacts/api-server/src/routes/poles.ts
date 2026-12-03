@@ -1,0 +1,152 @@
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
+import { and, or, eq, ilike, isNull, count, asc, inArray } from "drizzle-orm";
+import { ZipArchive } from "archiver";
+import { db, lightPoles } from "@workspace/db";
+import {
+  ListPolesQueryParams, ListPolesResponse, CreatePoleBody, CreatePoleResponse,
+  GetPoleParams, GetPoleResponse, UpdatePoleBody, UpdatePoleResponse,
+  GetPoleQrResponse, GetPublicPoleResponse, GetPoleOptionsResponse,
+} from "@workspace/api-zod";
+import { requireAdmin } from "../lib/auth";
+import { wards, statuses, serializePole, poleDestination, qrPng } from "../lib/poles";
+
+const router: IRouter = Router();
+router.use("/admin/poles", requireAdmin, (req, res, next) => {
+  res.set("Cache-Control", "no-store, private");
+  if (["POST", "PUT", "DELETE"].includes(req.method)) {
+    const origin = req.get("origin");
+    const hosts = [req.get("host"), req.get("x-forwarded-host")?.split(",")[0]?.trim()];
+    let invalid = req.get("sec-fetch-site") === "cross-site";
+    if (origin) {
+      try { invalid ||= !hosts.includes(new URL(origin).host); } catch { invalid = true; }
+    }
+    if (invalid) { res.status(403).json({ error: "Cross-site requests are not allowed." }); return; }
+  }
+  next();
+});
+
+router.get("/admin/poles/options", (_req, res) => {
+  res.json(GetPoleOptionsResponse.parse({ wards, zones: [...new Set(wards.map((w) => w.zone))], statuses }));
+});
+
+router.get("/admin/poles", async (req, res): Promise<void> => {
+  const parsed = ListPolesQueryParams.safeParse(req.query);
+  if (!parsed.success) { res.status(400).json({ error: "Invalid filters or pagination." }); return; }
+  const { search, ward, zone, status, page = 1, pageSize = 10 } = parsed.data;
+  if ((ward && !wards.some((w) => w.name === ward)) ||
+      (zone && !wards.some((w) => w.zone === zone)) || (status && !statuses.includes(status))) {
+    res.status(400).json({ error: "Unknown ward, zone, or status filter." }); return;
+  }
+  const conditions = [isNull(lightPoles.deletedAt)];
+  if (search?.trim()) {
+    const term = `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`;
+    conditions.push(or(ilike(lightPoles.poleCode, term), ilike(lightPoles.street, term))!);
+  }
+  if (ward) conditions.push(eq(lightPoles.ward, ward));
+  if (zone) conditions.push(eq(lightPoles.zone, zone));
+  if (status) conditions.push(eq(lightPoles.operationalStatus, status));
+  const where = and(...conditions);
+  const [items, [filtered], [registered]] = await Promise.all([
+    db.select().from(lightPoles).where(where).orderBy(asc(lightPoles.id)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select({ value: count() }).from(lightPoles).where(where),
+    db.select({ value: count() }).from(lightPoles).where(isNull(lightPoles.deletedAt)),
+  ]);
+  res.json(ListPolesResponse.parse({
+    items: items.map(serializePole), total: filtered!.value,
+    totalRegistered: registered!.value, page, pageSize,
+  }));
+});
+
+function validateInput(body: unknown, update = false) {
+  const day = body && typeof body === "object" && "installationDate" in body ? body.installationDate : null;
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) ||
+      new Date(day).toISOString().slice(0, 10) !== day || day > new Date().toISOString().slice(0, 10))
+    return { error: "Choose a valid installation date, not in the future." } as const;
+  const schema = update ? UpdatePoleBody : CreatePoleBody;
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return { error: "Complete all required fields with valid coordinates and status." } as const;
+  const data = {
+    ...parsed.data, zone: parsed.data.zone.trim(), ward: parsed.data.ward.trim(),
+    street: parsed.data.street.trim(), address: parsed.data.address.trim(),
+    remarks: parsed.data.remarks?.trim() ?? "", installationDate: day,
+  };
+  if (!wards.some((w) => w.name === data.ward && w.zone === data.zone))
+    return { error: "Select a ward belonging to the selected zone." } as const;
+  if (!data.street || !data.address) return { error: "Street and full address are required." } as const;
+  return { data } as const;
+}
+
+router.post("/admin/poles", async (req, res): Promise<void> => {
+  const validated = validateInput(req.body);
+  if (!validated.data) { res.status(400).json({ error: validated.error }); return; }
+  const [pole] = await db.insert(lightPoles).values(validated.data).returning();
+  // Generate and validate the real QR at registration. Image bytes are derived,
+  // not stored; its permanent pole association is database-generated.
+  await qrPng(poleDestination(req, pole!).url);
+  res.status(201).json(CreatePoleResponse.parse(serializePole(pole!)));
+});
+
+// This route must precede the dynamic /:code route.
+router.get("/admin/poles/qr.zip", async (req, res, next): Promise<void> => {
+  const raw = req.query.codes;
+  if (typeof raw !== "string") { res.status(400).json({ error: "Select poles to download." }); return; }
+  const codes = [...new Set(raw.split(","))];
+  if (codes.length < 1 || codes.length > 100 || codes.some((code) => !/^LP-MH-\d{4,}$/.test(code))) {
+    res.status(400).json({ error: "Select between 1 and 100 valid poles." }); return;
+  }
+  const poles = await db.select().from(lightPoles).where(and(inArray(lightPoles.poleCode, codes), isNull(lightPoles.deletedAt)));
+  if (poles.length !== codes.length) { res.status(404).json({ error: "A selected pole no longer exists. Refresh and try again." }); return; }
+  const images = await Promise.all(poles.map(async (pole) => ({
+    name: `${pole.poleCode}.png`, image: await qrPng(poleDestination(req, pole).url),
+  })));
+  const archive = new ZipArchive({ zlib: { level: 6 } });
+  archive.on("error", (err: Error) => { if (res.headersSent) res.destroy(err); else next(err); });
+  res.attachment("LightTrack-QR-codes.zip");
+  archive.pipe(res);
+  for (const image of images) archive.append(image.image, { name: image.name });
+  archive.append("LightTrack QR codes. Preview URLs are for testing only. Publish the application before printing field stickers.", { name: "README.txt" });
+  await archive.finalize();
+});
+
+const loadPole = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  const parsed = GetPoleParams.safeParse(req.params);
+  if (!parsed.success) { res.status(400).json({ error: "Invalid Pole ID." }); return; }
+  const [pole] = await db.select().from(lightPoles).where(eq(lightPoles.poleCode, parsed.data.code));
+  if (!pole) { res.status(404).json({ error: "Light pole not found." }); return; }
+  if (pole.deletedAt) { res.status(410).json({ error: "This light pole has been archived." }); return; }
+  res.locals.pole = pole;
+  next();
+};
+router.get("/admin/poles/:code", loadPole, (_req, res) => {
+  res.json(GetPoleResponse.parse(serializePole(res.locals.pole)));
+});
+router.put("/admin/poles/:code", loadPole, async (req, res): Promise<void> => {
+  const validated = validateInput(req.body, true);
+  if (!validated.data) { res.status(400).json({ error: validated.error }); return; }
+  const [pole] = await db.update(lightPoles).set({ ...validated.data, updatedAt: new Date() })
+    .where(and(eq(lightPoles.id, res.locals.pole.id), isNull(lightPoles.deletedAt))).returning();
+  if (!pole) { res.status(409).json({ error: "This pole was archived. Refresh the page." }); return; }
+  res.json(UpdatePoleResponse.parse(serializePole(pole)));
+});
+router.delete("/admin/poles/:code", loadPole, async (_req, res): Promise<void> => {
+  await db.update(lightPoles).set({ deletedAt: new Date(), updatedAt: new Date() })
+    .where(eq(lightPoles.id, res.locals.pole.id));
+  res.json({ message: "Pole removed from inventory. Its ID and history have been preserved." });
+});
+router.get("/admin/poles/:code/qr", loadPole, async (req, res): Promise<void> => {
+  const pole = res.locals.pole;
+  const { url, isPreview } = poleDestination(req, pole);
+  const png = await qrPng(url);
+  res.json(GetPoleQrResponse.parse({
+    poleCode: pole.poleCode, url, isPreview, imageDataUrl: `data:image/png;base64,${png.toString("base64")}`,
+  }));
+});
+router.get("/admin/poles/:code/qr.png", loadPole, async (req, res): Promise<void> => {
+  const pole = res.locals.pole;
+  res.type("png").attachment(`${pole.poleCode}.png`).send(await qrPng(poleDestination(req, pole).url));
+});
+router.get("/poles/:code", loadPole, (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(GetPublicPoleResponse.parse(res.locals.pole));
+});
+export default router;

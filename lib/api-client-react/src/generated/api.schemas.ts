@@ -5,6 +5,117 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type PoleInputOperationalStatus = typeof PoleInputOperationalStatus[keyof typeof PoleInputOperationalStatus];
+
+
+export const PoleInputOperationalStatus = {
+  Active: 'Active',
+  Inactive: 'Inactive',
+  Under_Maintenance: 'Under Maintenance',
+} as const;
+
+export interface PoleInput {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  zone: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  ward: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  street: string;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  address: string;
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  latitude: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  longitude: number;
+  installationDate: string;
+  operationalStatus: PoleInputOperationalStatus;
+  /** @maxLength 2000 */
+  remarks?: string;
+}
+
+export type PoleOperationalStatus = typeof PoleOperationalStatus[keyof typeof PoleOperationalStatus];
+
+
+export const PoleOperationalStatus = {
+  Active: 'Active',
+  Inactive: 'Inactive',
+  Under_Maintenance: 'Under Maintenance',
+} as const;
+
+export interface Pole {
+  id: number;
+  poleCode: string;
+  zone: string;
+  ward: string;
+  street: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  installationDate: string;
+  operationalStatus: PoleOperationalStatus;
+  remarks: string;
+  qrUrl: string;
+  createdAt: string;
+  updatedAt: string;
+  complaintsCount: number;
+  isDemo: boolean;
+}
+
+export interface PoleList {
+  items: Pole[];
+  total: number;
+  totalRegistered: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface WardOption {
+  name: string;
+  zone: string;
+}
+
+export interface PoleOptions {
+  zones: string[];
+  wards: WardOption[];
+  statuses: string[];
+}
+
+export interface PoleQr {
+  poleCode: string;
+  url: string;
+  imageDataUrl: string;
+  isPreview: boolean;
+}
+
+export interface PublicPole {
+  poleCode: string;
+  zone: string;
+  ward: string;
+  street: string;
+  latitude: number;
+  longitude: number;
+  operationalStatus: string;
+  isDemo: boolean;
+}
+
 export interface LoginInput {
   /** @maxLength 254 */
   email: string;
@@ -37,4 +148,30 @@ export interface Message {
 export interface HealthStatus {
   status: string;
 }
+
+export type ListPolesParams = {
+/**
+ * @maxLength 100
+ */
+search?: string;
+ward?: string;
+zone?: string;
+status?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: number;
+};
+
+export type DownloadPoleQrBulkParams = {
+/**
+ * @maxLength 2000
+ */
+codes: string;
+};
 

@@ -1,0 +1,228 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'wouter';
+import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, Download, Eye, Lightbulb, Loader2, Pencil, Plus, QrCode, Search, Trash2, X } from 'lucide-react';
+import {
+  useListPoles, getListPolesQueryKey, useGetPoleOptions, getGetPoleOptionsQueryKey, type ListPolesParams, type Pole,
+} from '@workspace/api-client-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+import { sameOrigin } from '@/lib/auth';
+import { apiMessage, coord, downloadPoleQrZip, DownloadError, handleAuthError, useAuthErrorWatch } from '@/lib/poles';
+import { DemoTag, ErrorPanel, StatusBadge } from '@/components/poles/bits';
+import { PoleFormDialog } from '@/components/poles/pole-form-dialog';
+import { QrDialog } from '@/components/poles/qr-panel';
+import { DeletePoleDialog } from '@/components/poles/delete-pole-dialog';
+
+const PAGE_SIZE = 10;
+
+function FilterSelect({ value, onChange, placeholder, items, testId }: { value: string; onChange: (v: string) => void; placeholder: string; items: string[]; testId: string }) {
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={placeholder}
+      className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-[#263238] outline-none focus:ring-2 focus:ring-[#164E50]/20 sm:w-44" data-testid={testId}>
+      <option value="">{placeholder}</option>
+      {items.map((i) => <option key={i} value={i}>{i}</option>)}
+    </select>
+  );
+}
+
+function IconAction({ label, onClick, children, danger, testId }: { label: string; onClick: () => void; children: React.ReactNode; danger?: boolean; testId: string }) {
+  return (
+    <button onClick={onClick} title={label} aria-label={label} data-testid={testId}
+      className={`grid h-8 w-8 place-items-center rounded-md text-[#64716D] transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-[#F3A65A] ${danger ? 'hover:bg-[#D9534F]/10 hover:text-[#C0413D]' : 'hover:bg-[#164E50]/8 hover:text-[#164E50]'}`}>
+      {children}
+    </button>
+  );
+}
+
+export default function LightPolesPage() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [zone, setZone] = useState('');
+  const [ward, setWard] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Pole | null>(null);
+  const [qrCode, setQrCode] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [zipping, setZipping] = useState(false);
+
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { setSearch(searchInput.trim()); setPage(1); }, 300);
+    return () => window.clearTimeout(timer.current);
+  }, [searchInput]);
+
+  const params = useMemo<ListPolesParams>(() => ({
+    ...(search ? { search } : {}), ...(zone ? { zone } : {}), ...(ward ? { ward } : {}), ...(status ? { status } : {}), page, pageSize: PAGE_SIZE,
+  }), [search, zone, ward, status, page]);
+
+  const list = useListPoles(params, { query: { queryKey: getListPolesQueryKey(params), placeholderData: keepPreviousData }, request: sameOrigin });
+  const opts = useGetPoleOptions({ query: { queryKey: getGetPoleOptionsQueryKey(), staleTime: 60_000 }, request: sameOrigin });
+  useAuthErrorWatch(list.error);
+  useAuthErrorWatch(opts.error);
+
+  const data = list.data;
+  const items = data?.items ?? [];
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  useEffect(() => { if (data && page > totalPages) setPage(totalPages); }, [data, page, totalPages]);
+
+  const wardItems = (opts.data?.wards ?? []).filter((w) => !zone || w.zone === zone).map((w) => w.name);
+  const filtered = !!(search || zone || ward || status);
+  const allOnPage = items.length > 0 && items.every((p) => selected.has(p.poleCode));
+
+  const toggle = (code: string) => setSelected((s) => { const n = new Set(s); n.has(code) ? n.delete(code) : n.add(code); return n; });
+  const togglePage = () => setSelected((s) => { const n = new Set(s); items.forEach((p) => (allOnPage ? n.delete(p.poleCode) : n.add(p.poleCode))); return n; });
+  const resetFilters = () => { setSearchInput(''); setSearch(''); setZone(''); setWard(''); setStatus(''); setPage(1); };
+
+  const bulkZip = async () => {
+    const codes = [...selected];
+    if (codes.length > 100) { toast({ variant: 'destructive', title: 'Too many poles selected', description: 'Bulk download supports up to 100 poles at a time.' }); return; }
+    setZipping(true);
+    try {
+      await downloadPoleQrZip(codes);
+      toast({ title: 'QR bundle downloaded', description: `${codes.length} QR code${codes.length === 1 ? '' : 's'} in a zip file.` });
+    } catch (e) {
+      if (e instanceof DownloadError && handleAuthError(qc, e)) return;
+      toast({ variant: 'destructive', title: 'Bulk download failed', description: e instanceof Error ? e.message : 'Please try again.' });
+    } finally { setZipping(false); }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl">
+      <div className="lt-rise flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3A65A]">Asset registry</p>
+          <h2 className="mt-1 font-serif text-2xl text-[#164E50] sm:text-3xl">Light Pole Master</h2>
+          <p className="mt-1 text-sm text-[#64716D]">Manage registered streetlight assets and their unique QR codes.</p>
+        </div>
+        <button onClick={() => { setEditing(null); setFormOpen(true); }} data-testid="button-add-pole"
+          className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#F3A65A] px-5 py-3 text-sm font-bold text-[#1d3536] shadow-[0_10px_24px_-12px_rgba(243,166,90,0.9)] transition hover:-translate-y-0.5 hover:bg-[#f09a45] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164E50]">
+          <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" /> Add New Light Pole
+        </button>
+      </div>
+
+      <div className="lt-rise mt-6 flex flex-wrap items-center gap-3 rounded-xl bg-[#164E50] px-5 py-4 text-white" style={{ animationDelay: '60ms' }}>
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-white/10"><Lightbulb className="h-5 w-5 text-[#F3A65A]" /></div>
+        <div>
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/60">Total registered poles</div>
+          {data ? <div className="text-2xl font-extrabold tabular-nums" data-testid="text-total-registered">{data.totalRegistered.toLocaleString('en-IN')}</div> : <Skeleton className="mt-1 h-7 w-16 bg-white/15" />}
+        </div>
+        {data && filtered && <div className="ml-auto text-sm text-white/75" data-testid="text-filtered-total">{data.total} matching filters</div>}
+      </div>
+
+      <div className="lt-rise mt-4 flex flex-col gap-3 lg:flex-row lg:items-center" style={{ animationDelay: '100ms' }}>
+        <label className="relative flex-1">
+          <span className="sr-only">Search poles</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64716D]" />
+          <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} maxLength={100} placeholder="Search by Pole ID or street" data-testid="input-search-poles"
+            className="h-10 w-full rounded-md border border-input bg-white pl-9 pr-3 text-sm outline-none transition focus:border-[#164E50] focus:ring-2 focus:ring-[#164E50]/15" />
+        </label>
+        <div className="grid grid-cols-1 gap-3 sm:flex">
+          <FilterSelect value={zone} onChange={(v) => { setZone(v); setWard(''); setPage(1); }} placeholder="All zones" items={opts.data?.zones ?? []} testId="select-filter-zone" />
+          <FilterSelect value={ward} onChange={(v) => { setWard(v); setPage(1); }} placeholder="All wards" items={wardItems} testId="select-filter-ward" />
+          <FilterSelect value={status} onChange={(v) => { setStatus(v); setPage(1); }} placeholder="All statuses" items={opts.data?.statuses ?? ['Active', 'Inactive', 'Under Maintenance']} testId="select-filter-status" />
+        </div>
+      </div>
+
+      {selected.size > 0 && (
+        <div className="lt-rise mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-[#F3A65A]/50 bg-[#F3A65A]/10 px-4 py-2.5 text-sm" data-testid="bar-bulk">
+          <span className="font-semibold text-[#263238]">{selected.size} selected</span>
+          {selected.size > 100 && <span className="text-xs text-[#B23B37]">Max 100 per download</span>}
+          <button onClick={bulkZip} disabled={zipping || selected.size > 100} data-testid="button-bulk-qr"
+            className="inline-flex items-center gap-2 rounded-md bg-[#164E50] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#123f41] disabled:opacity-60">
+            {zipping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Download QR zip
+          </button>
+          <button onClick={() => setSelected(new Set())} className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#64716D] hover:text-[#263238]" data-testid="button-clear-selection"><X className="h-3.5 w-3.5" /> Clear</button>
+        </div>
+      )}
+
+      <div className="lt-rise mt-4 overflow-hidden rounded-xl border border-card-border bg-white" style={{ animationDelay: '140ms' }}>
+        {list.isLoading ? (
+          <div className="divide-y divide-border">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="flex gap-4 px-4 py-4"><Skeleton className="h-4 w-24" /><Skeleton className="h-4 flex-1" /><Skeleton className="h-4 w-20" /></div>)}</div>
+        ) : list.isError ? (
+          <div className="p-4"><ErrorPanel title="Couldn't load light poles" message={apiMessage(list.error)} onRetry={() => list.refetch()} retrying={list.isFetching} /></div>
+        ) : items.length === 0 ? (
+          <div className="flex flex-col items-center px-6 py-16 text-center" data-testid="status-empty">
+            <div className="relative grid h-14 w-14 place-items-center rounded-2xl bg-[#164E50]/8 text-[#164E50]"><Lightbulb className="h-6 w-6" /></div>
+            <p className="mt-4 font-semibold text-[#263238]">{filtered ? 'No poles match these filters' : 'No poles registered yet'}</p>
+            <p className="mt-1 max-w-sm text-sm text-[#64716D]">{filtered ? 'Try a different Pole ID, street, or clear the filters.' : 'Register the first streetlight to generate its permanent QR code.'}</p>
+            {filtered
+              ? <button onClick={resetFilters} className="mt-5 rounded-lg border border-[#164E50]/20 px-4 py-2 text-sm font-semibold text-[#164E50] hover:bg-[#164E50]/6" data-testid="button-reset-filters">Clear filters</button>
+              : <button onClick={() => setFormOpen(true)} className="mt-5 rounded-lg bg-[#F3A65A] px-4 py-2 text-sm font-bold text-[#1d3536]" data-testid="button-add-first">Add New Light Pole</button>}
+          </div>
+        ) : (
+          <div className={`overflow-x-auto transition-opacity ${list.isFetching && list.isPlaceholderData ? 'opacity-60' : ''}`}>
+            <table className="w-full min-w-[1100px] text-sm">
+              <thead className="border-b border-border bg-[#F4F7F5] text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64716D]">
+                <tr>
+                  <th className="w-10 px-4 py-3"><Checkbox checked={allOnPage} onCheckedChange={togglePage} aria-label="Select all on page" data-testid="checkbox-select-page" /></th>
+                  <th className="px-3 py-3">Pole ID</th><th className="px-3 py-3">Zone</th><th className="px-3 py-3">Ward</th><th className="px-3 py-3">Street / Area</th>
+                  <th className="px-3 py-3">Address</th><th className="px-3 py-3">Latitude</th><th className="px-3 py-3">Longitude</th>
+                  <th className="px-3 py-3">Operational Status</th><th className="px-3 py-3">QR Code</th><th className="px-3 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {items.map((p) => (
+                  <tr key={p.poleCode} className={`group transition-colors hover:bg-[#F4F7F5]/70 ${selected.has(p.poleCode) ? 'bg-[#F3A65A]/6' : ''}`} data-testid={`row-pole-${p.poleCode}`}>
+                    <td className="px-4 py-3"><Checkbox checked={selected.has(p.poleCode)} onCheckedChange={() => toggle(p.poleCode)} aria-label={`Select ${p.poleCode}`} data-testid={`checkbox-pole-${p.poleCode}`} /></td>
+                    <td className="px-3 py-3">
+                      <Link href={`/admin/light-poles/${p.poleCode}`} className="font-mono font-semibold text-[#164E50] hover:underline" data-testid={`link-pole-${p.poleCode}`}>{p.poleCode}</Link>
+                      {p.isDemo && <div className="mt-1"><DemoTag /></div>}
+                    </td>
+                    <td className="px-3 py-3 text-[#263238]">{p.zone}</td>
+                    <td className="px-3 py-3 whitespace-nowrap text-[#263238]">{p.ward}</td>
+                    <td className="px-3 py-3 text-[#263238]">{p.street}</td>
+                    <td className="max-w-[220px] px-3 py-3 text-[#64716D]"><span className="line-clamp-2" title={p.address}>{p.address}</span></td>
+                    <td className="px-3 py-3 font-mono text-xs tabular-nums text-[#263238]">{coord(p.latitude)}</td>
+                    <td className="px-3 py-3 font-mono text-xs tabular-nums text-[#263238]">{coord(p.longitude)}</td>
+                    <td className="px-3 py-3"><StatusBadge status={p.operationalStatus} /></td>
+                    <td className="px-3 py-3">
+                      <button onClick={() => setQrCode(p.poleCode)} data-testid={`button-qr-${p.poleCode}`}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[#164E50]/15 px-2 py-1 text-xs font-semibold text-[#164E50] transition hover:border-[#F3A65A] hover:bg-[#F3A65A]/10">
+                        <QrCode className="h-3.5 w-3.5" /> View QR
+                      </button>
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex justify-end gap-0.5">
+                        <Link href={`/admin/light-poles/${p.poleCode}`} title="View" aria-label="View" data-testid={`button-view-${p.poleCode}`}
+                          className="grid h-8 w-8 place-items-center rounded-md text-[#64716D] transition hover:-translate-y-px hover:bg-[#164E50]/8 hover:text-[#164E50]"><Eye className="h-4 w-4" /></Link>
+                        <IconAction label="Edit" onClick={() => { setEditing(p); setFormOpen(true); }} testId={`button-edit-${p.poleCode}`}><Pencil className="h-4 w-4" /></IconAction>
+                        <IconAction label="Generate / view QR" onClick={() => setQrCode(p.poleCode)} testId={`button-qr-action-${p.poleCode}`}><QrCode className="h-4 w-4" /></IconAction>
+                        <IconAction label="Delete" danger onClick={() => setDeleting(p.poleCode)} testId={`button-delete-${p.poleCode}`}><Trash2 className="h-4 w-4" /></IconAction>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {data && data.total > 0 && (
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-[#64716D] sm:flex-row">
+            <span data-testid="text-pagination">Showing {(data.page - 1) * data.pageSize + 1} to {Math.min(data.page * data.pageSize, data.total)} of {data.total}</span>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} data-testid="button-prev-page" aria-label="Previous page"
+                className="grid h-8 w-8 place-items-center rounded-md border border-border transition hover:bg-[#F4F7F5] disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
+              <span className="tabular-nums text-[#263238]">Page {page} of {totalPages}</span>
+              <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} data-testid="button-next-page" aria-label="Next page"
+                className="grid h-8 w-8 place-items-center rounded-md border border-border transition hover:bg-[#F4F7F5] disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
+            </div>
+          </div>
+        )}
+      </div>
+      <p className="mt-3 text-xs text-[#64716D]">Records tagged Fictional demo are demonstration data with representative Mumbai coordinates, not actual municipal assets.</p>
+
+      <PoleFormDialog open={formOpen} onOpenChange={setFormOpen} pole={editing} />
+      <QrDialog code={qrCode} onOpenChange={(o) => !o && setQrCode(null)} />
+      <DeletePoleDialog code={deleting} onOpenChange={(o) => !o && setDeleting(null)}
+        onDeleted={(c) => setSelected((s) => { const n = new Set(s); n.delete(c); return n; })} />
+    </div>
+  );
+}

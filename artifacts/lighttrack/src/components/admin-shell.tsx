@@ -53,7 +53,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => setMobileOpen(false), [location]);
 
-  const active = NAV.find((n) => n.href === location) ?? NAV[0];
+  const isNavActive = (href: string) => href === '/admin' ? location === '/admin' || location === '/admin/' : location === href || location.startsWith(`${href}/`);
+  const active = NAV.find((n) => isNavActive(n.href)) ?? NAV[0];
 
   useEffect(() => {
     document.title = `${active.label} · LightTrack`;
@@ -122,7 +123,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <p className="px-6 pt-6 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/45">Operations</p>
       <ul className="flex-1 space-y-0.5 px-3">
         {NAV.map((item) => {
-          const isActive = item.href === location;
+          const isActive = isNavActive(item.href);
           const Icon = item.icon;
           return (
             <li key={item.href}>

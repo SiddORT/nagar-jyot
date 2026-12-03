@@ -9,6 +9,8 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
     "tsx": "catalog:"
   }
 }

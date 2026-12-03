@@ -6,6 +6,9 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import LoginPage from '@/pages/login';
 import { DashboardPage, PlaceholderPage } from '@/pages/admin-pages';
+import LightPolesPage from '@/pages/light-poles';
+import PoleDetailPage from '@/pages/pole-detail';
+import PublicPolePage from '@/pages/public-pole';
 import { AdminShell } from '@/components/admin-shell';
 import { useCrossTabAuthSync } from '@/lib/auth';
 import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
@@ -14,7 +17,7 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 });
 
-const PLACEHOLDERS = ['light-poles', 'complaints', 'gis-map', 'ward-analytics', 'reports', 'settings'];
+const PLACEHOLDERS = ['complaints', 'gis-map', 'ward-analytics', 'reports', 'settings'];
 
 function AdminRoutes() {
   return (
@@ -22,6 +25,8 @@ function AdminRoutes() {
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/admin" component={DashboardPage} />
+          <Route path="/admin/light-poles" component={LightPolesPage} />
+          <Route path="/admin/light-poles/:code" component={PoleDetailPage} />
           {PLACEHOLDERS.map((p) => (
             <Route key={p} path={`/admin/${p}`} component={PlaceholderPage} />
           ))}
@@ -39,6 +44,7 @@ function Router() {
       <Switch>
         <Route path="/"><Redirect to="/admin" replace /></Route>
         <Route path="/login" component={LoginPage} />
+        <Route path="/pole/:code" component={PublicPolePage} />
         <Route path="/admin" component={AdminRoutes} />
         <Route path="/admin/*" component={AdminRoutes} />
         <Route component={NotFound} />
