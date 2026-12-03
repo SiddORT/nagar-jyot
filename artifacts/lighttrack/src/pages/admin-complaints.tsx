@@ -104,8 +104,8 @@ export default function AdminComplaintsPage() {
   return (
     <div className="mx-auto max-w-7xl">
       <header className="lt-rise">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-support">Operations</p>
-        <h2 className="mt-1 font-serif text-2xl text-lt-black sm:text-3xl" data-testid="text-page-title">Complaint Management</h2>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Operations</p>
+        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-lt-black sm:text-[1.75rem]" data-testid="text-page-title">Complaint Management</h2>
         <p className="mt-1 text-sm text-lt-support" data-testid="text-page-subtitle">Monitor, assign and resolve streetlight complaints.</p>
       </header>
       {(f.statusGroup || f.pendingBefore) && <p className="mt-3 rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm">
@@ -161,10 +161,10 @@ export default function AdminComplaintsPage() {
 
       <section className="mt-4">
         {list.isError && !list.data ? <QueryError error={list.error} onRetry={() => list.refetch()} what="complaints" /> : (
-          <div className="overflow-hidden rounded-xl border border-card-border bg-card">
+          <div className="overflow-hidden rounded-2xl border border-card-border bg-card">
             <div className="max-h-[65vh] overflow-auto">
               <table className="w-full min-w-[1080px] text-left text-sm">
-                <thead className="sticky top-0 z-10 bg-lt-black text-[11px] uppercase tracking-wide text-lt-inverse">
+                <thead className="sticky top-0 z-10 border-b border-lt-hairline bg-background text-[11px] uppercase tracking-[0.08em] text-lt-support">
                   <tr>
                     {['Complaint ID', 'Pole ID', 'Ward', 'Street / Location', 'Complaint Category', 'Priority', 'Citizen Name', 'Submission Date', 'Status', 'Actions'].map((h) => (
                       <th key={h} className="whitespace-nowrap px-3 py-2.5 font-semibold">{h}</th>

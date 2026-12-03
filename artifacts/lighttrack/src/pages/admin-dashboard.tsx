@@ -28,7 +28,7 @@ const validDate = (s: string) => DATE_RE.test(s) && !Number.isNaN(Date.parse(`${
 const day = (s: string) => s.slice(0, 10);
 const PAGE_SIZE = 10;
 const ctl = 'h-9 rounded-lg border border-input bg-card px-2.5 text-sm text-lt-body focus-visible:outline-2 focus-visible:outline-lt-focus';
-const card = 'rounded-xl border border-card-border bg-card';
+const card = 'rounded-2xl border border-card-border bg-card';
 
 export default function CommandDashboardPage() {
   const [location] = useLocation();
@@ -92,43 +92,45 @@ export default function CommandDashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      {/* Header */}
-      <header className={`${card} lt-rise overflow-hidden`}>
-        <div className="flex flex-wrap items-center gap-4 px-5 py-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-lt-support">Streetlight Infrastructure &amp; Complaint Monitoring</p>
-            <h2 className="mt-1 font-serif text-2xl text-lt-black sm:text-[1.7rem]" data-testid="text-dashboard-title">Smart City Command Centre</h2>
-          </div>
-          <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-            <div><dt className="text-lt-support">Today</dt><dd className="font-semibold text-lt-black" data-testid="text-current-date">{now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
-            <div>
+      {/* Header: unboxed heading + toolbar, reference composition */}
+      <header className="lt-rise flex flex-wrap items-end gap-x-6 gap-y-4">
+        <div className="min-w-0 flex-1 basis-72">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Streetlight Infrastructure &amp; Complaint Monitoring</p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-lt-black sm:text-[1.75rem]" data-testid="text-dashboard-title">Smart City Command Centre</h2>
+          <dl className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+            <div className="flex gap-1.5"><dt className="text-lt-support">Today</dt><dd className="font-semibold text-lt-black" data-testid="text-current-date">{now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
+            <div className="flex gap-1.5">
               <dt className="text-lt-support">{failedCount ? 'Oldest data shown' : 'Last full refresh'}</dt>
               <dd className="font-mono font-semibold text-lt-black" data-testid="text-last-refresh">
                 {failedCount || health.pending ? (health.oldest ? fmtTime(health.oldest) : 'None yet') : health.oldest ? fmtTime(health.oldest) : 'None yet'}
               </dd>
             </div>
-            <div role="status" aria-live="polite" data-testid="status-dashboard"
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold ${failedCount || customErr ? 'bg-danger/10 text-danger-text' : busy || health.pending ? 'bg-lt-light-silver text-lt-body' : 'bg-success/10 text-success-text'}`}>
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : failedCount ? <Siren className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-              {statusText}
-            </div>
           </dl>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="status" aria-live="polite" data-testid="status-dashboard"
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold ${failedCount || customErr ? 'border-danger/30 bg-danger/10 text-danger-text' : busy || health.pending ? 'border-lt-hairline bg-card text-lt-body' : 'border-success/30 bg-success/10 text-success-text'}`}>
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : failedCount ? <Siren className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+            {statusText}
+          </div>
           <button type="button" onClick={refreshAll} disabled={refreshing} data-testid="button-refresh"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-lt-black transition-colors hover:bg-lt-orange-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-lt-focus">
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-lt-black px-3.5 text-sm font-semibold text-lt-inverse transition-colors hover:bg-lt-text disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
             <RotateCw className={`h-4 w-4 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
           </button>
         </div>
-        {/* Date window */}
-        <FilterDisclosure label="Complaint date window" className="rounded-none border-x-0 border-b-0 bg-lt-off-white/60"
+      </header>
+      <div className={`${card} overflow-hidden`}>
+      {/* Date window */}
+        <FilterDisclosure label="Complaint date window" className="rounded-none border-0 bg-card"
           contentClassName="flex flex-wrap items-end gap-3"
           summary={`${period === 'custom' ? `${urlFrom || 'Start date needed'} – ${urlTo || 'End date needed'}` : PERIODS.find((p) => p.v === period)?.label} · ${bucket}${from !== urlFrom || to !== urlTo ? ' · Unapplied dates' : ''}${formErr || customErr ? ' · Check dates' : ''}`}>
           <div className="min-w-0">
             <p className="text-[10.5px] font-semibold uppercase tracking-wide text-lt-support">Complaint window (KPIs, charts, ward metrics)</p>
-            <div role="group" aria-label="Reporting period" className="mt-1 flex flex-wrap gap-1 rounded-lg bg-card p-1 ring-1 ring-lt-light-silver">
+            <div role="group" aria-label="Reporting period" className="mt-1 flex flex-wrap gap-1 rounded-lg bg-background p-1 ring-1 ring-lt-hairline">
               {PERIODS.map((p) => (
                 <button key={p.v} type="button" aria-pressed={period === p.v} data-testid={`button-period-${p.v}`}
                   onClick={() => update(p.v === 'custom' ? { period: 'custom', from: from || win?.from, to: to || win?.to } : { period: p.v === '30d' ? null : p.v, from: null, to: null })}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-lt-focus ${period === p.v ? 'bg-lt-black text-lt-inverse' : 'text-lt-body hover:bg-lt-black/6'}`}>{p.label}</button>
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-lt-focus ${period === p.v ? 'bg-card text-lt-black shadow-xs ring-1 ring-lt-hairline' : 'text-lt-support hover:text-lt-black'}`}>{p.label}</button>
               ))}
             </div>
           </div>
@@ -151,7 +153,7 @@ export default function CommandDashboardPage() {
           </p>
           {(formErr || customErr) && <p className="w-full text-sm text-danger-text" role="alert" data-testid="status-date-error">{formErr ?? customErr}</p>}
         </FilterDisclosure>
-      </header>
+      </div>
 
       <Kpis ops={ops} a={a} cHref={cHref} stale={aStale} />
 
@@ -161,7 +163,10 @@ export default function CommandDashboardPage() {
           <SectionHead id="map-h" eyebrow="All time, current" title="Command map" />
           <div className="mt-3"><GisMapPanel basePath={base} prefix="map_" embedded /></div>
         </section>
-        <Alerts ops={ops} pendingDays={pendingDays} setDays={(n) => update({ pendingDays: n === 7 ? null : String(n) }, true)} />
+        <div className="flex min-w-0 flex-col gap-5">
+          <ResolutionSummary a={a} stale={aStale} />
+          <Alerts ops={ops} pendingDays={pendingDays} setDays={(n) => update({ pendingDays: n === 7 ? null : String(n) }, true)} />
+        </div>
       </div>
 
       {/* Charts */}
@@ -205,7 +210,7 @@ function Kpis({ ops, a, cHref, stale }: { ops: OQ; a: AQ; cHref: (e: Record<stri
     { label: 'Emergency Complaints', icon: Siren, value: m?.emergency, href: cHref({ priority: 'Emergency' }), note: m ? `All statuses; ${m.unresolvedEmergency} unresolved` : '', tone: m?.emergency ? 'text-danger-text' : undefined },
   ];
   return (
-    <section aria-label="Key indicators" className="grid gap-3 lg:grid-cols-[3fr_5fr]">
+    <section aria-label="Key indicators" className="grid gap-3 2xl:grid-cols-[3fr_5fr]">
       <div className={`${card} p-3`}>
         <div className="flex items-center justify-between px-1 pb-2">
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-lt-support">Inventory, current</p>
@@ -218,7 +223,7 @@ function Kpis({ ops, a, cHref, stale }: { ops: OQ; a: AQ; cHref: (e: Record<stri
         <div className="flex items-center justify-between px-1 pb-2">
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-lt-support">Complaints in window{stale && a.data ? ' (stale)' : ''}</p>
         </div>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">{cmp.map((k, i) => <KpiCard key={k.label} k={k} i={i + 3} disabled={stale || !a.data} />)}</ul>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{cmp.map((k, i) => <KpiCard key={k.label} k={k} i={i + 3} disabled={stale || !a.data} />)}</ul>
       </div>
     </section>
   );
@@ -230,19 +235,49 @@ function KpiCard({ k, i, dark, disabled }: { k: Kpi; i: number; dark?: boolean; 
     <>
       <span className="flex items-center gap-1.5 text-[11.5px] font-semibold">
         <Icon className={`h-4 w-4 ${dark ? 'text-lt-orange' : k.tone ?? 'text-lt-support'}`} aria-hidden="true" />
-        <span className={dark ? 'text-lt-inverse/80' : 'text-lt-support'}>{k.label}</span>
+        <span className={dark ? 'text-lt-inverse/80' : 'text-lt-body'}>{k.label}</span>
       </span>
       {k.value === undefined ? <Skel className={`mt-2 h-7 w-14 ${dark ? 'opacity-20' : ''}`} />
         : <span className={`mt-1 block font-mono text-2xl font-bold tabular-nums ${dark ? 'text-lt-inverse' : k.tone ?? 'text-lt-black'}`}>{k.value.toLocaleString()}</span>}
       <span className={`mt-0.5 block text-[10.5px] leading-snug ${dark ? 'text-lt-inverse/55' : 'text-lt-support'}`}>{k.note}</span>
     </>
   );
-  const cls = `block h-full rounded-lg border border-lt-light-silver bg-card p-3 transition-colors hover:border-lt-silver focus-visible:outline-2 focus-visible:outline-lt-focus`;
+  const cls = `block h-full rounded-xl border border-transparent bg-background/70 p-3.5 transition-colors hover:border-lt-hairline hover:bg-card focus-visible:outline-2 focus-visible:outline-lt-focus`;
   return (
     <li className="lt-rise" style={{ animationDelay: `${i * 35}ms` }}>
       {disabled ? <div className={cls} data-testid={`card-kpi-${i}`} aria-disabled="true">{body}</div>
         : <Link href={k.href} className={cls} data-testid={`card-kpi-${i}`}>{body}</Link>}
     </li>
+  );
+}
+
+/* ---------- Resolution summary (restrained dark accent; existing window metrics only) ---------- */
+function ResolutionSummary({ a, stale }: { a: AQ; stale: boolean }) {
+  const m = a.data?.metrics;
+  const pct = m && m.total ? m.resolutionPercentage : 0;
+  const r = 26; const c = 2 * Math.PI * r;
+  return (
+    <section data-surface="dark" aria-labelledby="summary-h" className="rounded-2xl bg-lt-black p-5 text-lt-inverse" data-testid="section-resolution-summary">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 id="summary-h" className="text-sm font-semibold">Status Summary</h3>
+          <p className="mt-0.5 text-[11px] text-lt-inverse/65">Complaints in window{stale && a.data ? ' (stale)' : ''}</p>
+        </div>
+      </div>
+      {!m ? <Skel className="mt-4 h-16 opacity-20" /> : (
+        <div className="mt-4 flex items-center gap-4">
+          <svg viewBox="0 0 64 64" className="h-16 w-16 shrink-0 -rotate-90" aria-hidden="true">
+            <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="7" />
+            <circle cx="32" cy="32" r={r} fill="none" stroke="var(--lt-teal)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
+          </svg>
+          <div className="min-w-0">
+            <p className="text-[11px] text-lt-inverse/65">Resolution rate</p>
+            <p className="font-mono text-3xl font-bold tabular-nums text-lt-teal" data-testid="text-summary-rate">{m.total ? `${m.resolutionPercentage.toFixed(1)}%` : '—'}</p>
+            <p className="text-[11px] text-lt-inverse/65">{m.total ? `${m.resolved} of ${m.total} resolved` : 'No complaints'} · {m.unresolvedEmergency} unresolved emergency</p>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -278,8 +313,8 @@ function Alerts({ ops, pendingDays, setDays }: { ops: OQ; pendingDays: number; s
 function AlertGroup({ g, limit }: { g: DashboardAlertGroup; limit: number }) {
   const hot = /emergency/i.test(g.type);
   return (
-    <div className={`rounded-lg border ${hot && g.total ? 'border-danger/40' : 'border-lt-light-silver'}`} data-testid={`alert-group-${g.type}`}>
-      <div className={`flex items-center gap-2 px-3 py-2 ${hot && g.total ? 'bg-danger/8' : 'bg-lt-off-white'}`}>
+    <div className={`rounded-lg border ${hot && g.total ? 'border-danger/40' : 'border-lt-hairline'}`} data-testid={`alert-group-${g.type}`}>
+      <div className={`flex items-center gap-2 px-3 py-2 ${hot && g.total ? 'bg-danger/8' : 'bg-background'}`}>
         {hot ? <Siren className="h-4 w-4 text-danger-text" aria-hidden="true" /> : /pending/i.test(g.type) ? <Timer className="h-4 w-4 text-lt-support" aria-hidden="true" /> : /pole|operational/i.test(g.type) ? <LightbulbOff className="h-4 w-4 text-lt-support" aria-hidden="true" /> : <Activity className="h-4 w-4 text-lt-support" aria-hidden="true" />}
         <span className="text-sm font-semibold text-lt-black">{g.type}</span>
         <span className="ml-auto font-mono text-sm font-bold">{g.total}</span>
@@ -287,8 +322,8 @@ function AlertGroup({ g, limit }: { g: DashboardAlertGroup; limit: number }) {
       {!g.items.length ? <p className="px-3 py-2.5 text-xs text-lt-support">None at present.</p> : (
         <ul>
           {g.items.map((it) => (
-            <li key={it.identifier} className="border-t border-lt-light-silver">
-              <Link href={it.href} className="block px-3 py-2 text-xs hover:bg-lt-off-white focus-visible:outline-2 focus-visible:outline-lt-focus" data-testid={`link-alert-${it.identifier}`}>
+            <li key={it.identifier} className="border-t border-lt-hairline">
+              <Link href={it.href} className="block px-3 py-2 text-xs hover:bg-background focus-visible:outline-2 focus-visible:outline-lt-focus" data-testid={`link-alert-${it.identifier}`}>
                 <span className="flex items-center gap-2"><span className="font-mono font-semibold text-lt-black">{it.identifier}</span>
                   <span className="ml-auto flex gap-1">{it.priority && <PriorityBadge value={it.priority} />}<StatusBadge value={it.status} /></span></span>
                 <span className="mt-0.5 block truncate text-lt-support">{it.ward} ({it.zone}), {it.street}</span>
@@ -297,7 +332,7 @@ function AlertGroup({ g, limit }: { g: DashboardAlertGroup; limit: number }) {
             </li>))}
         </ul>)}
       {g.total > 0 && (
-        <Link href={g.href} className="flex items-center justify-between border-t border-lt-light-silver px-3 py-2 text-xs font-semibold text-lt-black hover:bg-lt-off-white" data-testid={`link-alert-all-${g.type}`}>
+        <Link href={g.href} className="flex items-center justify-between border-t border-lt-hairline px-3 py-2 text-xs font-semibold text-lt-black hover:bg-background" data-testid={`link-alert-all-${g.type}`}>
           <span>{g.total > g.items.length ? `Showing ${g.items.length} of ${g.total} (preview limit ${limit})` : `All ${g.total} shown`}</span>
           <span className="inline-flex items-center gap-1">View all <ArrowRight className="h-3.5 w-3.5" /></span>
         </Link>)}
@@ -342,7 +377,7 @@ function WardTable({ a, params, update, stale }: { a: AQ; params: URLSearchParam
 
   return (
     <section className={`${card} overflow-hidden`} aria-labelledby="wards-h">
-      <div className="flex flex-wrap items-end gap-3 border-b border-lt-light-silver px-4 py-3">
+      <div className="flex flex-wrap items-end gap-3 border-b border-lt-hairline px-4 py-3">
         <SectionHead id="wards-h" eyebrow="Complaint window" title="Ward Performance Overview" sub="Total Poles is current inventory; complaint columns use the window." />
         <div className="ml-auto">
           <Freshness what="wards" updatedAt={a.dataUpdatedAt} isError={a.isError} isFetching={a.isFetching} hasData={!!d} onRetry={() => a.refetch()} />
@@ -365,7 +400,7 @@ function WardTable({ a, params, update, stale }: { a: AQ; params: URLSearchParam
         : !rows.length ? <p className="px-4 py-10 text-center text-sm text-lt-support" data-testid="status-wards-empty">{d.wards.length ? 'No wards match this search or zone.' : 'No wards to show.'}</p> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-sm" data-testid="table-wards">
-              <thead className="bg-lt-off-white text-left text-xs text-lt-support">
+              <thead className="bg-background text-left text-xs text-lt-support">
                 <tr>
                   <th className="px-4 py-2.5" aria-sort={aria('ward')}><button type="button" onClick={() => sortBy('ward')} className="inline-flex items-center gap-1 font-semibold hover:text-lt-black" data-testid="button-sort-ward">Ward <Icon k="ward" /></button></th>
                   {COLS.map((c) => <th key={c.k} className="px-3 py-2.5 text-right" aria-sort={aria(c.k)}><button type="button" onClick={() => sortBy(c.k)} className="inline-flex items-center gap-1 font-semibold hover:text-lt-black" data-testid={`button-sort-${c.k}`}>{c.label} <Icon k={c.k} /></button></th>)}
@@ -376,7 +411,7 @@ function WardTable({ a, params, update, stale }: { a: AQ; params: URLSearchParam
                 {view.map((w) => {
                   const hot = w.unresolvedEmergency > 0;
                   return (
-                    <tr key={wardKey(w)} className={`border-t border-lt-light-silver ${hot ? 'bg-danger/5' : 'hover:bg-lt-off-white/60'}`} data-testid={`row-ward-${w.zone}-${w.ward}`}>
+                    <tr key={wardKey(w)} className={`border-t border-lt-hairline ${hot ? 'bg-danger/5' : 'hover:bg-background/60'}`} data-testid={`row-ward-${w.zone}-${w.ward}`}>
                       <td className={`px-4 py-2.5 ${hot ? 'border-l-2 border-danger' : ''}`}><span className="font-semibold text-lt-black">{w.ward}</span> <span className="text-xs text-lt-support">{w.zone}</span></td>
                       <td className="px-3 py-2.5 text-right font-mono">{w.totalPoles}</td>
                       <td className="px-3 py-2.5 text-right font-mono font-semibold">{w.total}</td>
@@ -406,7 +441,7 @@ function WardTable({ a, params, update, stale }: { a: AQ; params: URLSearchParam
             </table>
           </div>)}
       {d && rows.length > 0 && (
-        <div className="flex items-center gap-2 border-t border-lt-light-silver px-4 py-2.5 text-xs text-lt-support">
+        <div className="flex items-center gap-2 border-t border-lt-hairline px-4 py-2.5 text-xs text-lt-support">
           <span data-testid="text-ward-range">{(page - 1) * PAGE_SIZE + 1}-{Math.min(page * PAGE_SIZE, rows.length)} of {rows.length} wards</span>
           <span className="ml-auto flex items-center gap-1">
             <button type="button" disabled={page <= 1} onClick={() => update({ wpage: page - 1 <= 1 ? null : String(page - 1) }, true)} aria-label="Previous page" data-testid="button-ward-prev" className="rounded-md border border-border p-1 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
@@ -429,7 +464,7 @@ function Latest({ recent, q, setQ }: { recent: RQ; q: string; setQ: (v: string) 
   const rows = recent.data;
   return (
     <section className={`${card} min-w-0 overflow-hidden`} aria-labelledby="latest-h">
-      <div className="flex flex-wrap items-end gap-3 border-b border-lt-light-silver px-4 py-3">
+      <div className="flex flex-wrap items-end gap-3 border-b border-lt-hairline px-4 py-3">
         <SectionHead id="latest-h" eyebrow="All time" title="Latest Citizen Complaints" sub="Newest ten matching complaints, server-side search." />
         <FilterDisclosure label="Latest complaints" className="w-full" summary={`${q ? 'Search active' : 'All complaints'}${text.trim() !== q ? ' · Search update pending' : ''}`}>
           <div className="relative">
@@ -448,14 +483,14 @@ function Latest({ recent, q, setQ }: { recent: RQ; q: string; setQ: (v: string) 
         : !rows.length ? <p className="px-4 py-10 text-center text-sm text-lt-support" data-testid="status-recent-empty">{q ? `No complaints match "${q}".` : 'No complaints have been registered yet.'}</p> : (
           <div className="overflow-x-auto">
             <table className={`w-full min-w-[860px] text-sm ${recent.isPlaceholderData ? 'opacity-60' : ''}`} data-testid="table-recent">
-              <thead className="bg-lt-off-white text-left text-xs text-lt-support">
+              <thead className="bg-background text-left text-xs text-lt-support">
                 <tr><th className="px-4 py-2">Reference</th><th className="px-3 py-2">Pole ID</th><th className="px-3 py-2">Ward</th><th className="px-3 py-2">Category</th><th className="px-3 py-2">Priority</th><th className="px-3 py-2">Submitted</th><th className="px-3 py-2">Status</th><th className="px-4 py-2"><span className="sr-only">Actions</span></th></tr>
               </thead>
               <tbody>
                 {rows.map((r) => {
                   const em = r.priority === 'Emergency' && r.status !== 'Resolved';
                   return (
-                    <tr key={r.reference} className={`border-t border-lt-light-silver ${em ? 'bg-danger/5' : ''}`} data-testid={`row-recent-${r.reference}`}>
+                    <tr key={r.reference} className={`border-t border-lt-hairline ${em ? 'bg-danger/5' : ''}`} data-testid={`row-recent-${r.reference}`}>
                       <td className={`px-4 py-2 font-mono text-xs font-semibold text-lt-black ${em ? 'border-l-2 border-danger' : ''}`}>{r.reference}</td>
                       <td className="px-3 py-2 font-mono text-xs">{r.poleCode}</td>
                       <td className="px-3 py-2">{r.ward} <span className="text-xs text-lt-support">{r.zone}</span></td>
@@ -496,7 +531,7 @@ function QA({ href, label, icon: Icon, primary }: { href: string; label: string;
   return (
     <li>
       <Link href={href} data-testid={`link-quick-${label.toLowerCase().replace(/\s+/g, '-')}`}
-        className={`group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-lt-focus ${primary ? 'bg-primary text-lt-black hover:bg-lt-orange-hover' : 'border border-lt-light-silver text-lt-black hover:bg-lt-off-white'}`}>
+        className={`group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-lt-focus ${primary ? 'bg-primary text-lt-black hover:bg-lt-orange-hover' : 'border border-lt-hairline text-lt-black hover:bg-background'}`}>
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1">{label}</span>
         <ArrowRight className="h-3.5 w-3.5 opacity-50 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
       </Link>

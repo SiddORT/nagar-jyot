@@ -60,11 +60,11 @@ export default function PublicPolePage() {
         </div>
         <aside className="space-y-5">
           {p.operationalStatus === 'Active' ? (
-          <section data-surface="dark" className="lt-rise rounded-2xl bg-lt-black p-6 text-lt-inverse sm:p-7" style={{ animationDelay: '120ms' }}>
-            <Megaphone className="h-6 w-6 text-lt-orange" />
-            <h2 className="mt-3 text-xl font-bold">Something wrong with this light?</h2>
-            <p className="mt-1.5 text-sm text-lt-inverse/75">Flickering, dark, damaged or leaning. Report it against this exact pole so the right crew is sent.</p>
-            <Link href={`/complaint/${encodeURIComponent(p.poleCode)}`} data-testid="link-report-issue" className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-bold text-lt-body transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lt-inverse">
+          <section className="lt-rise rounded-2xl border border-sidebar-accent-border bg-sidebar-accent p-6 sm:p-7" style={{ animationDelay: '120ms' }}>
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-card text-lt-peach-text"><Megaphone className="h-5 w-5" /></span>
+            <h2 className="mt-3 text-xl font-bold tracking-tight text-lt-black">Something wrong with this light?</h2>
+            <p className="mt-1.5 text-sm text-lt-body">Flickering, dark, damaged or leaning. Report it against this exact pole so the right crew is sent.</p>
+            <Link href={`/complaint/${encodeURIComponent(p.poleCode)}`} data-testid="link-report-issue" className="group mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-lt-black px-4 py-3 text-center font-bold text-lt-inverse transition hover:bg-lt-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
               Register a Complaint for This Pole <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </section>

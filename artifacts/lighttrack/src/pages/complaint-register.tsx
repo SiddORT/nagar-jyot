@@ -57,9 +57,9 @@ function FieldErr({ id, msg }: { id: string; msg?: string }) {
 
 function Card({ step, title, children, hint }: { step: number; title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="lt-rise rounded-2xl border border-border bg-card p-5 shadow-[0_14px_34px_-28px_rgb(var(--lt-black-rgb)/0.5)] sm:p-7" aria-labelledby={`step-${step}`}>
+    <section className="lt-rise rounded-2xl border border-card-border bg-card p-5 shadow-xs sm:p-7" aria-labelledby={`step-${step}`}>
       <div className="mb-5 flex items-start gap-3">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lt-black text-xs font-bold text-lt-inverse" aria-hidden>{step}</span>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sidebar-accent text-xs font-bold text-lt-peach-text ring-1 ring-sidebar-accent-border" aria-hidden>{step}</span>
         <div><h2 id={`step-${step}`} className="font-bold text-lt-black">{title}</h2>{hint && <p className="mt-0.5 text-sm text-lt-support">{hint}</p>}</div>
       </div>
       {children}
@@ -480,8 +480,8 @@ function Confirmation({ c }: { c: ComplaintConfirmation }) {
     ['Pole code', c.poleCode, true], ['Category', c.category], ['Requested priority', c.priority], ['Registered', formatDateTime(c.createdAt)], ['Status', c.status],
   ];
   return (
-    <section className="lt-rise rounded-2xl border border-border bg-card p-6 text-center shadow-[0_18px_40px_-26px_rgb(var(--lt-black-rgb)/0.5)] sm:p-10" data-testid="panel-confirmation">
-      <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lt-black text-lt-orange"><CheckCircle2 className="h-8 w-8" /></div>
+    <section className="lt-rise rounded-2xl border border-card-border bg-card p-6 text-center shadow-xs sm:p-10" data-testid="panel-confirmation">
+      <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success/12 text-success-text ring-1 ring-success/30"><CheckCircle2 className="h-8 w-8" /></div>
       <h2 ref={ref} tabIndex={-1} className="mt-5 text-2xl font-extrabold text-lt-black outline-none">Complaint Registered Successfully!</h2>
       <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-lt-support">Reference number</p>
       <p className="mt-1 select-all font-mono text-3xl font-bold text-lt-black" data-testid="text-reference">{c.reference}</p>

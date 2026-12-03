@@ -66,10 +66,10 @@ export default function PublicPolesPage() {
 
   return (
     <PublicLayout>
-      <section data-surface="dark" className="bg-lt-black text-lt-inverse">
+      <section className="border-b border-lt-hairline bg-background text-lt-black">
         <div className="mx-auto max-w-7xl px-5 py-7 lg:px-8">
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Find a Light Pole</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-lt-inverse/75">Find the pole by its ID or street, then open its complaint page. The pole ID is printed on the sticker.</p>
+          <p className="mt-1.5 max-w-2xl text-sm text-lt-support">Find the pole by its ID or street, then open its complaint page. The pole ID is printed on the sticker.</p>
         </div>
       </section>
 

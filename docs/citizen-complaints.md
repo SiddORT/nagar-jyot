@@ -65,11 +65,12 @@ pnpm --filter @workspace/api-spec run codegen
 
 ## Visual theme
 
-Complaint registration inherits LightTrack's central semantic theme: Off White workspace, White cards,
-Light Silver secondary surfaces, Silver Grey borders, Deep Black headings, Primary Text body copy,
-and Secondary Text supporting copy. Muted Orange is reserved for actions and restrained highlights;
-orange controls have dark text. Dark surfaces retain readable inverted text. This official palette
-supersedes all earlier teal branding guidance. Status, validation, and failure messages retain their
+Complaint registration inherits Nagarjyot's central semantic theme: pale gray workspace, white softly
+rounded cards, subtle borders, charcoal headings and clean sans-serif body copy. The approved reference
+uses peach `#F29F67` and charcoal `#1E1E2C`, with blue `#3B8FF3`, teal `#34B1AA` and yellow `#E0B50F`
+supporting accents. Peach controls have charcoal text; small accent text uses accessible darker variants.
+Public navigation is light, consistent with the administrator shell and login. This visual direction
+supersedes earlier official palettes and dark-sidebar guidance. Status, validation, and failure messages retain their
 text labels and icons rather than depending on colour alone. Third-party map tiles, uploaded photos,
 and black/white QR matrices are not recoloured.
 

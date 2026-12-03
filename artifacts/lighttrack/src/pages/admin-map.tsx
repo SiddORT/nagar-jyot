@@ -19,7 +19,7 @@ const TILE = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const FILTER_KEYS = ['search', 'zone', 'ward', 'street', 'operationalStatus', 'category', 'priority', 'status'] as const;
 
-const selectCls = 'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-lt-body focus-visible:outline-2 focus-visible:outline-lt-focus disabled:opacity-60';
+const selectCls = 'h-10 min-w-0 w-full rounded-lg border border-input bg-card px-3 text-sm text-lt-body focus-visible:outline-2 focus-visible:outline-lt-focus disabled:opacity-60';
 
 function FitController({ points, fitKey, nonce }: { points: [number, number][]; fitKey: string | null; nonce: number }) {
   const map = useMap();
@@ -65,7 +65,7 @@ function PolePopup({ p }: { p: GisPole }) {
   return (
     <div className="min-w-[220px] text-lt-body" data-testid={`popup-pole-${p.poleCode}`}>
       <div className="font-mono text-sm font-bold text-lt-black">{p.poleCode}</div>
-      <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: meta.color === '#AEB4BA' ? '#647078' : meta.color }}>
+      <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: meta.text }}>
         <span dangerouslySetInnerHTML={{ __html: markerSvg(p.marker, 12) }} /> Marker: {meta.label}
       </div>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
@@ -176,8 +176,8 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
       <div className="lt-rise flex flex-wrap items-end justify-between gap-3">
         {!embedded ? (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-lt-brand-text">Field operations</p>
-          <h2 className="mt-1 text-2xl font-bold text-lt-black">Streetlight fault map</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Field operations</p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-lt-black sm:text-[1.75rem]">Streetlight fault map</h2>
           <p className="mt-1 max-w-2xl text-sm text-lt-support">Every registered, non-archived pole with valid coordinates. Marker colour reflects lifetime unresolved urgency regardless of filters.</p>
         </div>) : <p className="max-w-xl text-xs text-lt-support">All-time scope, independent of the chart date window. Every non-archived pole with valid stored coordinates; marker colour is lifetime unresolved urgency.</p>}
         <div className="flex flex-wrap gap-2 text-sm" role="status" aria-live="polite">
@@ -192,8 +192,8 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
 
       <FilterDisclosure label={embedded ? 'Command map' : 'GIS map'} className="mt-5"
         summary={`${activeCount ? `${activeCount} active filter${activeCount === 1 ? '' : 's'}` : 'All poles'}${searchText.trim() !== (filters.search ?? '') ? ' · Search update pending' : ''}`}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
-          <div className="sm:col-span-2 xl:col-span-2">
+        <div className={`grid gap-3 sm:grid-cols-2 ${embedded ? '' : 'xl:grid-cols-4'}`}>
+          <div className="sm:col-span-2">
             <Field label="Pole ID" id={`${idp}gis-search`}>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-lt-support" aria-hidden="true" />
@@ -300,7 +300,7 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
           )}
           {gis.isFetching && !gis.isLoading && <span className="absolute left-14 top-3 z-[500] rounded-full bg-lt-black px-2.5 py-1 text-[11px] font-semibold text-lt-inverse" role="status">Updating...</span>}
           {gis.data && !gis.data.items.length && (
-            <div className="pointer-events-none absolute inset-x-0 top-1/3 z-[500] mx-auto w-fit max-w-sm rounded-xl border border-card-border bg-card px-5 py-4 text-center shadow-lg" data-testid="status-map-empty">
+            <div className="pointer-events-none absolute inset-x-0 top-1/3 z-[500] mx-auto w-fit max-w-sm rounded-2xl border border-card-border bg-card px-5 py-4 text-center shadow-lg" data-testid="status-map-empty">
               <MapPinOff className="mx-auto h-6 w-6 text-lt-support" />
               <p className="mt-2 text-sm font-semibold text-lt-black">No poles to show</p>
               <p className="mt-1 text-xs text-lt-support">{gis.data.matchingCount ? 'Matching poles exist but none have valid coordinates.' : 'No registered pole matches these filters.'}</p>
@@ -313,10 +313,10 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
           )}
         </div>
 
-        <aside aria-labelledby={`${idp}legend-title`} className="rounded-xl border border-card-border bg-card p-4" data-testid="legend-map">
+        <aside aria-labelledby={`${idp}legend-title`} className="rounded-2xl border border-card-border bg-card p-4" data-testid="legend-map">
           <h3 id={`${idp}legend-title`} className="text-sm font-bold text-lt-black">Legend</h3>
           <p className="mt-1 text-[11px] text-lt-support">Highest matching rule wins, top to bottom.</p>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className={`mt-3 grid gap-3 ${embedded ? '' : 'sm:grid-cols-2 xl:grid-cols-3'}`}>
             {MARKER_ORDER.map((m) => (
               <li key={m} className="flex gap-2.5" data-testid={`legend-${m}`}>
                 <span className="shrink-0" dangerouslySetInnerHTML={{ __html: markerSvg(m, 18) }} />

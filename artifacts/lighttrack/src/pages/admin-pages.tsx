@@ -23,7 +23,7 @@ function ComplaintsOverview() {
           : <SummaryCards data={s.data} loading={s.isLoading} hrefFor={cardHref} />}
       </div>
       {!s.isError && (
-        <div className="mt-4 overflow-hidden rounded-xl border border-card-border bg-card">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-card-border bg-card">
           <p className="border-b border-lt-light-silver px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-lt-support">Recent complaints</p>
           {s.isLoading ? <div className="space-y-2 p-4">{[0, 1, 2].map((i) => <div key={i} className="h-9 animate-pulse rounded bg-lt-light-silver" />)}</div>
             : !s.data?.recent.length ? <p className="px-4 py-8 text-center text-sm text-lt-support">No complaints have been registered yet.</p>
@@ -59,11 +59,11 @@ export function DashboardPage() {
   const modules = NAV.filter((n) => n.href !== '/admin');
   return (
     <div className="mx-auto max-w-6xl">
-      <section data-surface="dark" className="lt-rise relative overflow-hidden rounded-2xl bg-lt-black px-6 py-8 text-lt-inverse sm:px-10 sm:py-10">
-        <div className="lt-glow absolute -right-16 -top-16 h-60 w-60 rounded-full bg-lt-orange/25 blur-3xl" aria-hidden="true" />
-        <p className="relative text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-orange">Administration portal</p>
-        <h2 className="relative mt-3 font-serif text-2xl sm:text-3xl">Welcome, {admin?.name ?? 'Administrator'}</h2>
-        <p className="relative mt-2 max-w-xl text-sm text-lt-inverse/75">
+      <section className="lt-rise relative overflow-hidden rounded-2xl border border-card-border bg-card px-6 py-8 sm:px-10 sm:py-10">
+        <div className="absolute -right-16 -top-16 h-60 w-60 rounded-full bg-lt-orange/15 blur-3xl" aria-hidden="true" />
+        <p className="relative text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-peach-text">Administration portal</p>
+        <h2 className="relative mt-3 text-2xl font-bold tracking-tight text-lt-black sm:text-3xl">Welcome, {admin?.name ?? 'Administrator'}</h2>
+        <p className="relative mt-2 max-w-xl text-sm text-lt-support">
           You are signed in to Nagarjyot. Review incoming streetlight complaints, manage the pole registry, locate faults on the map and compare ward performance. Further modules will appear here as they become available.
         </p>
       </section>
@@ -80,8 +80,8 @@ export function DashboardPage() {
           return (
             <li key={m.href} className="lt-rise" style={{ animationDelay: `${80 + i * 50}ms` }}>
               <Link href={m.href} data-testid={`card-module-${m.href.split('/').pop()}`}
-                className="group flex h-full gap-4 rounded-xl border border-card-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-lt-black/30 hover:shadow-[0_12px_30px_-18px_rgb(var(--lt-black-rgb)/0.45)] focus-visible:outline-2 focus-visible:outline-lt-focus">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-lt-black/8 text-lt-black transition group-hover:bg-lt-black group-hover:text-lt-orange">
+                className="group flex h-full gap-4 rounded-2xl border border-card-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-lt-black/30 hover:shadow-[0_12px_30px_-18px_rgb(var(--lt-black-rgb)/0.45)] focus-visible:outline-2 focus-visible:outline-lt-focus">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-sidebar-accent text-lt-peach-text transition group-hover:bg-primary group-hover:text-lt-black">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">

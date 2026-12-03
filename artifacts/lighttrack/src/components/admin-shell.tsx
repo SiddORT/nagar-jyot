@@ -114,14 +114,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
   };
 
   const sidebar = (
-    <nav data-surface="dark" aria-label="Primary" className="flex h-full flex-col bg-lt-black text-lt-inverse">
-      <div className="flex items-center justify-between px-5 h-16 border-b border-lt-inverse/10">
-        <BrandMark light />
-        <button className="lg:hidden grid h-9 w-9 place-items-center rounded-md hover:bg-lt-inverse/10" onClick={() => setMobileOpen(false)} aria-label="Close navigation" data-testid="button-close-nav">
+    <nav aria-label="Primary" className="flex h-full flex-col overflow-y-auto border-r border-lt-hairline bg-card text-lt-body">
+      <div className="flex items-center justify-between px-5 h-16">
+        <BrandMark />
+        <button className="lg:hidden grid h-10 w-10 place-items-center rounded-lg text-lt-black hover:bg-background" onClick={() => setMobileOpen(false)} aria-label="Close navigation" data-testid="button-close-nav">
           <X className="h-5 w-5" />
         </button>
       </div>
-      <p className="px-6 pt-6 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-lt-inverse/45">Operations</p>
+      <p className="lt-eyebrow px-6 pt-5 pb-2">Operations</p>
       <ul className="flex-1 space-y-0.5 px-3">
         {SIDEBAR_NAV.map((item) => {
           const isActive = isNavActive(item.href);
@@ -132,42 +132,41 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 data-testid={`link-nav-${item.href.split('/').pop()}`}
-                className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-lt-focus ${
-                  isActive ? 'bg-lt-inverse/12 text-lt-inverse' : 'text-lt-inverse/75 hover:bg-lt-inverse/6 hover:text-lt-inverse'
+                className={`group relative flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-lt-focus ${
+                  isActive ? 'bg-sidebar-accent text-lt-black font-semibold' : 'text-lt-support hover:bg-background hover:text-lt-black'
                 }`}
               >
-                <span className={`absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-primary transition-transform origin-left ${isActive ? 'scale-x-100' : 'scale-x-0'}`} aria-hidden="true" />
-                <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? 'text-lt-orange' : 'text-lt-inverse/60 group-hover:text-lt-inverse'}`} aria-hidden="true" />
+                                <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? 'text-lt-peach-text' : 'text-lt-support group-hover:text-lt-black'}`} aria-hidden="true" />
                 {item.label}
               </Link>
             </li>
           );
         })}
       </ul>
-      <div className="m-3 rounded-lg bg-lt-inverse/6 px-4 py-3 text-[11px] leading-relaxed text-lt-inverse/55">
+      <div className="m-3 rounded-xl border border-lt-hairline bg-background px-4 py-3 text-[11px] leading-relaxed text-lt-support">
         Light Pole Complaint Management System
       </div>
     </nav>
   );
 
   return (
-    <div className="min-h-[100dvh] bg-background lg:grid lg:grid-cols-[264px_1fr]">
+    <div className="min-h-[100dvh] bg-background lg:grid lg:grid-cols-[248px_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm">Skip to content</a>
       <aside className="hidden lg:block sticky top-0 h-[100dvh]">{sidebar}</aside>
 
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40">
-          <div className="absolute inset-0 bg-lt-body/50" onClick={() => setMobileOpen(false)} />
-          <div className="lt-rise absolute inset-y-0 left-0 w-[272px] shadow-2xl">{sidebar}</div>
+          <div className="absolute inset-0 bg-lt-black/40" onClick={() => setMobileOpen(false)} />
+          <div className="lt-rise absolute inset-y-0 left-0 w-[272px] max-w-[calc(100vw-2rem)] shadow-2xl">{sidebar}</div>
         </div>
       )}
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-lt-inverse/85 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-lt-hairline bg-background/90 px-4 backdrop-blur sm:px-6 lg:px-8">
           <button className="lg:hidden grid h-9 w-9 place-items-center rounded-md text-lt-black hover:bg-lt-black/8" onClick={() => setMobileOpen(true)} aria-label="Open navigation" data-testid="button-open-nav">
             <Menu className="h-5 w-5" />
           </button>
-          <h1 className="text-lg font-bold text-lt-black truncate" data-testid="text-page-title">{active.label}</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-lt-black truncate" data-testid="text-page-title">{active.label}</h1>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             <Popover>
@@ -177,7 +176,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <Bell className="h-5 w-5" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 p-0">
+              <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1rem)] p-0">
                 <div className="border-b border-border px-4 py-3 text-sm font-semibold text-lt-black">Notifications</div>
                 <div className="flex flex-col items-center px-6 py-8 text-center" data-testid="status-notifications-empty">
                   <div className="grid h-11 w-11 place-items-center rounded-full bg-background text-lt-support"><BellOff className="h-5 w-5" /></div>
@@ -191,7 +190,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <DropdownMenuTrigger asChild>
                 <button data-testid="button-profile-menu"
                   className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition hover:bg-lt-black/6 focus-visible:outline-2 focus-visible:outline-lt-focus">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-lt-black text-xs font-bold text-lt-inverse ring-2 ring-lt-orange/60">{initials(admin.name)}</span>
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-lt-black text-xs font-bold text-lt-inverse ring-2 ring-primary">{initials(admin.name)}</span>
                   <span className="hidden sm:block text-left leading-tight">
                     <span className="block text-sm font-semibold text-lt-body" data-testid="text-admin-name">{admin.name}</span>
                     <span className="block text-[11px] text-lt-support">Administrator</span>
@@ -219,7 +218,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main id="main" className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main id="main" className="flex-1 min-w-0 p-4 sm:p-6 lg:px-8 lg:py-7">{children}</main>
       </div>
     </div>
   );

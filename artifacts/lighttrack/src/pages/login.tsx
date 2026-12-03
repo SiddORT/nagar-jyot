@@ -70,36 +70,30 @@ export default function LoginPage() {
   const pending = login.isPending;
 
   return (
-    <div className="min-h-[100dvh] w-full grid lg:grid-cols-[1.05fr_1fr] bg-lt-light-silver">
+    <div className="min-h-[100dvh] w-full grid lg:grid-cols-[1.05fr_1fr] bg-background">
       {/* Brand panel */}
-      <aside data-surface="dark" className="relative overflow-hidden bg-lt-black text-lt-inverse flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12 min-h-[260px]">
-        <img
-          src={`${import.meta.env.BASE_URL}login-city.jpg`}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-45 mix-blend-luminosity"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-lt-black/70 via-lt-black/55 to-lt-body/95" aria-hidden="true" />
-        <div className="lt-glow absolute -top-24 right-[-6rem] h-80 w-80 rounded-full bg-lt-orange/25 blur-3xl" aria-hidden="true" />
-
+      <aside className="relative overflow-hidden border-b border-lt-hairline bg-card text-lt-black flex flex-col justify-between gap-8 px-6 py-8 sm:px-10 lg:border-b-0 lg:border-r lg:px-14 lg:py-12 min-h-[260px]">
         <div className="relative lt-rise">
-          <BrandMark light />
+          <BrandMark />
         </div>
 
-        <div className="relative max-w-md mt-10 lg:mt-0 lt-rise" style={{ animationDelay: '120ms' }}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-lt-orange">
+        <div className="relative max-w-md lt-rise" style={{ animationDelay: '120ms' }}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-lt-peach-text">
             Light Pole Complaint Management System
           </p>
-          <h2 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-[2.85rem] leading-[1.1]">
+          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.6rem] leading-[1.12]">
             Smart Streetlight Monitoring &amp; Complaint Resolution
           </h2>
-          <p className="mt-5 hidden sm:block text-lt-silver leading-relaxed">
+          <p className="mt-5 hidden sm:block text-lt-support leading-relaxed">
             A secure workspace for municipal staff responsible for keeping every street in the city lit.
           </p>
+          <div className="mt-8 hidden overflow-hidden rounded-2xl border border-lt-hairline bg-background p-1.5 lg:block">
+            <img src={`${import.meta.env.BASE_URL}login-city.jpg`} alt="" aria-hidden="true" className="aspect-[16/9] w-full rounded-xl object-cover" />
+          </div>
         </div>
 
-        <div className="relative hidden lg:flex items-center gap-2 text-xs text-lt-silver/80">
-          <ShieldCheck className="h-4 w-4 text-lt-orange" aria-hidden="true" />
+        <div className="relative hidden lg:flex items-center gap-2 text-xs text-lt-support">
+          <ShieldCheck className="h-4 w-4 text-success-text" aria-hidden="true" />
           Authorized municipal personnel only. Sessions are protected and monitored.
         </div>
       </aside>

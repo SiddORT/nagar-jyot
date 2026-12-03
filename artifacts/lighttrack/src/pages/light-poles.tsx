@@ -108,18 +108,18 @@ export default function LightPolesPage() {
     <div className="mx-auto max-w-7xl">
       <div className="lt-rise flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-support">Asset registry</p>
-          <h2 className="mt-1 font-serif text-2xl text-lt-black sm:text-3xl">Light Pole Master</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Asset registry</p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-lt-black sm:text-[1.75rem]">Light Pole Master</h2>
           <p className="mt-1 text-sm text-lt-support">Manage registered streetlight assets and their unique QR codes.</p>
         </div>
         <button onClick={() => { setEditing(null); setFormOpen(true); }} data-testid="button-add-pole"
-          className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-lt-body shadow-[0_10px_24px_-12px_rgb(var(--lt-orange-rgb)/0.9)] transition hover:-translate-y-0.5 hover:bg-primary active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-black">
+          className="group inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-lt-black transition hover:-translate-y-0.5 hover:bg-lt-orange-hover active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-black">
           <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" /> Add New Light Pole
         </button>
       </div>
 
       <div className="lt-rise mt-6 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4" style={{ animationDelay: '60ms' }} aria-label="Pole summary">
-        <div className="flex min-h-28 min-w-0 items-center gap-3 rounded-xl border border-card-border bg-card px-5 py-4 text-lt-body">
+        <div className="flex min-h-28 min-w-0 items-center gap-3 rounded-2xl border border-card-border bg-card px-5 py-4 text-lt-body">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary"><Lightbulb className="h-5 w-5 text-lt-black" /></div>
           <div className="min-w-0 break-words">
             <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-lt-support">Total registered poles</div>
@@ -184,7 +184,7 @@ export default function LightPolesPage() {
         </div>
       )}
 
-      <div className="lt-rise mt-4 overflow-hidden rounded-xl border border-card-border bg-card" style={{ animationDelay: '140ms' }}>
+      <div className="lt-rise mt-4 overflow-hidden rounded-2xl border border-card-border bg-card" style={{ animationDelay: '140ms' }}>
         {list.isLoading ? (
           <div className="divide-y divide-border">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="flex gap-4 px-4 py-4"><Skeleton className="h-4 w-24" /><Skeleton className="h-4 flex-1" /><Skeleton className="h-4 w-20" /></div>)}</div>
         ) : list.isError && !data ? (
@@ -201,7 +201,7 @@ export default function LightPolesPage() {
         ) : (
           <div className={`overflow-x-auto transition-opacity ${list.isFetching && list.isPlaceholderData ? 'opacity-60' : ''}`}>
             <table className="w-full min-w-[1100px] text-sm">
-              <thead className="border-b border-border bg-secondary text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-lt-black">
+              <thead className="border-b border-lt-hairline bg-background text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-lt-support">
                 <tr>
                   <th className="w-10 px-4 py-3"><Checkbox checked={allOnPage} onCheckedChange={togglePage} aria-label="Select all on page" data-testid="checkbox-select-page" /></th>
                   <th className="px-3 py-3">Pole ID</th><th className="px-3 py-3">Zone</th><th className="px-3 py-3">Ward</th><th className="px-3 py-3">Street / Area</th>

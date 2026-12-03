@@ -31,7 +31,7 @@ const field = 'h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm 
 
 function Card({ title, icon: Icon, children, id }: { title: string; icon?: typeof User; children: React.ReactNode; id?: string }) {
   return (
-    <section id={id} className="lt-rise rounded-xl border border-card-border bg-card p-5">
+    <section id={id} className="lt-rise rounded-2xl border border-card-border bg-card p-5">
       <h3 className="flex items-center gap-2 text-sm font-bold text-lt-black">{Icon && <Icon className="h-4 w-4 text-lt-support" />}{title}</h3>
       <div className="mt-4">{children}</div>
     </section>
@@ -81,14 +81,14 @@ export default function AdminComplaintDetailPage() {
       <BackLink />
       <header className="lt-rise mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-support">Complaint</p>
-          <h2 className="mt-1 font-mono text-xl font-medium text-lt-black sm:text-2xl" data-testid="text-reference">{c.reference}</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Complaint</p>
+          <h2 className="mt-1.5 font-mono text-xl font-bold text-lt-black sm:text-2xl" data-testid="text-reference">{c.reference}</h2>
           <p className="mt-1 text-sm text-lt-support">Submitted {fmtDate(c.createdAt, true)}</p>
         </div>
         <div className="flex flex-wrap gap-2"><PriorityBadge value={c.priority} testId="badge-priority" /><StatusBadge value={c.status} testId="badge-status" /></div>
       </header>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="mt-6 grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4">
           <Card title="Complaint details">
             <dl className="grid gap-4 sm:grid-cols-3">

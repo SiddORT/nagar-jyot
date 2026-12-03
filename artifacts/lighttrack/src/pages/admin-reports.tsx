@@ -143,8 +143,8 @@ export default function AdminReportsPage() {
     <div className="mx-auto max-w-[1400px]">
       <header className="lt-rise flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-lt-brand-text">Auditable records</p>
-          <h2 className="mt-1 text-2xl font-bold text-lt-black" data-testid="text-page-title">{headerTitle}</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Auditable records</p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-lt-black sm:text-[1.75rem]" data-testid="text-page-title">{headerTitle}</h2>
           <p className="mt-1 max-w-2xl text-sm text-lt-support">
             Every report is drawn from one frozen snapshot. Cards, charts, tables and downloads all describe the same rows. Snapshots expire after 15 minutes.
           </p>
@@ -198,7 +198,7 @@ export default function AdminReportsPage() {
             </section>
           )}
 
-          <section aria-labelledby="table-h" className="mt-6 overflow-hidden rounded-xl border border-card-border bg-card">
+          <section aria-labelledby="table-h" className="mt-6 overflow-hidden rounded-2xl border border-card-border bg-card">
             <div className="flex flex-wrap items-center gap-3 border-b border-lt-light-silver p-4">
               <label className={`${lab} min-w-[220px] flex-1 sm:flex-none`}>Report section
                 <select value={section} onChange={(e) => { setSection(e.target.value as ReportSection); setPage(1); setSort(null); }} className={sel} data-testid="select-section">
@@ -347,7 +347,7 @@ function MetricCards({ metrics }: { metrics: ReportMetric[] }) {
         const inventory = i === 0;
         const pct = /percent|%/i.test(m.label);
         return (
-          <li key={m.label} className="lt-rise relative overflow-hidden rounded-xl border border-card-border bg-card p-4" style={{ animationDelay: `${i * 35}ms` }} data-testid={`card-metric-${i}`}>
+          <li key={m.label} className="lt-rise relative overflow-hidden rounded-2xl border border-card-border bg-card p-4" style={{ animationDelay: `${i * 35}ms` }} data-testid={`card-metric-${i}`}>
             <span className={`absolute inset-x-0 top-0 h-1 ${inventory ? 'bg-lt-black' : 'bg-lt-orange'}`} aria-hidden="true" />
             <p className="text-xs font-semibold text-lt-support">{m.label}</p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-lt-black">
@@ -364,7 +364,7 @@ function MetricCards({ metrics }: { metrics: ReportMetric[] }) {
 function PerformanceStrip({ perf }: { perf: ReportMetric[] }) {
   if (!perf.length) return null;
   return (
-    <section aria-labelledby="perf-h" className="mt-4 rounded-xl border border-card-border bg-card p-4">
+    <section aria-labelledby="perf-h" className="mt-4 rounded-2xl border border-card-border bg-card p-4">
       <h3 id="perf-h" className="text-sm font-bold text-lt-black">Resolution performance <span className="font-normal text-lt-support">· durations in hours, created to current resolution</span></h3>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
         {perf.map((m, i) => {

@@ -37,9 +37,9 @@ function toError(value: unknown): Error {
 
 function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background p-6">
-      <div className="max-w-lg w-full text-center">
-        <h1 className="text-xl font-semibold text-lt-black">
+    <div className="min-h-[60dvh] w-full flex items-center justify-center bg-background p-6">
+      <div className="max-w-lg w-full rounded-2xl border border-card-border bg-card p-7 text-center shadow-xs">
+        <h1 className="text-xl font-bold tracking-tight text-lt-black">
           Something went wrong
         </h1>
         <p className="mt-2 text-sm text-lt-support">
@@ -48,14 +48,14 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
         </p>
         {/* Dev only: messages can carry API responses and other internals. */}
         {import.meta.env.DEV ? (
-          <pre className="mt-4 overflow-x-auto rounded bg-secondary p-3 text-left text-xs text-lt-body">
+          <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-3 text-left text-xs text-lt-body">
             {error.message || String(error)}
           </pre>
         ) : null}
         <button
           type="button"
           onClick={resetError}
-          className="mt-4 rounded bg-primary px-4 py-2 text-sm text-lt-black hover:bg-lt-orange-hover"
+          className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-lt-black hover:bg-lt-orange-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus"
         >
           Try again
         </button>

@@ -3,10 +3,10 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, XAx
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, type ChartConfig } from '@/components/ui/chart';
 
 const PALETTE: Record<string, string> = {
-  Low: '#AEB4BA', Medium: '#647078', High: '#E99A45', Emergency: '#D9534F',
-  Open: '#647078', 'In Progress': '#2F7FA8', Resolved: '#2F9E6B',
+  Low: '#C9CCD6', Medium: '#3B8FF3', High: '#F29F67', Emergency: '#E35D52',
+  Open: '#8A8D9C', 'In Progress': '#E0B50F', Resolved: '#34B1AA',
 };
-const SERIES = ['#17191C', '#E99A45', '#647078', '#AEB4BA', '#2F7FA8', '#2F9E6B', '#B23B37'];
+const SERIES = ['#1E1E2C', '#F29F67', '#8A8D9C', '#C9CCD6', '#3B8FF3', '#34B1AA', '#B4352C'];
 
 const fmt = (kind: string, v: number | null) => v === null ? 'N/A' : kind === 'percentage' ? `${v.toFixed(1)}%` : v.toLocaleString();
 
@@ -14,7 +14,7 @@ export function ReportChartPanel({ chart, index }: { chart: ReportChart; index: 
   const pts = chart.points.filter((p) => p.count !== null) as { name: string; count: number }[];
   const missing = chart.points.length - pts.length;
   const hasData = chart.kind === 'line' ? pts.length > 0 : pts.some((p) => p.count > 0);
-  const config = { count: { label: chart.kind === 'percentage' ? 'Resolution %' : 'Complaints', color: chart.kind === 'percentage' ? '#2F9E6B' : chart.kind === 'line' ? '#17191C' : '#E99A45' } } satisfies ChartConfig;
+  const config = { count: { label: chart.kind === 'percentage' ? 'Resolution %' : 'Complaints', color: chart.kind === 'percentage' ? '#34B1AA' : chart.kind === 'line' ? '#1E1E2C' : '#F29F67' } } satisfies ChartConfig;
   const many = pts.length > 8;
   const id = `report-chart-${index}`;
 
@@ -42,7 +42,7 @@ export function ReportChartPanel({ chart, index }: { chart: ReportChart; index: 
           <XAxis dataKey="name" tickLine={false} axisLine={false} minTickGap={24} fontSize={10} />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
           <ChartTooltip content={<ChartTooltipContent />} />
-          <Line dataKey="count" type="linear" stroke="var(--color-count)" strokeWidth={2} dot={pts.length < 40 ? { r: 2.5, fill: '#E99A45', strokeWidth: 0 } : false} />
+          <Line dataKey="count" type="linear" stroke="var(--color-count)" strokeWidth={2} dot={pts.length < 40 ? { r: 2.5, fill: '#F29F67', strokeWidth: 0 } : false} />
         </LineChart>
       </ChartContainer>);
   } else {
@@ -63,7 +63,7 @@ export function ReportChartPanel({ chart, index }: { chart: ReportChart; index: 
   }
 
   return (
-    <section className="flex min-w-0 flex-col rounded-xl border border-card-border bg-card p-4" aria-labelledby={`${id}-t`} data-testid={`chart-${index}`}>
+    <section className="flex min-w-0 flex-col rounded-2xl border border-card-border bg-card p-4" aria-labelledby={`${id}-t`} data-testid={`chart-${index}`}>
       <div className="flex items-baseline justify-between gap-2">
         <h3 id={`${id}-t`} className="text-sm font-bold text-lt-black">{chart.title}</h3>
         <span className="font-mono text-[10px] uppercase tracking-wider text-lt-support">{pts.length} pts</span>

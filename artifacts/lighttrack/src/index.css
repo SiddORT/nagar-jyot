@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -77,6 +77,11 @@
   --color-lt-support: var(--lt-text-secondary);
   --color-lt-action-text: var(--lt-action-text);
   --color-lt-brand-text: var(--lt-brand-text);
+  --color-lt-peach-text: var(--lt-peach-text);
+  --color-lt-blue: var(--lt-blue);
+  --color-lt-teal: var(--lt-teal);
+  --color-lt-yellow: var(--lt-yellow);
+  --color-lt-hairline: var(--lt-hairline);
   --color-lt-focus: var(--lt-focus);
   --color-lt-focus-dark: var(--lt-focus-dark);
   --color-success: var(--lt-success);
@@ -94,40 +99,43 @@
 /* Official palette — single source; light and dark share identical defaults. */
 :root,
 .dark {
-  --lt-silver: #AEB4BA;
-  --lt-light-silver: #DDE1E4;
-  --lt-black: #17191C;
-  --lt-orange: #E99A45;
-  --lt-off-white: #F3F4F5;
+  --lt-silver: #D5D8DE;
+  --lt-light-silver: #ECEEF2;
+  --lt-black: #1E1E2C;
+  --lt-orange: #F29F67;
+  --lt-off-white: #F4F5F7;
   --lt-white: #FFFFFF;
-  --lt-text: #25282B;
-  --lt-text-secondary: #647078;
-  --lt-black-rgb: 23 25 28;
-  --lt-orange-rgb: 233 154 69;
-  --lt-orange-hover: color-mix(in srgb, var(--lt-orange) 80%, var(--lt-white));
+  --lt-text: #2A2A3A;
+  --lt-text-secondary: #636677;
+  --lt-black-rgb: 30 30 44;
+  --lt-orange-rgb: 242 159 103;
+  --lt-orange-hover: #F5B488;
+  --lt-peach-text: #A4521C;
+  --lt-blue: #3B8FF3; --lt-teal: #34B1AA; --lt-yellow: #E0B50F;
+  --lt-hairline: #E6E8EC;
   --lt-action-text: var(--lt-black);
   --lt-brand-text: var(--lt-black);
   --lt-focus: var(--lt-black);
   --lt-focus-dark: var(--lt-orange);
 
   /* Status semantics (always paired with labels/icons) */
-  --lt-success: #2F9E6B; --lt-success-text: #1F7A50;
-  --lt-info: #2F7FA8; --lt-info-text: #22607F;
-  --lt-warning: #E6A23C; --lt-warning-text: #8A5410;
-  --lt-danger: #D9534F; --lt-danger-text: #B23B37; --lt-danger-strong: #7E2E2A;
+  --lt-success: #34B1AA; --lt-success-text: #1D746F;
+  --lt-info: #3B8FF3; --lt-info-text: #1F5FAE;
+  --lt-warning: #E0B50F; --lt-warning-text: #7A5F00;
+  --lt-danger: #E35D52; --lt-danger-text: #B4352C; --lt-danger-strong: #7E2E2A;
 
   /* Semantic aliases — exact official values */
   --background: var(--lt-off-white);
   --foreground: var(--lt-text);
-  --border: var(--lt-silver);
+  --border: var(--lt-hairline);
   --input: var(--lt-silver);
   --ring: var(--lt-focus);
   --card: var(--lt-white);
   --card-foreground: var(--lt-text);
-  --card-border: var(--lt-silver);
+  --card-border: var(--lt-hairline);
   --popover: var(--lt-white);
   --popover-foreground: var(--lt-text);
-  --popover-border: var(--lt-silver);
+  --popover-border: var(--lt-hairline);
   --primary: var(--lt-orange);
   --primary-foreground: var(--lt-action-text);
   --secondary: var(--lt-light-silver);
@@ -138,19 +146,19 @@
   --accent-foreground: var(--lt-black);
   --destructive: var(--lt-danger-text);
   --destructive-foreground: var(--lt-white);
-  --sidebar: var(--lt-black);
-  --sidebar-foreground: var(--lt-off-white);
-  --sidebar-border: var(--lt-text);
+  --sidebar: var(--lt-white);
+  --sidebar-foreground: var(--lt-text);
+  --sidebar-border: var(--lt-hairline);
   --sidebar-primary: var(--lt-orange);
   --sidebar-primary-foreground: var(--lt-black);
-  --sidebar-accent: var(--lt-text);
-  --sidebar-accent-foreground: var(--lt-off-white);
-  --sidebar-ring: var(--lt-orange);
+  --sidebar-accent: #FDEBDD;
+  --sidebar-accent-foreground: var(--lt-black);
+  --sidebar-ring: var(--lt-black);
   --chart-1: var(--lt-black);
   --chart-2: var(--lt-orange);
-  --chart-3: var(--lt-text-secondary);
-  --chart-4: var(--lt-silver);
-  --chart-5: var(--lt-danger-text);
+  --chart-3: var(--lt-blue);
+  --chart-4: var(--lt-teal);
+  --chart-5: var(--lt-yellow);
 
   --button-outline: var(--lt-silver);
   --badge-outline: var(--lt-silver);
@@ -158,10 +166,10 @@
   --elevate-1: rgb(var(--lt-black-rgb) / 0.03);
   --elevate-2: rgb(var(--lt-black-rgb) / 0.08);
 
-  --app-font-sans: 'Plus Jakarta Sans', sans-serif;
-  --app-font-serif: 'Fraunces', Georgia, serif;
+  --app-font-sans: 'Manrope', system-ui, sans-serif;
+  --app-font-serif: 'Manrope', system-ui, sans-serif; /* serif retired: single sans hierarchy */
   --app-font-mono: 'JetBrains Mono', monospace;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --shadow-2xs: 0px 2px 0px 0px rgb(var(--lt-black-rgb) / 0);
   --shadow-xs: 0px 1px 2px 0px rgb(var(--lt-black-rgb) / 0.05);
   --shadow-sm: 0px 1px 2px -1px rgb(var(--lt-black-rgb) / 0.08);
@@ -182,7 +190,7 @@
   --destructive-border: var(--lt-danger-strong);
   --sidebar-primary-border: var(--lt-orange);
   --sidebar-primary-border: hsl(from var(--sidebar-primary) h s calc(l + var(--opaque-button-border-intensity)));
-  --sidebar-accent-border: var(--lt-text);
+  --sidebar-accent-border: #F8D2B6;
 }
 
 @layer base {
@@ -196,8 +204,7 @@
   :focus-visible {
     outline-color: var(--lt-focus);
   }
-  [data-surface='dark'],
-  [data-sidebar] {
+  [data-surface='dark'] {
     --ring: var(--lt-focus-dark);
     --lt-focus: var(--lt-focus-dark);
     --lt-brand-text: var(--lt-orange);
@@ -323,3 +330,12 @@
 @keyframes lt-shake { 0%,100%{transform:none} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
 .lt-shake { animation: lt-shake .3s ease-in-out 2; }
 @media (prefers-reduced-motion: reduce) { .lt-rise,.lt-glow,.lt-shake { animation: none !important; } }
+
+/* StarAdmin-inspired panel treatment: white, softly rounded, hairline border, whisper shadow */
+.lt-panel { background: var(--card); border: 1px solid var(--lt-hairline); border-radius: 1rem; box-shadow: 0 1px 2px rgb(var(--lt-black-rgb) / 0.03); }
+/* Leaflet chrome harmonised with panels (map tiles and QR output untouched) */
+.leaflet-container { font-family: var(--app-font-sans); }
+.leaflet-bar { border: 1px solid var(--lt-hairline) !important; border-radius: 0.75rem !important; overflow: hidden; box-shadow: 0 4px 14px -8px rgb(var(--lt-black-rgb) / 0.35) !important; }
+.leaflet-bar a { color: var(--lt-black) !important; border-bottom-color: var(--lt-hairline) !important; }
+.leaflet-popup-content-wrapper { border-radius: 0.875rem; border: 1px solid var(--lt-hairline); box-shadow: 0 12px 30px -16px rgb(var(--lt-black-rgb) / 0.45); }
+.lt-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lt-text-secondary); }

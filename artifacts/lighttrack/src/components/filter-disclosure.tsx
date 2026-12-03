@@ -15,7 +15,7 @@ export function FilterDisclosure({ label, summary, children, className = '', con
   const id = useId();
   return (
     <Collapsible open={open} onOpenChange={setOpen} role="region" aria-label={`${label} filters`}
-      className={cn('min-w-0 rounded-xl border border-card-border bg-card p-4', className)}>
+      className={cn('min-w-0 rounded-2xl border border-card-border bg-card p-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CollapsibleTrigger type="button" aria-label={`${open ? 'Hide' : 'Show'} filters: ${label}`}
           title={`${open ? 'Hide' : 'Show'} filters: ${label}`}

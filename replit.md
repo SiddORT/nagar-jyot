@@ -53,14 +53,19 @@ Do not introduce SQLite, duplicate records, or a replacement database. Reuse the
 
 ## User preferences
 
-Use the official palette consistently: Silver Grey `#AEB4BA`, Light Silver `#DDE1E4`, Deep Black `#17191C`,
-Muted Orange `#E99A45`, Off White `#F3F4F5`, White `#FFFFFF`, Primary Text `#25282B`, Secondary Text `#647078`.
-This palette supersedes older branding guidance, including the teal instruction in the separate summary-card layout draft.
+Use the approved reference in `attached_assets/image_1796278352381.png`: Peach `#F29F67` and
+Charcoal `#1E1E2C`, with Blue `#3B8FF3`, Teal `#34B1AA` and Yellow `#E0B50F` supporting accents.
+This light visual direction supersedes all previous palette and dark-sidebar guidance.
 Use the central semantic theme tokens for surfaces, text, borders, actions, focus, and labeled status states.
-Admin sidebars are Deep Black; top navigation and cards are White; workspaces are Off White;
-table headers and secondary surfaces are Light Silver; borders are Silver Grey.
-Orange is a restrained action/active-navigation accent, never a dominant page background. Orange buttons use dark text.
+Admin sidebars and compact top navigation are light; workspaces are pale gray; cards are white with soft
+corners and subtle borders. Use clean sans-serif typography, understated navigation and generous spacing.
+Public pages and login share this treatment while retaining public navigation, Nagarjyot/ORT branding,
+the public tagline and existing login copy. Do not copy sample branding, identities, figures or unrelated modules.
+Peach is a restrained action/active-navigation accent, never a dominant page background. Peach buttons use
+charcoal text; use accessible darker variants for small blue, teal and yellow text. Charcoal summary panels
+are occasional accents, not the default shell. Do not add a dark-mode feature.
 Keep explicit error/destructive labels and icons, and preserve high-contrast black/white QR matrices and quiet zones.
+Keep QR sticker dimensions and exported document layouts isolated from portal theme changes.
 The user wants a working application, not static mockups. Follow the current Product scope above.
 Filter panels should start collapsed and use an icon-only funnel toggle rather than visible Show/Hide text.
 On mobile public pages, keep Register Complaint fixed at the bottom without covering content; omit this navigation action on the registration flow itself.
@@ -76,7 +81,7 @@ On mobile public pages, keep Register Complaint fixed at the bottom without cove
 - Preview QR codes are test-only. Publish before printing permanent field stickers, and retain the published origin for already printed codes.
 - `node scripts/src/test-light-poles.mjs` — checks API CRUD, ID concurrency, validation, QR decoding/downloads, and unauthorized access; creates and archives only its own test poles.
 - `node scripts/src/test-public-poles.mjs` — read-only public API/QR decoding checks and existing admin-access regression check.
-- `node scripts/src/test-lighttrack-theme.mjs` — checks official palette aliases, dark defaults, legacy colours, and isolated QR print generation without touching records.
+- `node scripts/src/test-lighttrack-theme.mjs` — legacy palette assertions predate the approved light reference; do not treat them as current theme guidance.
 - Citizen complaint migration, private App Storage configuration, API contracts, and test commands: `docs/citizen-complaints.md`.
 - Command dashboard endpoints, scope, operational thresholds and verification: `docs/command-dashboard.md`.
 

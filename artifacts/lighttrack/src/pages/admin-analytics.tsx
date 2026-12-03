@@ -18,8 +18,8 @@ import { QueryError } from '@/components/complaint/admin-complaint-ui';
 const PERIODS: { v: GetWardAnalyticsPeriod; label: string }[] = [
   { v: 'today', label: 'Today' }, { v: '7d', label: 'Last 7 Days' }, { v: '30d', label: 'Last 30 Days' }, { v: '90d', label: 'Last 90 Days' }, { v: 'custom', label: 'Custom' },
 ];
-const PRIORITY_COLORS: Record<string, string> = { Low: '#AEB4BA', Medium: '#647078', High: '#E99A45', Emergency: '#D9534F' };
-const STATUS_COLORS: Record<string, string> = { Open: '#647078', 'In Progress': '#2F7FA8', Resolved: '#2F9E6B' };
+const PRIORITY_COLORS: Record<string, string> = { Low: '#C9CCD6', Medium: '#3B8FF3', High: '#F29F67', Emergency: '#E35D52' };
+const STATUS_COLORS: Record<string, string> = { Open: '#8A8D9C', 'In Progress': '#E0B50F', Resolved: '#34B1AA' };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const day = (s: string) => s.slice(0, 10);
 const wKey = (w: { zone: string; ward: string }) => `${w.zone}\u0000${w.ward}`;
@@ -28,7 +28,7 @@ const validDate = (s: string) => DATE_RE.test(s) && !Number.isNaN(Date.parse(`${
 
 function Panel({ title, sub, children, table, testId }: { title: string; sub?: string; children: ReactNode; table: ReactNode; testId: string }) {
   return (
-    <section className="flex min-w-0 flex-col rounded-xl border border-card-border bg-card p-4" aria-label={title} data-testid={testId}>
+    <section className="flex min-w-0 flex-col rounded-2xl border border-card-border bg-card p-4" aria-label={title} data-testid={testId}>
       <h3 className="text-sm font-bold text-lt-black">{title}</h3>
       {sub && <p className="mt-0.5 text-xs text-lt-support">{sub}</p>}
       <div className="mt-3 flex-1">{children}</div>
@@ -58,7 +58,7 @@ function NoData({ text = 'No complaints were submitted in this period.' }: { tex
 }
 
 function Donut({ rows, colors, onSelect, label }: { rows: AnalyticsCount[]; colors: Record<string, string>; onSelect?: (n: string) => void; label: string }) {
-  const config = Object.fromEntries(rows.map((r) => [r.name, { label: r.name, color: colors[r.name] ?? '#AEB4BA' }])) as ChartConfig;
+  const config = Object.fromEntries(rows.map((r) => [r.name, { label: r.name, color: colors[r.name] ?? '#C9CCD6' }])) as ChartConfig;
   const total = rows.reduce((a, r) => a + r.count, 0);
   if (!total) return <NoData />;
   return (
@@ -67,7 +67,7 @@ function Donut({ rows, colors, onSelect, label }: { rows: AnalyticsCount[]; colo
         <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
         <Pie data={rows} dataKey="count" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={2} strokeWidth={2}
           onClick={onSelect ? (d: { name?: string }) => d.name && onSelect(d.name) : undefined} className={onSelect ? 'cursor-pointer' : ''}>
-          {rows.map((r) => <Cell key={r.name} fill={colors[r.name] ?? '#AEB4BA'} />)}
+          {rows.map((r) => <Cell key={r.name} fill={colors[r.name] ?? '#C9CCD6'} />)}
         </Pie>
         <ChartLegend content={<ChartLegendContent nameKey="name" />} className="flex-wrap" />
       </PieChart>
@@ -120,16 +120,16 @@ export default function AdminAnalyticsPage() {
   const cards: { label: string; value?: number; href: string; tone: string; note: string }[] = [
     { label: 'Total Light Poles', value: m?.totalPoles, href: '/admin/light-poles', tone: 'bg-lt-black', note: 'Inventory, not date-filtered' },
     { label: 'Total Complaints', value: m?.total, href: cHref({}), tone: 'bg-lt-silver', note: 'Submitted in period' },
-    { label: 'Open Complaints', value: m?.open, href: cHref({ status: 'Open' }), tone: 'bg-[#647078]', note: 'Current status Open' },
-    { label: 'In Progress', value: m?.inProgress, href: cHref({ status: 'In Progress' }), tone: 'bg-info', note: 'Current status' },
+    { label: 'Open Complaints', value: m?.open, href: cHref({ status: 'Open' }), tone: 'bg-lt-support', note: 'Current status Open' },
+    { label: 'In Progress', value: m?.inProgress, href: cHref({ status: 'In Progress' }), tone: 'bg-warning', note: 'Current status' },
     { label: 'Resolved', value: m?.resolved, href: cHref({ status: 'Resolved' }), tone: 'bg-success', note: m ? `${m.resolutionPercentage.toFixed(1)}% of period complaints` : '' },
     { label: 'Emergency Complaints', value: m?.emergency, href: cHref({ priority: 'Emergency' }), tone: 'bg-danger', note: m ? `${m.unresolvedEmergency} still unresolved` : '' },
   ];
 
-  const wardCfg = { total: { label: 'Complaints', color: '#17191C' } } satisfies ChartConfig;
-  const rvpCfg = { resolved: { label: 'Resolved', color: '#2F9E6B' }, pending: { label: 'Pending (Open + In Progress)', color: '#E99A45' } } satisfies ChartConfig;
-  const catCfg = { count: { label: 'Complaints', color: '#E99A45' } } satisfies ChartConfig;
-  const subCfg = { count: { label: 'Submissions', color: '#17191C' } } satisfies ChartConfig;
+  const wardCfg = { total: { label: 'Complaints', color: '#1E1E2C' } } satisfies ChartConfig;
+  const rvpCfg = { resolved: { label: 'Resolved', color: '#34B1AA' }, pending: { label: 'Pending (Open + In Progress)', color: '#F29F67' } } satisfies ChartConfig;
+  const catCfg = { count: { label: 'Complaints', color: '#F29F67' } } satisfies ChartConfig;
+  const subCfg = { count: { label: 'Submissions', color: '#1E1E2C' } } satisfies ChartConfig;
   const hasComplaints = !!m?.total;
   const chartWards = useMemo(() => (d?.wards ?? []).map((w) => ({ ...w, label: wLabel(w) })), [d?.wards]);
   const ins = d?.insights;
@@ -139,8 +139,8 @@ export default function AdminAnalyticsPage() {
     <div className="mx-auto max-w-[1400px]">
       <div className="lt-rise flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-lt-brand-text">Performance review</p>
-          <h2 className="mt-1 text-2xl font-bold text-lt-black">Ward analytics</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Performance review</p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-lt-black sm:text-[1.75rem]">Ward analytics</h2>
           <p className="mt-1 text-sm text-lt-support" data-testid="text-window">
             {d ? <>Complaints submitted <b className="text-lt-body">{day(d.from)}</b> to <b className="text-lt-body">{day(d.to)}</b> inclusive · Reporting timezone <b className="text-lt-body">{d.timezone}</b></> : 'Resolving reporting window...'}
           </p>
@@ -188,7 +188,7 @@ export default function AdminAnalyticsPage() {
             {cards.map((c, i) => (
               <li key={c.label} className="lt-rise" style={{ animationDelay: `${i * 40}ms` }}>
                 <Link href={c.href} data-testid={`card-metric-${i}`}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-card-border bg-card p-4 transition hover:-translate-y-0.5 hover:border-lt-black/40 focus-visible:outline-2 focus-visible:outline-lt-focus">
+                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-card-border bg-card p-4 transition hover:-translate-y-0.5 hover:border-lt-black/40 focus-visible:outline-2 focus-visible:outline-lt-focus">
                   <span className={`absolute inset-x-0 top-0 h-1 ${c.tone}`} aria-hidden="true" />
                   <span className="text-xs font-semibold text-lt-support">{c.label}</span>
                   {c.value === undefined ? <span className="mt-2 h-8 w-16 animate-pulse rounded bg-lt-light-silver" />
@@ -292,7 +292,7 @@ export default function AdminAnalyticsPage() {
                       <XAxis dataKey="name" tickLine={false} axisLine={false} minTickGap={24} fontSize={10} />
                       <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                       <ChartTooltip content={<ChartTooltipContent />} />
-                      <Line dataKey="count" type="linear" stroke="var(--color-count)" strokeWidth={2} dot={d.submissions.length < 40 ? { r: 2.5, fill: '#E99A45', strokeWidth: 0 } : false} />
+                      <Line dataKey="count" type="linear" stroke="var(--color-count)" strokeWidth={2} dot={d.submissions.length < 40 ? { r: 2.5, fill: '#F29F67', strokeWidth: 0 } : false} />
                     </LineChart>
                   </ChartContainer>)}
               </Panel>
@@ -312,7 +312,7 @@ function WardTable({ wards, toggleSort, SortIcon, sort }: { wards: AnalyticsWard
     <button type="button" onClick={() => toggleSort(k)} data-testid={`button-sort-${k}`} className="inline-flex items-center gap-1 font-semibold hover:text-lt-black focus-visible:outline-2 focus-visible:outline-lt-focus">{label} <SortIcon k={k} /></button>
   );
   return (
-    <section className="mt-5 overflow-hidden rounded-xl border border-card-border bg-card" aria-labelledby="ward-table-title">
+    <section className="mt-5 overflow-hidden rounded-2xl border border-card-border bg-card" aria-labelledby="ward-table-title">
       <div className="flex items-center gap-2 border-b border-lt-light-silver px-4 py-3">
         <BarChart3 className="h-4 w-4 text-lt-support" /><h3 id="ward-table-title" className="text-sm font-bold text-lt-black">Ward comparison</h3>
         <span className="ml-auto text-xs text-lt-support">Total Poles is inventory; other columns are complaints in period</span>
