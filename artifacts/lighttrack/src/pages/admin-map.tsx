@@ -7,7 +7,7 @@ import {
   useGetGis, getGetGisQueryKey, useGetGisOptions, getGetGisOptionsQueryKey,
   type GetGisParams, type GisPole, type GisPoleMarker,
 } from '@workspace/api-client-react';
-import { AlertTriangle, ArrowRight, Crosshair, Maximize2, MapPinOff, Minimize2, RotateCcw, Search, Siren, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Crosshair, Maximize2, MapPinOff, Minimize2, RefreshCw, RotateCcw, Search, Siren, X } from 'lucide-react';
 import { sameOrigin } from '@/lib/auth';
 import { useAuthErrorWatch, MUMBAI_CENTER } from '@/lib/poles';
 import { useUrlParams } from '@/lib/url-state';
@@ -260,6 +260,12 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
       </FilterDisclosure>
       {opts.isError && <p className="mt-2 text-xs text-danger-text" data-testid="status-options-error">Filter options could not be loaded. <button className="font-semibold underline" onClick={() => opts.refetch()}>Retry</button></p>}
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <button type="button" onClick={() => { void gis.refetch(); void opts.refetch(); }}
+            disabled={gis.isFetching || opts.isFetching} aria-label="Refresh GIS map" data-testid="button-refresh-gis"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-black/6 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
+            <RefreshCw className={`h-4 w-4 ${gis.isFetching || opts.isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {gis.isFetching || opts.isFetching ? 'Refreshing…' : 'Refresh'}
+          </button>
           <button type="button" onClick={() => setNonce((n) => n + 1)} disabled={!points.length} data-testid="button-fit-markers"
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-orange-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
             <Crosshair className="h-4 w-4" /> Fit All Matching Poles

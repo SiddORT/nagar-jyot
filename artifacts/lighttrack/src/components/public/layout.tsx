@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import ortLogo from '@/assets/oneroof-logo.jpg';
 export { usePageMeta } from '@/lib/page-meta';
 
@@ -30,9 +30,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('scroll', f);
   }, []);
   const active = (h: string) => (h === '/' ? loc === '/' : loc.startsWith(h) || (h === '/complaint' && loc.startsWith('/pole/')));
+  const showMobileRegister = !loc.startsWith('/complaint');
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-background text-lt-body">
+    <div className={`flex min-h-[100dvh] flex-col bg-background text-lt-body ${showMobileRegister ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
       <header data-surface="dark" className={`sticky top-0 z-[1000] bg-lt-black transition-shadow ${scrolled ? 'shadow-[0_8px_24px_-12px_rgb(var(--lt-black-rgb)/0.55)]' : ''}`}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link href="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lt-orange" data-testid="link-brand-home" aria-label="Nagarjyot home"><PublicBrand /></Link>
@@ -63,6 +64,14 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </header>
       <main className="flex-1">{children}</main>
       <Footer />
+      {showMobileRegister && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgb(0_0_0/0.08)] md:hidden">
+          <Link href="/complaint" data-testid="link-mobile-sticky-register"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-lt-black transition-colors hover:bg-lt-orange-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
+            Register Complaint <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

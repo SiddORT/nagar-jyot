@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { Funnel } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 
@@ -11,18 +11,16 @@ export function FilterDisclosure({ label, summary, children, className = '', con
   className?: string;
   contentClassName?: string;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const id = useId();
   return (
     <Collapsible open={open} onOpenChange={setOpen} role="region" aria-label={`${label} filters`}
       className={cn('min-w-0 rounded-xl border border-card-border bg-card p-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CollapsibleTrigger type="button" aria-label={`${open ? 'Hide' : 'Show'} filters: ${label}`}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-black/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-lt-support" aria-hidden="true" />
-          {open ? 'Hide filters' : 'Show filters'}
-          <span className="sr-only">: {label}</span>
-          <ChevronDown className={`h-4 w-4 shrink-0 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          title={`${open ? 'Hide' : 'Show'} filters: ${label}`}
+          className={cn('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-lt-black hover:bg-lt-black/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus', open && 'bg-lt-black/6')}>
+          <Funnel className="h-5 w-5" aria-hidden="true" />
         </CollapsibleTrigger>
         <p id={`${id}-summary`} className="min-w-0 break-words text-xs text-lt-support">{label} · {summary}</p>
       </div>

@@ -62,6 +62,8 @@ table headers and secondary surfaces are Light Silver; borders are Silver Grey.
 Orange is a restrained action/active-navigation accent, never a dominant page background. Orange buttons use dark text.
 Keep explicit error/destructive labels and icons, and preserve high-contrast black/white QR matrices and quiet zones.
 The user wants a working application, not static mockups. Follow the current Product scope above.
+Filter panels should start collapsed and use an icon-only funnel toggle rather than visible Show/Hide text.
+On mobile public pages, keep Register Complaint fixed at the bottom without covering content; omit this navigation action on the registration flow itself.
 
 ## Gotchas
 
