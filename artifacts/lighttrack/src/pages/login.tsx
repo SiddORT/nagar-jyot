@@ -9,7 +9,7 @@ import { AlertCircle, ArrowRight, Eye, EyeOff, Info, Loader2, Lock, Mail, Shield
 import { Checkbox } from '@/components/ui/checkbox';
 import { BrandMark } from '@/components/brand';
 import { usePageMeta } from '@/lib/page-meta';
-import ortLogo from '@assets/onerooftech_logo_1796265132138.jpg';
+import ortLogo from '@/assets/oneroof-logo.jpg';
 import { broadcastAuthChange, errorStatus, sameOrigin, useAuth } from '@/lib/auth';
 
 const schema = z.object({

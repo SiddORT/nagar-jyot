@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Menu, X } from 'lucide-react';
-import ortLogo from '@assets/onerooftech_logo_1796265132138.jpg';
+import ortLogo from '@/assets/oneroof-logo.jpg';
 export { usePageMeta } from '@/lib/page-meta';
 
 export const NAV = [
