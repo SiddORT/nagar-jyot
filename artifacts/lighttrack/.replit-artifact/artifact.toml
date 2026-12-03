@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "LightTrack"
+description = "Secure administrator login, logout, and municipal streetlight management dashboard shell for LightTrack."
+version = "1.0.0"
+id = "artifacts/lighttrack"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23997
+
+[services.development]
+run = "pnpm --filter @workspace/lighttrack run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lighttrack", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/lighttrack/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23997"
+BASE_PATH = "/"

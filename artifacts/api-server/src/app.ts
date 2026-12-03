@@ -1,0 +1,46 @@
+import express, { type Express, type ErrorRequestHandler } from "express";
+import cookieParser from "cookie-parser";
+import pinoHttp from "pino-http";
+import router from "./routes";
+import { logger } from "./lib/logger";
+
+const app: Express = express();
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+app.use(
+  pinoHttp({
+    logger,
+    serializers: {
+      req(req) {
+        return {
+          id: req.id,
+          method: req.method,
+          url: req.url?.split("?")[0],
+        };
+      },
+      res(res) {
+        return {
+          statusCode: res.statusCode,
+        };
+      },
+    },
+  }),
+);
+app.use(express.json({ limit: "8kb" }));
+app.use(cookieParser());
+app.use((_req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  next();
+});
+
+app.use("/api", router);
+app.use("/api", (_req, res) => { res.status(404).json({ error: "Endpoint not found." }); });
+const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  req.log.error({ err }, "API request failed");
+  const status = typeof err.status === "number" && err.status >= 400 && err.status < 500 ? err.status : 500;
+  res.status(status).json({ error: status === 500 ? "Something went wrong. Please try again." : "Invalid request." });
+};
+app.use(errorHandler);
+
+export default app;
