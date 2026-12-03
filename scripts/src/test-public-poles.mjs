@@ -69,7 +69,7 @@ pass("invalid pole IDs are rejected and admin APIs remain protected");
 
 const login = await fetch(`${base}/auth/login`, {
   method: "POST", headers: { "content-type": "application/json" },
-  body: JSON.stringify({ email: "admin@lighttrack.demo", password: "Admin@123", rememberMe: false }),
+  body: JSON.stringify({ email: "admin@nagarjyot.demo", password: "Admin@123", rememberMe: false }),
 });
 assert.equal(login.status, 200);
 const cookie = login.headers.getSetCookie().findLast((s) => /^lighttrack_session=[a-f0-9]/.test(s)).split(";")[0];

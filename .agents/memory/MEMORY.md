@@ -4,3 +4,4 @@
 - [Complaint access policy](complaint-access-policy.md) — administrators are citywide; immutable registration receipts and current-state tracking serve different purposes.
 - [Analytics reporting policy](analytics-reporting-policy.md) — retain archived-pole complaints, count inventory independently, and align UTC submission windows with drilldowns.
 - [Generated contract validation](generated-contract-validation.md) — ISO query dates need boundary conversion; stale merged declaration outputs may require a forced library build.
+- [Incremental typecheck artifacts](incremental-typecheck-artifacts.md) — force-rebuild library declarations before treating source-present exports as missing after a fork or merge.

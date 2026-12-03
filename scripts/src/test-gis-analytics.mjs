@@ -34,7 +34,7 @@ try {
       check(r.status === 401 && r.headers.get("cache-control")?.includes("no-store"), "anonymous reads denied and private");
     }
     const login = await api("/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "admin@lighttrack.demo", password: "Admin@123", rememberMe: false }) });
+      body: JSON.stringify({ email: "admin@nagarjyot.demo", password: "Admin@123", rememberMe: false }) });
     assert.equal(login.status, 200);
     cookie = login.headers.getSetCookie().findLast(s => /^lighttrack_session=[a-f0-9]/.test(s)).split(";")[0];
     const admin = await json("/auth/me");

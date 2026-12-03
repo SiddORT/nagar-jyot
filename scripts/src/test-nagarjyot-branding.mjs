@@ -24,7 +24,7 @@ const compile = (source, extra = {}) => {
 // literals needed by existing clients/sessions. JSX text is never allowlisted.
 const allowed = new Set([
   "lighttrack-auth", "lighttrack-auth-event", "lighttrack_session",
-  "admin@lighttrack.demo", "x-lighttrack-request", "X-LightTrack-Request",
+  "x-lighttrack-request", "X-LightTrack-Request",
 ]);
 function audit(dir) {
   for (const entry of readdirSync(new URL(dir, root), { withFileTypes: true })) {
@@ -33,16 +33,19 @@ function audit(dir) {
     else if (/\.(tsx?|html|svg)$/.test(file)) {
       const source = read(file);
       if (/\.tsx?$/.test(file)) {
+        // Legacy login address is allowed only as migration input, never UI copy.
+        const fileAllowed = new Set(allowed);
+        if (file === "artifacts/api-server/src/lib/auth.ts") fileAllowed.add("admin@lighttrack.demo");
         const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
         function visit(node) {
           if (ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateHead(node) || ts.isTemplateTail(node)) {
-            if (/lighttrack/i.test(node.text)) assert.ok(allowed.has(node.text), `Old visible brand in ${file}: ${node.text}`);
+            if (/lighttrack/i.test(node.text)) assert.ok(fileAllowed.has(node.text), `Old visible brand in ${file}: ${node.text}`);
           }
           ts.forEachChild(node, visit);
         }
         visit(ast);
         // Catch the historical split wordmarks too, not just whole strings.
-        const presentation = [...allowed].reduce((text, literal) => text.replaceAll(literal, ""), source);
+        const presentation = [...fileAllowed].reduce((text, literal) => text.replaceAll(literal, ""), source);
         assert.doesNotMatch(presentation.replace(/<[^>]*>/g, ""), /light\s*track/i, file);
       } else assert.doesNotMatch(source, /lighttrack/i, file);
     }

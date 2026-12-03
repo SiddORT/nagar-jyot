@@ -24,7 +24,7 @@ try {
   }
   assert.equal((await request("/admin/poles", { method: "POST" }, false)).status, 401);
   pass("unauthenticated pole administration blocked");
-  const login = await json("/auth/login", "POST", { email: "admin@lighttrack.demo", password: "Admin@123", rememberMe: false });
+  const login = await json("/auth/login", "POST", { email: "admin@nagarjyot.demo", password: "Admin@123", rememberMe: false });
   assert.equal(login.status, 200);
   cookie = login.headers.getSetCookie().findLast((s) => /^lighttrack_session=[a-f0-9]/.test(s)).split(";")[0];
   const opts = await (await request("/admin/poles/options")).json();

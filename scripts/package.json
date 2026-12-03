@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:admin-email": "tsx src/test-admin-email.mjs",
     "test:dashboard": "tsx src/test-dashboard.mjs",
     "test:reports": "tsx src/test-reports.mjs",
     "test:gis-analytics": "tsx src/test-gis-analytics.mjs",

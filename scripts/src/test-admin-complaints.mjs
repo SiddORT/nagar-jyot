@@ -65,7 +65,7 @@ try {
         const r = await api(p); check(r.status === 401, `anonymous denied ${p}`);
         check(r.headers.get("cache-control")?.includes("no-store"), "private auth failure noncacheable");
       }
-      const login = await api("/auth/login", "POST", { email: "admin@lighttrack.demo", password: "Admin@123", rememberMe: false });
+      const login = await api("/auth/login", "POST", { email: "admin@nagarjyot.demo", password: "Admin@123", rememberMe: false });
       check(login.status === 200, "existing administrator sign-in");
       cookie = login.headers.getSetCookie().findLast(s => /^lighttrack_session=[a-f0-9]/.test(s)).split(";")[0];
       const actor = await body("/auth/me");

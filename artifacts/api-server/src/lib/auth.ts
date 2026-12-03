@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcrypt";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { db, administrators, adminSessions } from "@workspace/db";
 import type { Request, Response, NextFunction, CookieOptions } from "express";
 import { clearReports } from "./report-captures";
@@ -14,19 +14,32 @@ const cookieOptions: CookieOptions = {
 };
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export async function seedAdministrator(): Promise<void> {
-  const [existing] = await db.select({ id: administrators.id }).from(administrators)
-    .where(eq(administrators.email, "admin@lighttrack.demo"));
-  if (existing) return;
-  // Intentionally public demo account specified by the product brief.
-  // No plaintext password is stored in the database or sent to the client.
-  const passwordHash = await bcrypt.hash("Admin@123", 12);
-  await db.insert(administrators).values({
-    email: "admin@lighttrack.demo",
-    name: "Administrator",
-    role: "admin",
-    passwordHash,
-  }).onConflictDoNothing();
+export async function seedAdministrator(database: typeof db = db): Promise<void> {
+  const legacyEmail = "admin@lighttrack.demo";
+  const email = "admin@nagarjyot.demo";
+  await database.transaction(async (tx) => {
+    // Serialize initialization, including when neither account exists yet.
+    await tx.execute(sql`LOCK TABLE ${administrators} IN SHARE ROW EXCLUSIVE MODE`);
+    const accounts = await tx.select({ id: administrators.id, email: administrators.email })
+      .from(administrators).where(inArray(administrators.email, [legacyEmail, email]));
+    const legacy = accounts.find((account) => account.email === legacyEmail);
+    const target = accounts.find((account) => account.email === email);
+    if (legacy && target) {
+      throw new Error("Demo administrator email migration blocked: both legacy and target accounts exist. Resolve the conflict explicitly; neither account has been changed.");
+    }
+    if (legacy) {
+      // Only the login address changes: identity, password and all FKs stay intact.
+      await tx.update(administrators).set({ email }).where(eq(administrators.id, legacy.id));
+      return;
+    }
+    if (target) return;
+    // Intentionally public demo account specified by the product brief.
+    // No plaintext password is stored in the database or sent to the client.
+    const passwordHash = await bcrypt.hash("Admin@123", 12);
+    await tx.insert(administrators).values({
+      email, name: "Administrator", role: "admin", passwordHash,
+    });
+  });
 }
 
 export async function clearSession(req: Request, res: Response): Promise<void> {
