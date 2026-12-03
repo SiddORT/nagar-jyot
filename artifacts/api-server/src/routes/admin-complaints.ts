@@ -1,4 +1,5 @@
 import { Router, type IRouter, type RequestHandler } from "express";
+import { z } from "zod/v4";
 import { and, or, eq, ilike, asc, desc, gte, lt, count, sql } from "drizzle-orm";
 import { db, complaints, complaintAttachments, complaintHistory, lightPoles } from "@workspace/db";
 import {
@@ -60,7 +61,10 @@ router.get("/admin/complaints/summary", handle(async (_req, res) => {
   res.json(GetAdminComplaintSummaryResponse.parse(result));
 }));
 router.get("/admin/complaints", handle(async (req, res) => {
-  const parsed = ListAdminComplaintsQueryParams.strict().safeParse(req.query);
+  // URL values arrive as strings; Orval's useDates schema expects Date objects.
+  const parsed = ListAdminComplaintsQueryParams.extend({
+    pendingBefore: z.iso.datetime({ offset: true }).transform(value => new Date(value)).optional(),
+  }).strict().safeParse(req.query);
   if (!parsed.success) { res.status(400).json({ error: "Invalid filters or pagination." }); return; }
   const p = parsed.data;
   for (const day of [p.from, p.to]) {
@@ -75,6 +79,8 @@ router.get("/admin/complaints", handle(async (req, res) => {
     p.zone ? eq(lightPoles.zone, p.zone) : undefined, p.ward ? eq(lightPoles.ward, p.ward) : undefined,
     p.category ? eq(complaints.category, p.category) : undefined, p.priority ? eq(complaints.priority, p.priority) : undefined,
     p.status ? eq(complaints.status, p.status) : undefined,
+    p.statusGroup === "unresolved" ? sql`${complaints.status} <> 'Resolved'` : undefined,
+    p.pendingBefore ? lt(complaints.createdAt, new Date(p.pendingBefore)) : undefined,
     p.from ? gte(complaints.createdAt, new Date(`${p.from}T00:00:00Z`)) : undefined,
     p.to ? lt(complaints.createdAt, new Date(Date.parse(`${p.to}T00:00:00Z`) + 86_400_000)) : undefined,
   );

@@ -118,14 +118,14 @@ try {
       check(analytics[group].reduce((sum,x)=>sum+x.count,0)===independent.total, `distribution sums ${group}`);
       for (const row of analytics[group]) check(row.count===(expected.find(x=>x.name===row.name)?.count??0), `independent ${group} ${row.name}`);
     }
-    const independentWards = (await pool.query(`SELECT p.ward,count(*)::int total,count(*) FILTER(WHERE c.status<>'Resolved')::int pending
+    const independentWards = (await pool.query(`SELECT p.zone,p.ward,count(*)::int total,count(*) FILTER(WHERE c.status<>'Resolved')::int pending
       FROM complaints c JOIN light_poles p ON p.id=c.pole_id
-      WHERE c.created_at >= '2026-06-05T00:00:00Z' AND c.created_at < '2026-06-06T00:00:00Z' GROUP BY p.ward`)).rows;
+      WHERE c.created_at >= '2026-06-05T00:00:00Z' AND c.created_at < '2026-06-06T00:00:00Z' GROUP BY p.zone,p.ward`)).rows;
     for (const row of analytics.wards) {
-      check(row.total===(independentWards.find(x=>x.ward===row.ward)?.total??0), "all wards independent totals");
+      check(row.total===(independentWards.find(x=>x.zone===row.zone && x.ward===row.ward)?.total??0), "all wards independent totals");
       check(row.pending===row.open+row.inProgress, "pending definition");
     }
-    const peak = (rows,key) => { const n=Math.max(0,...rows.map(x=>x[key]));return n?rows.filter(x=>x[key]===n).map(x=>x.ward??x.name).sort():[]; };
+    const peak = (rows,key) => { const n=Math.max(0,...rows.map(x=>x[key]));return n?rows.filter(x=>x[key]===n).map(x=>x.ward ? `${x.zone} · ${x.ward}` : x.name).sort():[]; };
     assert.deepEqual([...analytics.insights.highestVolumeWards].sort(),peak(independentWards,"total")); checks++;
     assert.deepEqual([...analytics.insights.mostUnresolvedWards].sort(),peak(independentWards,"pending")); checks++;
     assert.deepEqual([...analytics.insights.mostCommonCategories].sort(),peak(analytics.categories,"count")); checks++;

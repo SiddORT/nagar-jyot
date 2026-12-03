@@ -11,6 +11,36 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /admin/dashboard/operations:
+    get:
+      operationId: getDashboardOperations
+      security: [{ adminSession: [] }]
+      parameters:
+        - { name: longPendingDays, in: query, schema: { type: integer, minimum: 1, maximum: 365, default: 7 } }
+      responses:
+        "200":
+          description: Current inventory and bounded all-time operational alerts; no citizen data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardOperations" }
+        "400": { description: Invalid threshold }
+        "401": { description: Administrator session required }
+        "503": { description: Service unavailable }
+  /admin/dashboard/recent:
+    get:
+      operationId: getDashboardRecent
+      security: [{ adminSession: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Latest ten matching complaints ordered by submission then ID, including archived assets
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/DashboardComplaint" } }
+        "400": { description: Invalid search }
+        "401": { description: Administrator session required }
+        "503": { description: Service unavailable }
   /admin/gis/options:
     get:
       operationId: getGisOptions
@@ -121,6 +151,8 @@ paths:
         - { name: priority, in: query, schema: { $ref: "#/components/schemas/ComplaintPriority" } }
         - { name: status, in: query, schema: { $ref: "#/components/schemas/AdminComplaintStatus" } }
         - { name: from, in: query, description: "Inclusive UTC calendar day, YYYY-MM-DD", schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' } }
+        - { name: statusGroup, in: query, schema: { type: string, enum: [unresolved] } }
+        - { name: pendingBefore, in: query, schema: { type: string, format: date-time } }
         - { name: to, in: query, description: "Inclusive UTC calendar day, YYYY-MM-DD", schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' } }
         - { name: sort, in: query, schema: { type: string, enum: [newest, oldest, priority_desc, priority_asc], default: newest } }
         - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000, default: 1 } }
@@ -558,10 +590,55 @@ components:
       allOf:
         - { $ref: "#/components/schemas/AnalyticsMetrics" }
         - type: object
-          required: [ward, pending]
+          required: [zone, ward, pending]
           properties:
+            zone: { type: string }
             ward: { type: string }
             pending: { type: integer }
+    DashboardComplaint:
+      type: object
+      required: [reference, poleCode, zone, ward, street, category, priority, status, createdAt]
+      properties:
+        reference: { type: string }
+        poleCode: { type: string }
+        zone: { type: string }
+        ward: { type: string }
+        street: { type: string }
+        category: { type: string }
+        priority: { type: string }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+    DashboardAlert:
+      type: object
+      required: [identifier, zone, ward, street, status, priority, reportedAt, href]
+      properties:
+        identifier: { type: string }
+        zone: { type: string }
+        ward: { type: string }
+        street: { type: string }
+        status: { type: string }
+        priority: { type: [string, "null"] }
+        reportedAt: { type: [string, "null"], format: date-time }
+        href: { type: string }
+    DashboardAlertGroup:
+      type: object
+      required: [type, total, href, items]
+      properties:
+        type: { type: string }
+        total: { type: integer }
+        href: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/DashboardAlert" } }
+    DashboardOperations:
+      type: object
+      required: [totalPoles, operational, nonOperational, longPendingDays, pendingBefore, previewLimit, alerts]
+      properties:
+        totalPoles: { type: integer }
+        operational: { type: integer }
+        nonOperational: { type: integer }
+        longPendingDays: { type: integer }
+        pendingBefore: { type: string, format: date-time }
+        previewLimit: { type: integer }
+        alerts: { type: array, items: { $ref: "#/components/schemas/DashboardAlertGroup" } }
     AnalyticsInsights:
       type: object
       required: [highestVolumeWards, mostUnresolvedWards, mostCommonCategories, highestVolume, mostUnresolved, mostCommonCategory]

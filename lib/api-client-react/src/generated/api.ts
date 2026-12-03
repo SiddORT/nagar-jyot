@@ -36,9 +36,13 @@ import type {
   ComplaintLookupInput,
   ComplaintSubmission,
   ComplaintTracking,
+  DashboardComplaint,
+  DashboardOperations,
   DownloadPoleQrBulkParams,
   GetComplaintPoleOptions200,
   GetComplaintPoleOptionsParams,
+  GetDashboardOperationsParams,
+  GetDashboardRecentParams,
   GetGisParams,
   GetWardAnalyticsParams,
   GisOptions,
@@ -85,6 +89,210 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetDashboardOperationsUrl = (params?: GetDashboardOperationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/dashboard/operations?${stringifiedParams}` : `/api/admin/dashboard/operations`
+}
+
+export const getDashboardOperations = async (params?: GetDashboardOperationsParams, options?: Parameters<typeof customFetch>[1]): Promise<DashboardOperations> => {
+
+  return customFetch<DashboardOperations>(getGetDashboardOperationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDashboardOperationsQueryKey = (params?: GetDashboardOperationsParams,) => {
+    return [
+    `/api/admin/dashboard/operations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetDashboardOperationsQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardOperations>>, TError = ErrorType<void>>(params?: GetDashboardOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardOperations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardOperationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardOperations>>> = ({ signal }) => getDashboardOperations(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardOperations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDashboardOperationsQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardOperations>>>
+export type GetDashboardOperationsQueryError = ErrorType<void>
+
+
+export function useGetDashboardOperations<TData = Awaited<ReturnType<typeof getDashboardOperations>>, TError = ErrorType<void>>(
+ params: undefined |  GetDashboardOperationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardOperations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardOperations>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardOperations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardOperations<TData = Awaited<ReturnType<typeof getDashboardOperations>>, TError = ErrorType<void>>(
+ params?: GetDashboardOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardOperations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardOperations>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardOperations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardOperations<TData = Awaited<ReturnType<typeof getDashboardOperations>>, TError = ErrorType<void>>(
+ params?: GetDashboardOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardOperations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetDashboardOperations<TData = Awaited<ReturnType<typeof getDashboardOperations>>, TError = ErrorType<void>>(
+ params?: GetDashboardOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardOperations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDashboardOperationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetDashboardRecentUrl = (params?: GetDashboardRecentParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/dashboard/recent?${stringifiedParams}` : `/api/admin/dashboard/recent`
+}
+
+export const getDashboardRecent = async (params?: GetDashboardRecentParams, options?: Parameters<typeof customFetch>[1]): Promise<DashboardComplaint[]> => {
+
+  return customFetch<DashboardComplaint[]>(getGetDashboardRecentUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDashboardRecentQueryKey = (params?: GetDashboardRecentParams,) => {
+    return [
+    `/api/admin/dashboard/recent`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetDashboardRecentQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardRecent>>, TError = ErrorType<void>>(params?: GetDashboardRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardRecent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardRecentQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardRecent>>> = ({ signal }) => getDashboardRecent(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardRecent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDashboardRecentQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardRecent>>>
+export type GetDashboardRecentQueryError = ErrorType<void>
+
+
+export function useGetDashboardRecent<TData = Awaited<ReturnType<typeof getDashboardRecent>>, TError = ErrorType<void>>(
+ params: undefined |  GetDashboardRecentParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardRecent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardRecent>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardRecent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardRecent<TData = Awaited<ReturnType<typeof getDashboardRecent>>, TError = ErrorType<void>>(
+ params?: GetDashboardRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardRecent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardRecent>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardRecent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardRecent<TData = Awaited<ReturnType<typeof getDashboardRecent>>, TError = ErrorType<void>>(
+ params?: GetDashboardRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardRecent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetDashboardRecent<TData = Awaited<ReturnType<typeof getDashboardRecent>>, TError = ErrorType<void>>(
+ params?: GetDashboardRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardRecent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDashboardRecentQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetGisOptionsUrl = () => {
 

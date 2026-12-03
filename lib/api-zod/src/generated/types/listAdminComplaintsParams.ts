@@ -9,6 +9,7 @@ import type { AdminComplaintStatus } from './adminComplaintStatus';
 import type { ComplaintCategory } from './complaintCategory';
 import type { ComplaintPriority } from './complaintPriority';
 import type { ListAdminComplaintsSort } from './listAdminComplaintsSort';
+import type { ListAdminComplaintsStatusGroup } from './listAdminComplaintsStatusGroup';
 
 export type ListAdminComplaintsParams = {
 /**
@@ -31,6 +32,8 @@ status?: AdminComplaintStatus;
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */
 from?: string;
+statusGroup?: ListAdminComplaintsStatusGroup;
+pendingBefore?: Date;
 /**
  * Inclusive UTC calendar day, YYYY-MM-DD
  * @pattern ^\d{4}-\d{2}-\d{2}$

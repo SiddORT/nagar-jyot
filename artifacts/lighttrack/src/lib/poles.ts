@@ -49,7 +49,7 @@ export function invalidatePoleCaches(qc: QueryClient, code?: string) {
   void qc.invalidateQueries({
     predicate: (q) => {
       const k = q.queryKey[0];
-      return typeof k === 'string' && (k.startsWith('/api/admin/gis') || k.startsWith('/api/admin/analytics') || k.startsWith('/api/admin/poles') || (!!code && k.includes(`/poles/${code}`)) || k.startsWith('/api/poles'));
+      return typeof k === 'string' && (k.startsWith('/api/admin/dashboard') || k.startsWith('/api/admin/gis') || k.startsWith('/api/admin/analytics') || k.startsWith('/api/admin/poles') || (!!code && k.includes(`/poles/${code}`)) || k.startsWith('/api/poles'));
     },
   });
 }

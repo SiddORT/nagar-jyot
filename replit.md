@@ -1,4 +1,4 @@
-# LightTrack
+# Nagarjyot
 
 Light Pole Complaint Management System — Smart Streetlight Monitoring & Complaint Resolution.
 
@@ -41,12 +41,12 @@ Light Pole Complaint Management System — Smart Streetlight Monitoring & Compla
 Current scope: administrator login/logout, protected dashboard shell, and Light Pole Master:
 inventory CRUD, immutable IDs/QR associations, QR PNG/ZIP downloads, printed stickers,
 Leaflet pole location selection/previews, and public read-only pole information.
-Citizen complaint registration is available publicly; administrator complaint management,
-GIS Map, Ward Analytics, Reports, and Settings remain explicit placeholders.
+Citizen complaint registration/tracking, administrator complaint management and history,
+GIS Map, Ward Analytics and the Smart City Command Centre are implemented.
+Reports belongs to its separate module; Settings remains an explicit placeholder.
 Public website scope includes the homepage, active-pole QR gallery, read-only pole details/map,
-complaint registration carrying the permanent printed Pole ID, and honest tracking placeholder.
-Do not implement administrator complaint management, the full GIS module, or analytics until requested.
-The user specifically requires preserving the existing login/dashboard appearance while adding this module.
+complaint registration carrying the permanent printed Pole ID, and knowledge-based tracking.
+Preserve the existing login and authenticated shell when extending administrator modules.
 The public tagline is “Brighter Streets. Better Communities.” Keep the existing admin login copy unchanged.
 The public gallery lists only operationally `Active`, non-archived poles; scanned non-archived poles remain viewable even when under maintenance or inactive.
 Do not introduce SQLite, duplicate records, or a replacement database. Reuse the existing PostgreSQL tables and QR associations.
@@ -76,6 +76,7 @@ The user wants a working application, not static mockups. Follow the current Pro
 - `node scripts/src/test-public-poles.mjs` — read-only public API/QR decoding checks and existing admin-access regression check.
 - `node scripts/src/test-lighttrack-theme.mjs` — checks official palette aliases, dark defaults, legacy colours, and isolated QR print generation without touching records.
 - Citizen complaint migration, private App Storage configuration, API contracts, and test commands: `docs/citizen-complaints.md`.
+- Command dashboard endpoints, scope, operational thresholds and verification: `docs/command-dashboard.md`.
 
 ## Pointers
 

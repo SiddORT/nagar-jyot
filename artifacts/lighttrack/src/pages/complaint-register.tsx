@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearch } from 'wouter';
 import { useForm } from 'react-hook-form';
+import { useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -189,6 +190,7 @@ export default function ComplaintRegisterPage() {
 }
 
 function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: PublicPole | null; picked: PublicPole | null; onPick: (p: PublicPole | null) => void; onDone: (c: ComplaintConfirmation) => void }) {
+  const qc = useQueryClient();
   const pole = fixedPole ?? picked;
   const form = useForm<Values>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: { category: '', priority: 'Medium', remarks: '', citizenName: '', mobile: '' } });
   const { register, handleSubmit, watch, setError, formState: { errors } } = form;
@@ -250,6 +252,12 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
     setPhase('sending'); setSubmitErr(''); setConfirmAbandon(false);
     try {
       const res = await submitComplaint(a.payload, { headers: { 'Idempotency-Key': a.key, 'X-LightTrack-Request': 'complaint' } });
+      void qc.invalidateQueries({ predicate: ({ queryKey }) => {
+        const key = queryKey[0];
+        return typeof key === 'string' &&
+          ['/api/admin/dashboard', '/api/admin/analytics', '/api/admin/gis', '/api/admin/complaints', '/api/admin/poles']
+            .some(prefix => key.startsWith(prefix));
+      } });
       setAttempt(null);
       onDone(res);
     } catch (err) {

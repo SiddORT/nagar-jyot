@@ -114,9 +114,52 @@ export interface AnalyticsMetrics {
 }
 
 export type AnalyticsWard = AnalyticsMetrics & {
+  zone: string;
   ward: string;
   pending: number;
 };
+
+export interface DashboardComplaint {
+  reference: string;
+  poleCode: string;
+  zone: string;
+  ward: string;
+  street: string;
+  category: string;
+  priority: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface DashboardAlert {
+  identifier: string;
+  zone: string;
+  ward: string;
+  street: string;
+  status: string;
+  /** @nullable */
+  priority: string | null;
+  /** @nullable */
+  reportedAt: string | null;
+  href: string;
+}
+
+export interface DashboardAlertGroup {
+  type: string;
+  total: number;
+  href: string;
+  items: DashboardAlert[];
+}
+
+export interface DashboardOperations {
+  totalPoles: number;
+  operational: number;
+  nonOperational: number;
+  longPendingDays: number;
+  pendingBefore: string;
+  previewLimit: number;
+  alerts: DashboardAlertGroup[];
+}
 
 export interface AnalyticsInsights {
   highestVolumeWards: string[];
@@ -567,6 +610,21 @@ export interface HealthStatus {
   status: string;
 }
 
+export type GetDashboardOperationsParams = {
+/**
+ * @minimum 1
+ * @maximum 365
+ */
+longPendingDays?: number;
+};
+
+export type GetDashboardRecentParams = {
+/**
+ * @maxLength 100
+ */
+search?: string;
+};
+
 export type GetGisParams = {
 /**
  * @maxLength 100
@@ -643,6 +701,8 @@ status?: AdminComplaintStatus;
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */
 from?: string;
+statusGroup?: ListAdminComplaintsStatusGroup;
+pendingBefore?: string;
 /**
  * Inclusive UTC calendar day, YYYY-MM-DD
  * @pattern ^\d{4}-\d{2}-\d{2}$
@@ -660,6 +720,13 @@ page?: number;
  */
 pageSize?: number;
 };
+
+export type ListAdminComplaintsStatusGroup = typeof ListAdminComplaintsStatusGroup[keyof typeof ListAdminComplaintsStatusGroup];
+
+
+export const ListAdminComplaintsStatusGroup = {
+  unresolved: 'unresolved',
+} as const;
 
 export type ListAdminComplaintsSort = typeof ListAdminComplaintsSort[keyof typeof ListAdminComplaintsSort];
 

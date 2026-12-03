@@ -11,7 +11,7 @@ export const operationalStatuses = ["Active", "Inactive", "Under Maintenance"];
 export const scope = "Citywide complaints including archived poles. Inventory counts exclude archived poles. Submission dates in UTC; statuses are current, not historical.";
 
 const connect = async () => pool.connect();
-async function snapshot<T>(fn: (client: Awaited<ReturnType<typeof connect>>) => Promise<T>) {
+export async function snapshot<T>(fn: (client: Awaited<ReturnType<typeof connect>>) => Promise<T>) {
   const client = await connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
@@ -120,13 +120,13 @@ export async function getWardAnalytics(p: AnalyticsFilters) {
   const bucket = p.bucket ?? "daily";
   return snapshot(async client => {
     // Inventory is independent of complaint dates and includes zero-complaint wards.
-    const inventory = await client.query<{ ward: string; count: number }>(
-      "SELECT ward, count(*)::int AS count FROM light_poles WHERE deleted_at IS NULL GROUP BY ward ORDER BY ward");
-    const grouped = await client.query<{ ward: string; priority: string; status: string; category: string; count: number }>(`
-      SELECT p.ward,c.priority,c.status,c.category,count(*)::int AS count
+    const inventory = await client.query<{ zone: string; ward: string; count: number }>(
+      "SELECT zone, ward, count(*)::int AS count FROM light_poles WHERE deleted_at IS NULL GROUP BY zone, ward ORDER BY zone, ward");
+    const grouped = await client.query<{ zone: string; ward: string; priority: string; status: string; category: string; count: number }>(`
+      SELECT p.zone,p.ward,c.priority,c.status,c.category,count(*)::int AS count
       FROM complaints c JOIN light_poles p ON p.id=c.pole_id
       WHERE c.created_at >= $1 AND c.created_at < $2
-      GROUP BY p.ward,c.priority,c.status,c.category`, [window.start, window.end]);
+      GROUP BY p.zone,p.ward,c.priority,c.status,c.category`, [window.start, window.end]);
     const submissions = await client.query<{ name: string; count: number }>(`
       WITH actual AS (
         SELECT date_trunc($3::text, created_at AT TIME ZONE 'UTC') AS day, count(*)::int AS count
@@ -139,21 +139,22 @@ export async function getWardAnalytics(p: AnalyticsFilters) {
       SELECT to_char(b.day,'YYYY-MM-DD') AS name, coalesce(a.count,0)::int AS count
       FROM buckets b LEFT JOIN actual a USING(day) ORDER BY b.day`,
     [window.start, window.end, bucket === "monthly" ? "month" : "day"]);
-    const wards = new Map<string, ReturnType<typeof emptyMetrics> & { ward: string; pending: number }>();
-    const ward = (name: string) => {
-      if (!wards.has(name)) wards.set(name, { ...emptyMetrics(), ward: name, pending: 0 });
-      return wards.get(name)!;
+    const wards = new Map<string, ReturnType<typeof emptyMetrics> & { zone: string; ward: string; pending: number }>();
+    const ward = (zone: string, name: string) => {
+      const key = JSON.stringify([zone, name]);
+      if (!wards.has(key)) wards.set(key, { ...emptyMetrics(), zone, ward: name, pending: 0 });
+      return wards.get(key)!;
     };
     const metrics = emptyMetrics();
     for (const row of inventory.rows) {
-      ward(row.ward).totalPoles = row.count; metrics.totalPoles += row.count;
+      ward(row.zone, row.ward).totalPoles = row.count; metrics.totalPoles += row.count;
     }
     const priorityCounts = new Map(priorities.map(name => [name, 0]));
     const statusCounts = new Map(statuses.map(name => [name, 0]));
     const categoryCounts = new Map(categories.map(name => [name, 0]));
     for (const row of grouped.rows) {
       const n = row.count;
-      for (const target of [metrics, ward(row.ward)]) {
+      for (const target of [metrics, ward(row.zone, row.ward)]) {
         target.total += n;
         if (row.status === "Open") target.open += n;
         if (row.status === "In Progress") target.inProgress += n;
@@ -169,14 +170,14 @@ export async function getWardAnalytics(p: AnalyticsFilters) {
       categoryCounts.set(row.category, (categoryCounts.get(row.category) ?? 0) + n);
     }
     metrics.resolutionPercentage = percentage(metrics.resolved, metrics.total);
-    const rows = [...wards.values()].sort((a, b) => a.ward.localeCompare(b.ward));
+    const rows = [...wards.values()].sort((a, b) => a.zone.localeCompare(b.zone) || a.ward.localeCompare(b.ward));
     for (const row of rows) {
       row.pending = row.open + row.inProgress;
       row.resolutionPercentage = percentage(row.resolved, row.total);
     }
     const counts = (m: Map<string, number>) => [...m].map(([name, count]) => ({ name, count }));
-    const volume = leaders(rows.map(r => ({ name: r.ward, count: r.total })));
-    const pending = leaders(rows.map(r => ({ name: r.ward, count: r.pending })));
+    const volume = leaders(rows.map(r => ({ name: `${r.zone} · ${r.ward}`, count: r.total })));
+    const pending = leaders(rows.map(r => ({ name: `${r.zone} · ${r.ward}`, count: r.pending })));
     const category = leaders(counts(categoryCounts));
     return {
       from: window.from, to: window.to, timezone: "UTC", scope, bucket, metrics, wards: rows,

@@ -5,7 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import LoginPage from '@/pages/login';
-import { DashboardPage, PlaceholderPage } from '@/pages/admin-pages';
+import { PlaceholderPage } from '@/pages/admin-pages';
+import CommandDashboardPage from '@/pages/admin-dashboard';
 import LightPolesPage from '@/pages/light-poles';
 import PoleDetailPage from '@/pages/pole-detail';
 import PublicPolePage from '@/pages/public-pole';
@@ -41,7 +42,8 @@ function AdminRoutes() {
     <AdminShell>
       <RoutedErrorBoundary>
         <Switch>
-          <Route path="/admin" component={DashboardPage} />
+          <Route path="/admin" component={CommandDashboardPage} />
+          <Route path="/admin/dashboard" component={CommandDashboardPage} />
           <Route path="/admin/light-poles" component={LightPolesPage} />
           <Route path="/admin/light-poles/:code" component={PoleDetailPage} />
           <Route path="/admin/complaints" component={AdminComplaintsPage} />

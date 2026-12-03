@@ -232,6 +232,7 @@ function UpdatePanel({ c }: { c: AdminComplaintDetail }) {
   const allowed = TRANSITIONS[c.status] ?? [];
 
   const invalidateAll = () => Promise.all([
+    qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && q.queryKey[0].startsWith('/api/admin/dashboard') }),
     qc.invalidateQueries({ queryKey: getListAdminComplaintsQueryKey().slice(0, 1) }),
     qc.invalidateQueries({ queryKey: getGetAdminComplaintSummaryQueryKey() }),
     qc.invalidateQueries({ queryKey: ['/api/admin/gis'] }),

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:dashboard": "tsx src/test-dashboard.mjs",
     "test:gis-analytics": "tsx src/test-gis-analytics.mjs",
     "test:complaint-tracking": "node src/test-complaint-tracking-logs.mjs",
     "hello": "tsx ./src/hello.ts",

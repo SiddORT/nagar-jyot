@@ -21,6 +21,8 @@ const PRIORITY_COLORS: Record<string, string> = { Low: '#AEB4BA', Medium: '#6470
 const STATUS_COLORS: Record<string, string> = { Open: '#647078', 'In Progress': '#2F7FA8', Resolved: '#2F9E6B' };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const day = (s: string) => s.slice(0, 10);
+const wKey = (w: { zone: string; ward: string }) => `${w.zone}\u0000${w.ward}`;
+const wLabel = (w: { zone: string; ward: string }) => `${w.ward} (${w.zone})`;
 const validDate = (s: string) => DATE_RE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
 function Panel({ title, sub, children, table, testId }: { title: string; sub?: string; children: ReactNode; table: ReactNode; testId: string }) {
@@ -105,7 +107,7 @@ export default function AdminAnalyticsPage() {
   const wards = useMemo(() => {
     const w = [...(d?.wards ?? [])];
     w.sort((x, y) => {
-      const v = sort.key === 'ward' ? x.ward.localeCompare(y.ward) : (x[sort.key] - y[sort.key]) || x.ward.localeCompare(y.ward);
+      const v = sort.key === 'ward' ? wLabel(x).localeCompare(wLabel(y)) : (x[sort.key] - y[sort.key]) || wLabel(x).localeCompare(wLabel(y));
       return sort.dir === 'asc' ? v : -v;
     });
     return w;
@@ -128,6 +130,7 @@ export default function AdminAnalyticsPage() {
   const catCfg = { count: { label: 'Complaints', color: '#E99A45' } } satisfies ChartConfig;
   const subCfg = { count: { label: 'Submissions', color: '#17191C' } } satisfies ChartConfig;
   const hasComplaints = !!m?.total;
+  const chartWards = useMemo(() => (d?.wards ?? []).map((w) => ({ ...w, label: wLabel(w) })), [d?.wards]);
   const ins = d?.insights;
   const listNames = (n: string[]) => n.length <= 1 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]} (tied)`;
 
@@ -215,12 +218,12 @@ export default function AdminAnalyticsPage() {
 
           {d && (
             <div className="mt-5 grid gap-4 lg:grid-cols-2">
-              <Panel title="Complaints by ward" testId="chart-wards" table={<CountTable label="Ward" rows={d.wards.map((w) => ({ name: w.ward, count: w.total }))} />}>
+              <Panel title="Complaints by ward" testId="chart-wards" table={<CountTable label="Ward" rows={d.wards.map((w) => ({ name: wLabel(w), count: w.total }))} />}>
                 {!hasComplaints ? <NoData /> : (
                   <ChartContainer config={wardCfg} className="aspect-auto h-[260px] w-full" role="img" aria-label="Bar chart of complaints by ward">
-                    <BarChart data={d.wards} margin={{ left: -16, right: 8 }}>
+                    <BarChart data={chartWards} margin={{ left: -16, right: 8 }}>
                       <CartesianGrid vertical={false} />
-                      <XAxis dataKey="ward" tickLine={false} axisLine={false} interval={0} angle={-30} textAnchor="end" height={60} fontSize={10} />
+                      <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} angle={-30} textAnchor="end" height={60} fontSize={10} />
                       <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                       <ChartTooltip content={<ChartTooltipContent />} />
                       <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 0, 0]} />
@@ -230,12 +233,12 @@ export default function AdminAnalyticsPage() {
 
               <Panel title="Resolved vs pending by ward" sub="Pending = Open + In Progress (current status)" testId="chart-resolved-pending"
                 table={<table className="w-full text-left"><thead><tr className="text-lt-support"><th>Ward</th><th className="text-right">Resolved</th><th className="text-right">Pending</th></tr></thead>
-                  <tbody>{d.wards.map((w) => <tr key={w.ward} className="border-t border-lt-light-silver"><td className="py-1">{w.ward}</td><td className="text-right font-mono">{w.resolved}</td><td className="text-right font-mono">{w.pending}</td></tr>)}</tbody></table>}>
+                  <tbody>{d.wards.map((w) => <tr key={wKey(w)} className="border-t border-lt-light-silver"><td className="py-1"><Link href={cHref({ zone: w.zone, ward: w.ward })} className="underline decoration-lt-orange underline-offset-2">{wLabel(w)}</Link></td><td className="text-right font-mono">{w.resolved}</td><td className="text-right font-mono">{w.pending}</td></tr>)}</tbody></table>}>
                 {!hasComplaints ? <NoData /> : (
                   <ChartContainer config={rvpCfg} className="aspect-auto h-[260px] w-full" role="img" aria-label="Stacked bar chart of resolved and pending complaints by ward">
-                    <BarChart data={d.wards} margin={{ left: -16, right: 8 }}>
+                    <BarChart data={chartWards} margin={{ left: -16, right: 8 }}>
                       <CartesianGrid vertical={false} />
-                      <XAxis dataKey="ward" tickLine={false} axisLine={false} interval={0} angle={-30} textAnchor="end" height={60} fontSize={10} />
+                      <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} angle={-30} textAnchor="end" height={60} fontSize={10} />
                       <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                       <ChartTooltip content={<ChartTooltipContent />} />
                       <ChartLegend content={<ChartLegendContent />} />
@@ -331,8 +334,8 @@ function WardTable({ wards, toggleSort, SortIcon, sort }: { wards: AnalyticsWard
             </thead>
             <tbody>
               {wards.map((w) => (
-                <tr key={w.ward} className="border-t border-lt-light-silver hover:bg-lt-off-white/60" data-testid={`row-ward-${w.ward}`}>
-                  <td className="px-4 py-2.5 font-semibold text-lt-black">{w.ward}</td>
+                <tr key={wKey(w)} className="border-t border-lt-light-silver hover:bg-lt-off-white/60" data-testid={`row-ward-${w.zone}-${w.ward}`}>
+                  <td className="px-4 py-2.5"><span className="font-semibold text-lt-black">{w.ward}</span> <span className="text-xs text-lt-support">{w.zone}</span></td>
                   <td className="px-3 py-2.5 text-right font-mono">{w.totalPoles}</td>
                   <td className="px-3 py-2.5 text-right font-mono font-semibold">{w.total}</td>
                   <td className="px-3 py-2.5 text-right font-mono">{w.open}</td>
@@ -348,7 +351,7 @@ function WardTable({ wards, toggleSort, SortIcon, sort }: { wards: AnalyticsWard
                       </span>) : <span className="text-xs text-lt-support">No complaints</span>}
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    <Link href={buildHref('/admin/map', { ward: w.ward })} data-testid={`link-ward-map-${w.ward}`}
+                    <Link href={buildHref('/admin/map', { zone: w.zone, ward: w.ward })} data-testid={`link-ward-map-${w.zone}-${w.ward}`}
                       className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-lt-black hover:bg-lt-black/6 focus-visible:outline-2 focus-visible:outline-lt-focus">
                       <MapIcon className="h-3.5 w-3.5" /> View on Map
                     </Link>

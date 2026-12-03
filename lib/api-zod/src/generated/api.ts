@@ -8,6 +8,62 @@
 import * as zod from 'zod';
 
 
+export const getDashboardOperationsQueryLongPendingDaysDefault = 7;
+export const getDashboardOperationsQueryLongPendingDaysMax = 365;
+
+
+
+export const GetDashboardOperationsQueryParams = zod.object({
+  "longPendingDays": zod.coerce.number().int().min(1).max(getDashboardOperationsQueryLongPendingDaysMax).default(getDashboardOperationsQueryLongPendingDaysDefault)
+})
+
+export const GetDashboardOperationsResponse = zod.object({
+  "totalPoles": zod.int(),
+  "operational": zod.int(),
+  "nonOperational": zod.int(),
+  "longPendingDays": zod.int(),
+  "pendingBefore": zod.coerce.date(),
+  "previewLimit": zod.int(),
+  "alerts": zod.array(zod.object({
+  "type": zod.string(),
+  "total": zod.int(),
+  "href": zod.string(),
+  "items": zod.array(zod.object({
+  "identifier": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "status": zod.string(),
+  "priority": zod.string().nullable(),
+  "reportedAt": zod.coerce.date().nullable(),
+  "href": zod.string()
+}))
+}))
+})
+
+
+export const getDashboardRecentQuerySearchMax = 100;
+
+
+
+export const GetDashboardRecentQueryParams = zod.object({
+  "search": zod.coerce.string().max(getDashboardRecentQuerySearchMax).optional()
+})
+
+export const GetDashboardRecentResponseItem = zod.object({
+  "reference": zod.string(),
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "category": zod.string(),
+  "priority": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const GetDashboardRecentResponse = zod.array(GetDashboardRecentResponseItem)
+
+
 export const GetGisOptionsResponse = zod.object({
   "locations": zod.array(zod.object({
   "zone": zod.string(),
@@ -109,6 +165,7 @@ export const GetWardAnalyticsResponse = zod.object({
   "unresolvedEmergency": zod.int(),
   "resolutionPercentage": zod.number()
 }).and(zod.object({
+  "zone": zod.string(),
   "ward": zod.string(),
   "pending": zod.int()
 }))),
@@ -228,6 +285,8 @@ export const ListAdminComplaintsQueryParams = zod.object({
   "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']).optional(),
   "status": zod.enum(['Open', 'In Progress', 'Resolved']).optional(),
   "from": zod.coerce.string().regex(listAdminComplaintsQueryFromRegExp).optional().describe('Inclusive UTC calendar day, YYYY-MM-DD'),
+  "statusGroup": zod.enum(['unresolved']).optional(),
+  "pendingBefore": zod.date().optional(),
   "to": zod.coerce.string().regex(listAdminComplaintsQueryToRegExp).optional().describe('Inclusive UTC calendar day, YYYY-MM-DD'),
   "sort": zod.enum(['newest', 'oldest', 'priority_desc', 'priority_asc']).default(listAdminComplaintsQuerySortDefault),
   "page": zod.coerce.number().int().min(1).max(listAdminComplaintsQueryPageMax).default(listAdminComplaintsQueryPageDefault),

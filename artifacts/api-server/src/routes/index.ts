@@ -6,6 +6,7 @@ import publicPolesRouter from "./public-poles";
 import complaintsRouter from "./complaints";
 import adminComplaintsRouter from "./admin-complaints";
 import gisAnalyticsRouter from "./gis-analytics";
+import dashboardRouter from "./dashboard";
 
 const router: IRouter = Router();
 
@@ -15,6 +16,7 @@ router.use(publicPolesRouter);
 router.use(complaintsRouter);
 router.use(adminComplaintsRouter);
 router.use(gisAnalyticsRouter);
+router.use(dashboardRouter);
 router.use(polesRouter);
 
 export default router;

@@ -8,6 +8,7 @@
 import type { AnalyticsMetrics } from './analyticsMetrics';
 
 export type AnalyticsWard = AnalyticsMetrics & {
+  zone: string;
   ward: string;
   pending: number;
 };

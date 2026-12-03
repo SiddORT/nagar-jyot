@@ -18,8 +18,8 @@ const FALLBACK = {
   statuses: ['Open', 'In Progress', 'Resolved'],
 };
 
-type Filters = { search: string; zone: string; ward: string; category: string; priority: string; status: string; from: string; to: string; sort: string };
-const EMPTY: Filters = { search: '', zone: '', ward: '', category: '', priority: '', status: '', from: '', to: '', sort: 'newest' };
+type Filters = { search: string; zone: string; ward: string; category: string; priority: string; status: string; from: string; to: string; sort: string; statusGroup: string; pendingBefore: string };
+const EMPTY: Filters = { search: '', zone: '', ward: '', category: '', priority: '', status: '', from: '', to: '', sort: 'newest', statusGroup: '', pendingBefore: '' };
 
 const field = 'h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm text-lt-body focus-visible:outline-2 focus-visible:outline-lt-focus disabled:opacity-60';
 
@@ -70,6 +70,8 @@ export default function AdminComplaintsPage() {
     if (f.status) p.status = f.status as AdminComplaintStatus;
     if (f.from) p.from = f.from;
     if (f.to) p.to = f.to;
+    if (f.statusGroup) p.statusGroup = f.statusGroup as 'unresolved';
+    if (f.pendingBefore) p.pendingBefore = f.pendingBefore;
     return p;
   }, [f, page]);
   const list = useListAdminComplaints(params, { query: { queryKey: getListAdminComplaintsQueryKey(params), placeholderData: (prev) => prev }, request: sameOrigin });
@@ -105,6 +107,11 @@ export default function AdminComplaintsPage() {
         <h2 className="mt-1 font-serif text-2xl text-lt-black sm:text-3xl" data-testid="text-page-title">Complaint Management</h2>
         <p className="mt-1 text-sm text-lt-support" data-testid="text-page-subtitle">Monitor, assign and resolve streetlight complaints.</p>
       </header>
+      {(f.statusGroup || f.pendingBefore) && <p className="mt-3 rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm">
+        {f.statusGroup === 'unresolved' ? 'Unresolved complaints (Open + In Progress). ' : ''}
+        {f.pendingBefore ? `Submitted before ${f.pendingBefore}. ` : ''}
+        <button className="font-semibold underline" onClick={() => setF((x) => ({ ...x, statusGroup: '', pendingBefore: '' }))}>Clear alert filters</button>
+      </p>}
 
       <section className="mt-6">
         {summary.isError ? <QueryError error={summary.error} onRetry={() => summary.refetch()} what="complaint summary" />

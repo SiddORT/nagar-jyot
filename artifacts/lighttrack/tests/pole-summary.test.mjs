@@ -27,8 +27,10 @@ function render({ data = sample, status = '', filtered = false, isError = false 
       'Under Maintenance': { dot: 'maintenance-color' },
     },
     data, status, filtered, list: { isError },
-    setStatus: (value) => actions.push(['status', value]),
-    setPage: (value) => actions.push(['page', value]),
+    update: (patch) => {
+      actions.push(['status', patch.status ?? '']);
+      if ('page' in patch) actions.push(['page', patch.page === null ? 1 : Number(patch.page)]);
+    },
   });
   return { tree, actions };
 }
@@ -57,7 +59,7 @@ test('four cards share a stretching responsive grid in the original order', () =
     assert.match(card.props.className, /min-h-28 min-w-0/);
     assert.ok(descendants(card).some((node) => node.props.className?.includes('break-words')));
   }
-  assert.match(tree.children[0].props.className, /bg-\[#164E50\]/);
+  assert.match(tree.children[0].props.className, /bg-card/);
   for (const [key, count] of Object.entries(sample.statusCounts)) {
     assert.equal(text(byId(tree, `text-count-${key}`)), String(count));
   }

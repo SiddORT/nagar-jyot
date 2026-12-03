@@ -56,7 +56,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => setMobileOpen(false), [location]);
 
-  const isNavActive = (href: string) => href === '/admin' ? location === '/admin' || location === '/admin/' : location === href || location.startsWith(`${href}/`);
+  const isNavActive = (href: string) => href === '/admin' ? location === '/admin' || location === '/admin/' || location === '/admin/dashboard' : location === href || location.startsWith(`${href}/`);
   const active = NAV.find((n) => isNavActive(n.href)) ?? NAV[0];
 
   usePageMeta(`${active.label} · Nagarjyot`, `${active.label} in the Nagarjyot municipal streetlight administration portal.`);

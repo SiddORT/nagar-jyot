@@ -34,7 +34,7 @@ router.get("/admin/poles", async (req, res): Promise<void> => {
   if (!parsed.success) { res.status(400).json({ error: "Invalid filters or pagination." }); return; }
   const { search, ward, zone, status, page = 1, pageSize = 10 } = parsed.data;
   if ((ward && !wards.some((w) => w.name === ward)) ||
-      (zone && !wards.some((w) => w.zone === zone)) || (status && !statuses.includes(status))) {
+      (zone && !wards.some((w) => w.zone === zone)) || (status && status !== "Non-Operational" && !statuses.includes(status))) {
     res.status(400).json({ error: "Unknown ward, zone, or status filter." }); return;
   }
   const conditions = [isNull(lightPoles.deletedAt)];
@@ -44,7 +44,8 @@ router.get("/admin/poles", async (req, res): Promise<void> => {
   }
   if (ward) conditions.push(eq(lightPoles.ward, ward));
   if (zone) conditions.push(eq(lightPoles.zone, zone));
-  if (status) conditions.push(eq(lightPoles.operationalStatus, status));
+  if (status === "Non-Operational") conditions.push(inArray(lightPoles.operationalStatus, ["Inactive", "Under Maintenance"]));
+  else if (status) conditions.push(eq(lightPoles.operationalStatus, status));
   const where = and(...conditions);
   const [items, [filtered], grouped] = await Promise.all([
     db.select().from(lightPoles).where(where).orderBy(asc(lightPoles.id)).limit(pageSize).offset((page - 1) * pageSize),

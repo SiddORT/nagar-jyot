@@ -15,6 +15,7 @@ import { PoleFormDialog } from '@/components/poles/pole-form-dialog';
 import { QrDialog } from '@/components/poles/qr-panel';
 import { DeletePoleDialog } from '@/components/poles/delete-pole-dialog';
 import { ChangeStatusDialog } from '@/components/poles/change-status-dialog';
+import { useUrlParams } from '@/lib/url-state';
 
 const PAGE_SIZE = 10;
 
@@ -40,12 +41,14 @@ function IconAction({ label, onClick, children, danger, testId }: { label: strin
 export default function LightPolesPage() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
-  const [zone, setZone] = useState('');
-  const [ward, setWard] = useState('');
-  const [status, setStatus] = useState('');
-  const [page, setPage] = useState(1);
+  const { params: url, update, reset } = useUrlParams('/admin/light-poles');
+  const search = url.get('search') ?? '';
+  const zone = url.get('zone') ?? '';
+  const ward = url.get('ward') ?? '';
+  const status = url.get('status') ?? '';
+  const page = Math.max(1, Number(url.get('page')) || 1);
+  const [searchInput, setSearchInput] = useState(search);
+  const setPage = (next: number | ((p: number) => number)) => update({ page: String(typeof next === 'function' ? next(page) : next) });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Pole | null>(null);
@@ -55,11 +58,15 @@ export default function LightPolesPage() {
   const [statusPole, setStatusPole] = useState<Pole | null>(null);
 
   const timer = useRef<number | undefined>(undefined);
+  const updateRef = useRef(update); updateRef.current = update;
+  useEffect(() => { setSearchInput(search); }, [search]);
+  useEffect(() => { if (url.get('create') === '1') { setEditing(null); setFormOpen(true); } }, [url]);
   useEffect(() => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => { setSearch(searchInput.trim()); setPage(1); }, 300);
+    if (searchInput.trim() === search) return;
+    timer.current = window.setTimeout(() => updateRef.current({ search: searchInput.trim() || null, page: null }), 300);
     return () => window.clearTimeout(timer.current);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   const params = useMemo<ListPolesParams>(() => ({
     ...(search ? { search } : {}), ...(zone ? { zone } : {}), ...(ward ? { ward } : {}), ...(status ? { status } : {}), page, pageSize: PAGE_SIZE,
@@ -81,7 +88,7 @@ export default function LightPolesPage() {
 
   const toggle = (code: string) => setSelected((s) => { const n = new Set(s); n.has(code) ? n.delete(code) : n.add(code); return n; });
   const togglePage = () => setSelected((s) => { const n = new Set(s); items.forEach((p) => (allOnPage ? n.delete(p.poleCode) : n.add(p.poleCode))); return n; });
-  const resetFilters = () => { setSearchInput(''); setSearch(''); setZone(''); setWard(''); setStatus(''); setPage(1); };
+  const resetFilters = () => { window.clearTimeout(timer.current); setSearchInput(''); reset(); };
 
   const bulkZip = async () => {
     const codes = [...selected];
@@ -124,7 +131,7 @@ export default function LightPolesPage() {
           const n = data?.statusCounts?.[key];
           const on = status === label;
           return (
-            <button key={key} type="button" onClick={() => { setStatus(on ? '' : label); setPage(1); }} aria-pressed={on} data-testid={`card-status-${key}`}
+            <button key={key} type="button" onClick={() => update({ status: on ? null : label, page: null })} aria-pressed={on} data-testid={`card-status-${key}`}
               className={`flex min-h-28 min-w-0 items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-lt-focus ${on ? 'border-lt-orange ring-2 ring-lt-orange/30' : 'border-card-border hover:border-lt-black/30'}`}>
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_STYLES[label].dot}`} />
               <span className="min-w-0 flex-1 break-words">
@@ -156,11 +163,12 @@ export default function LightPolesPage() {
             className="h-10 w-full rounded-md border border-input bg-card pl-9 pr-3 text-sm outline-none transition focus:border-lt-black focus:ring-2 focus:ring-lt-black/15" />
         </label>
         <div className="grid grid-cols-1 gap-3 sm:flex">
-          <FilterSelect value={zone} onChange={(v) => { setZone(v); setWard(''); setPage(1); }} placeholder="All zones" items={opts.data?.zones ?? []} testId="select-filter-zone" />
-          <FilterSelect value={ward} onChange={(v) => { setWard(v); setPage(1); }} placeholder="All wards" items={wardItems} testId="select-filter-ward" />
-          <FilterSelect value={status} onChange={(v) => { setStatus(v); setPage(1); }} placeholder="All statuses" items={opts.data?.statuses ?? ['Active', 'Inactive', 'Under Maintenance']} testId="select-filter-status" />
+          <FilterSelect value={zone} onChange={(v) => update({ zone: v, ward: null, page: null })} placeholder="All zones" items={opts.data?.zones ?? []} testId="select-filter-zone" />
+          <FilterSelect value={ward} onChange={(v) => update({ ward: v, page: null })} placeholder="All wards" items={wardItems} testId="select-filter-ward" />
+          <FilterSelect value={status} onChange={(v) => update({ status: v, page: null })} placeholder="All statuses" items={[...(opts.data?.statuses ?? ['Active', 'Inactive', 'Under Maintenance']), 'Non-Operational']} testId="select-filter-status" />
         </div>
       </div>
+      {status === 'Non-Operational' && <p className="mt-2 text-xs text-lt-support">Non-Operational includes Inactive and Under Maintenance poles.</p>}
 
       {selected.size > 0 && (
         <div className="lt-rise mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-lt-orange/50 bg-lt-orange/10 px-4 py-2.5 text-sm" data-testid="bar-bulk">
@@ -251,7 +259,7 @@ export default function LightPolesPage() {
       </div>
       <p className="mt-3 text-xs text-lt-support">Records tagged Fictional demo are demonstration data with representative Mumbai coordinates, not actual municipal assets.</p>
 
-      <PoleFormDialog open={formOpen} onOpenChange={setFormOpen} pole={editing} />
+      <PoleFormDialog open={formOpen} onOpenChange={(open) => { setFormOpen(open); if (!open && url.has('create')) update({ create: null }, true); }} pole={editing} />
       <ChangeStatusDialog pole={statusPole} onOpenChange={(o) => !o && setStatusPole(null)} />
       <QrDialog code={qrCode} onOpenChange={(o) => !o && setQrCode(null)} />
       <DeletePoleDialog code={deleting} onOpenChange={(o) => !o && setDeleting(null)}
