@@ -32,8 +32,21 @@ for (const pole of poles.slice(0, 3)) {
   const png = PNG.sync.read(Buffer.from(qr.imageDataUrl.split(",")[1], "base64"));
   const decoded = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
   assert.equal(decoded?.data, qr.url);
+  // The server image must keep a white quiet zone on every edge.
+  for (let i = 0; i < png.width; i++) {
+    for (const offset of [i * 4, ((png.height - 1) * png.width + i) * 4, i * png.width * 4, (i * png.width + png.width - 1) * 4]) {
+      assert.deepEqual([...png.data.subarray(offset, offset + 4)], [255, 255, 255, 255]);
+    }
+  }
   assert.equal(new URL(qr.url).pathname, `/pole/${pole.poleCode}`);
   assert.equal(qr.isPreview, true);
+  const download = await get(`/poles/${pole.poleCode}/qr.png`);
+  assert.equal(download.status, 200);
+  const downloadPng = PNG.sync.read(Buffer.from(await download.arrayBuffer()));
+  assert.equal(jsQR(new Uint8ClampedArray(downloadPng.data), downloadPng.width, downloadPng.height)?.data, qr.url);
+  const complaintPole = await get(`/complaint-poles/${pole.poleCode}`);
+  assert.equal(complaintPole.status, 200);
+  assert.equal((await complaintPole.json()).poleCode, pole.poleCode);
   urls.add(qr.url);
 }
 assert.equal(urls.size, Math.min(3, poles.length));

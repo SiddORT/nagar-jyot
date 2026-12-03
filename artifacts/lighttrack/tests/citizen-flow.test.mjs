@@ -177,10 +177,11 @@ test('rejected contact fields remain editable without restoring email error hand
 
 test('gallery/admin sticker controls and login email remain present', () => {
   const gallery = read('pages/public-poles.tsx');
-  assert.match(gallery, /<QrBlock code=\{p.poleCode\}/);
-  assert.match(gallery, /button-download-qr-/);
-  assert.match(gallery, /button-print-qr-/);
-  assert.match(gallery, /<AlertDialog open=\{confirm\}/);
+  const qr = read('components/public/pole-qr.tsx');
+  assert.match(gallery, /<CardQr pole=\{p\}/);
+  assert.match(qr, /button-download-qr-/);
+  assert.match(qr, /button-print-qr-/);
+  assert.match(qr, /<AlertPrimitive.Root open=\{confirm\}/);
   const admin = read('components/poles/qr-panel.tsx');
   assert.match(admin, /button-download-qr/);
   assert.match(admin, /button-print-sticker/);
