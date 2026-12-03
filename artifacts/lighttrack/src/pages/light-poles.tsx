@@ -110,31 +110,31 @@ export default function LightPolesPage() {
         </button>
       </div>
 
-      <div className="lt-rise mt-6 flex flex-wrap items-center gap-3 rounded-xl bg-[#164E50] px-5 py-4 text-white" style={{ animationDelay: '60ms' }}>
-        <div className="grid h-10 w-10 place-items-center rounded-lg bg-white/10"><Lightbulb className="h-5 w-5 text-[#F3A65A]" /></div>
-        <div>
-          <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/60">Total registered poles</div>
-          {data ? <div className="text-2xl font-extrabold tabular-nums" data-testid="text-total-registered">{data.totalRegistered.toLocaleString('en-IN')}</div> : list.isError ? <div className="text-sm">Unavailable</div> : <Skeleton className="mt-1 h-7 w-16 bg-white/15" />}
+      <div className="lt-rise mt-6 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4" style={{ animationDelay: '60ms' }} aria-label="Pole summary">
+        <div className="flex min-h-28 min-w-0 items-center gap-3 rounded-xl bg-[#164E50] px-5 py-4 text-white">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/10"><Lightbulb className="h-5 w-5 text-[#F3A65A]" /></div>
+          <div className="min-w-0 break-words">
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/60">Total registered poles</div>
+            {data ? <div className="text-2xl font-extrabold tabular-nums" data-testid="text-total-registered">{data.totalRegistered.toLocaleString('en-IN')}</div> : list.isError ? <div className="text-sm">Unavailable</div> : <Skeleton className="mt-1 h-7 w-16 bg-white/15" />}
+            {data && filtered && <div className="mt-1 text-sm text-white/75" data-testid="text-filtered-total">{data.total} matching filters</div>}
+          </div>
         </div>
-        {data && filtered && <div className="ml-auto text-sm text-white/75" data-testid="text-filtered-total">{data.total} matching filters</div>}
-      </div>
 
-      <div className="lt-rise mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" style={{ animationDelay: '80ms' }} aria-label="Poles by operational status">
         {([['Active', 'active'], ['Inactive', 'inactive'], ['Under Maintenance', 'underMaintenance']] as const).map(([label, key]) => {
           const n = data?.statusCounts?.[key];
           const on = status === label;
           return (
             <button key={key} type="button" onClick={() => { setStatus(on ? '' : label); setPage(1); }} aria-pressed={on} data-testid={`card-status-${key}`}
-              className={`flex items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-[#F3A65A] ${on ? 'border-[#164E50] ring-2 ring-[#164E50]/15' : 'border-card-border hover:border-[#164E50]/30'}`}>
+              className={`flex min-h-28 min-w-0 items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-[#F3A65A] ${on ? 'border-[#164E50] ring-2 ring-[#164E50]/15' : 'border-card-border hover:border-[#164E50]/30'}`}>
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_STYLES[label].dot}`} />
-              <span className="flex-1">
+              <span className="min-w-0 flex-1 break-words">
                 <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#64716D]">{label}</span>
                 {n !== undefined
                   ? <span className="block text-xl font-extrabold tabular-nums text-[#164E50]" data-testid={`text-count-${key}`}>{n.toLocaleString('en-IN')}</span>
                   : list.isError ? <span className="block text-sm font-semibold text-[#B23B37]" data-testid={`text-count-${key}`}>Unavailable</span>
                   : <Skeleton className="mt-1 h-6 w-12" />}
+                {on && <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-[#164E50]">Filtered</span>}
               </span>
-              {on && <span className="text-[10px] font-semibold uppercase tracking-wider text-[#164E50]">Filtered</span>}
             </button>
           );
         })}
