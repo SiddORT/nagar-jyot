@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearch } from 'wouter';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearch, useLocation } from 'wouter';
 import { ChevronLeft, ChevronRight, Eye, Pencil, RotateCcw, Search, Inbox } from 'lucide-react';
 import {
   useGetAdminComplaintOptions, getGetAdminComplaintOptionsQueryKey,
@@ -25,18 +25,37 @@ const field = 'h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm 
 
 export default function AdminComplaintsPage() {
   const qs = useSearch();
-  const initial = useMemo<Filters>(() => {
+  const [, setLocation] = useLocation();
+  const f = useMemo<Filters>(() => {
     const p = new URLSearchParams(qs);
-    return { ...EMPTY, status: p.get('status') ?? '', priority: p.get('priority') ?? '' };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [f, setF] = useState<Filters>(initial);
-  const [searchInput, setSearchInput] = useState('');
+    return Object.fromEntries(Object.entries(EMPTY).map(([key, fallback]) => [key, p.get(key) ?? fallback])) as Filters;
+  }, [qs]);
+  const setF = (change: Filters | ((previous: Filters) => Filters), replace = false) => {
+    const next = typeof change === 'function' ? change(f) : change;
+    const p = new URLSearchParams();
+    for (const [key, value] of Object.entries(next)) if (value && value !== EMPTY[key as keyof Filters]) p.set(key, value);
+    setLocation(`/admin/complaints${p.size ? `?${p}` : ''}`, { replace });
+  };
+  const [searchInput, setSearchText] = useState(f.search);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const setFiltersRef = useRef(setF);
+  setFiltersRef.current = setF;
+  const setSearchInput = (search: string) => {
+    setSearchText(search);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      setFiltersRef.current(previous => ({ ...previous, search: search.trim() }), true);
+      setPage(1);
+    }, 300);
+  };
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const t = setTimeout(() => { setF((x) => (x.search === searchInput.trim() ? x : { ...x, search: searchInput.trim() })); setPage(1); }, 300);
-    return () => clearTimeout(t);
-  }, [searchInput]);
+    clearTimeout(searchTimer.current);
+    setSearchText(f.search);
+    setPage(1);
+    return () => clearTimeout(searchTimer.current);
+  }, [qs, f.search]);
 
   const opts = useGetAdminComplaintOptions({ query: { queryKey: getGetAdminComplaintOptionsQueryKey(), staleTime: 300_000 }, request: sameOrigin });
   const summary = useGetAdminComplaintSummary({ query: { queryKey: getGetAdminComplaintSummaryQueryKey() }, request: sameOrigin });
@@ -59,7 +78,7 @@ export default function AdminComplaintsPage() {
     setF((x) => ({ ...x, [k]: v, ...(k === 'zone' ? { ward: '' } : {}) }));
     setPage(1);
   };
-  const reset = () => { setF(EMPTY); setSearchInput(''); setPage(1); };
+  const reset = () => { clearTimeout(searchTimer.current); setSearchText(''); setF(EMPTY); setPage(1); };
 
   const activeCard: SummaryKey | null = f.priority === 'Emergency' && !f.status ? 'emergency'
     : !f.priority ? (f.status === 'Open' ? 'open' : f.status === 'In Progress' ? 'inProgress' : f.status === 'Resolved' ? 'resolved' : null) : null;

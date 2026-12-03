@@ -4,7 +4,7 @@ import { useGetAdminComplaintSummary, getGetAdminComplaintSummaryQueryKey } from
 import { sameOrigin } from '@/lib/auth';
 import { SummaryCards, PriorityBadge, StatusBadge, QueryError, fmtDate, type SummaryKey } from '@/components/complaint/admin-complaint-ui';
 
-const AVAILABLE = ['/admin/light-poles', '/admin/complaints'];
+const AVAILABLE = ['/admin/light-poles', '/admin/complaints', '/admin/map', '/admin/analytics'];
 const cardHref = (k: SummaryKey) => k === 'total' ? '/admin/complaints' : k === 'emergency' ? '/admin/complaints?priority=Emergency'
   : `/admin/complaints?status=${encodeURIComponent(k === 'open' ? 'Open' : k === 'inProgress' ? 'In Progress' : 'Resolved')}`;
 
@@ -48,8 +48,8 @@ import { useAuth } from '@/lib/auth';
 const DESCRIPTIONS: Record<string, string> = {
   '/admin/light-poles': 'Registry of streetlight poles, their locations and status.',
   '/admin/complaints': 'Citizen-reported streetlight faults and their resolution workflow.',
-  '/admin/gis-map': 'Geographic view of streetlight infrastructure across the city.',
-  '/admin/ward-analytics': 'Ward-level breakdowns of streetlight performance and complaints.',
+  '/admin/map': 'Locate streetlight faults on a live map, coloured by unresolved complaint urgency.',
+  '/admin/analytics': 'Compare ward performance, complaint trends and resolution rates by date range.',
   '/admin/reports': 'Exportable operational reports for municipal review.',
   '/admin/settings': 'Portal configuration and administrator preferences.',
 };
@@ -64,7 +64,7 @@ export function DashboardPage() {
         <p className="relative text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-orange">Administration portal</p>
         <h2 className="relative mt-3 font-serif text-2xl sm:text-3xl">Welcome, {admin?.name ?? 'Administrator'}</h2>
         <p className="relative mt-2 max-w-xl text-sm text-lt-inverse/75">
-          You are signed in to Nagarjyot. Review incoming streetlight complaints and manage the pole registry. Further modules will appear here as they become available.
+          You are signed in to Nagarjyot. Review incoming streetlight complaints, manage the pole registry, locate faults on the map and compare ward performance. Further modules will appear here as they become available.
         </p>
       </section>
 

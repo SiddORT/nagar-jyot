@@ -19,8 +19,8 @@ export const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/light-poles', label: 'Light Pole Master', icon: Lightbulb },
   { href: '/admin/complaints', label: 'Complaints', icon: MessageSquareWarning },
-  { href: '/admin/gis-map', label: 'GIS Map', icon: Map },
-  { href: '/admin/ward-analytics', label: 'Ward Analytics', icon: BarChart3 },
+  { href: '/admin/map', label: 'GIS Map', icon: Map },
+  { href: '/admin/analytics', label: 'Ward Analytics', icon: BarChart3 },
   { href: '/admin/reports', label: 'Reports', icon: FileText },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];

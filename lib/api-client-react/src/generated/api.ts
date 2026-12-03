@@ -39,6 +39,10 @@ import type {
   DownloadPoleQrBulkParams,
   GetComplaintPoleOptions200,
   GetComplaintPoleOptionsParams,
+  GetGisParams,
+  GetWardAnalyticsParams,
+  GisOptions,
+  GisResult,
   HealthStatus,
   ListAdminComplaintsParams,
   ListPolesParams,
@@ -51,7 +55,8 @@ import type {
   PoleQr,
   PoleStatusInput,
   PoleUpdateInput,
-  PublicPole
+  PublicPole,
+  WardAnalytics
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -80,6 +85,311 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetGisOptionsUrl = () => {
+
+
+
+
+  return `/api/admin/gis/options`
+}
+
+export const getGisOptions = async ( options?: Parameters<typeof customFetch>[1]): Promise<GisOptions> => {
+
+  return customFetch<GisOptions>(getGetGisOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGisOptionsQueryKey = () => {
+    return [
+    `/api/admin/gis/options`
+    ] as const;
+    }
+
+
+export const getGetGisOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getGisOptions>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGisOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGisOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGisOptions>>> = ({ signal }) => getGisOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGisOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetGisOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getGisOptions>>>
+export type GetGisOptionsQueryError = ErrorType<void>
+
+
+export function useGetGisOptions<TData = Awaited<ReturnType<typeof getGisOptions>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGisOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGisOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getGisOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetGisOptions<TData = Awaited<ReturnType<typeof getGisOptions>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGisOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGisOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getGisOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetGisOptions<TData = Awaited<ReturnType<typeof getGisOptions>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGisOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetGisOptions<TData = Awaited<ReturnType<typeof getGisOptions>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGisOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetGisOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetGisUrl = (params?: GetGisParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/gis?${stringifiedParams}` : `/api/admin/gis`
+}
+
+/**
+ * Complete non-archived matching inventory; complaint predicates match the same complaint, while counts and urgency use lifetime complaints. No citizen data.
+ */
+export const getGis = async (params?: GetGisParams, options?: Parameters<typeof customFetch>[1]): Promise<GisResult> => {
+
+  return customFetch<GisResult>(getGetGisUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGisQueryKey = (params?: GetGisParams,) => {
+    return [
+    `/api/admin/gis`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetGisQueryOptions = <TData = Awaited<ReturnType<typeof getGis>>, TError = ErrorType<void>>(params?: GetGisParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGis>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGisQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGis>>> = ({ signal }) => getGis(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGis>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetGisQueryResult = NonNullable<Awaited<ReturnType<typeof getGis>>>
+export type GetGisQueryError = ErrorType<void>
+
+
+export function useGetGis<TData = Awaited<ReturnType<typeof getGis>>, TError = ErrorType<void>>(
+ params: undefined |  GetGisParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGis>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGis>>,
+          TError,
+          Awaited<ReturnType<typeof getGis>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetGis<TData = Awaited<ReturnType<typeof getGis>>, TError = ErrorType<void>>(
+ params?: GetGisParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGis>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGis>>,
+          TError,
+          Awaited<ReturnType<typeof getGis>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetGis<TData = Awaited<ReturnType<typeof getGis>>, TError = ErrorType<void>>(
+ params?: GetGisParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGis>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetGis<TData = Awaited<ReturnType<typeof getGis>>, TError = ErrorType<void>>(
+ params?: GetGisParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGis>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetGisQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetWardAnalyticsUrl = (params?: GetWardAnalyticsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/analytics?${stringifiedParams}` : `/api/admin/analytics`
+}
+
+/**
+ * Citywide complaints including archived poles; submission dates in UTC, inclusive calendar dates converted to half-open timestamp bounds. Current status, not historical status. Inventory excludes archived poles.
+ */
+export const getWardAnalytics = async (params?: GetWardAnalyticsParams, options?: Parameters<typeof customFetch>[1]): Promise<WardAnalytics> => {
+
+  return customFetch<WardAnalytics>(getGetWardAnalyticsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWardAnalyticsQueryKey = (params?: GetWardAnalyticsParams,) => {
+    return [
+    `/api/admin/analytics`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWardAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getWardAnalytics>>, TError = ErrorType<void>>(params?: GetWardAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWardAnalytics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWardAnalyticsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWardAnalytics>>> = ({ signal }) => getWardAnalytics(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWardAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWardAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getWardAnalytics>>>
+export type GetWardAnalyticsQueryError = ErrorType<void>
+
+
+export function useGetWardAnalytics<TData = Awaited<ReturnType<typeof getWardAnalytics>>, TError = ErrorType<void>>(
+ params: undefined |  GetWardAnalyticsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWardAnalytics>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWardAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof getWardAnalytics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWardAnalytics<TData = Awaited<ReturnType<typeof getWardAnalytics>>, TError = ErrorType<void>>(
+ params?: GetWardAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWardAnalytics>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWardAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof getWardAnalytics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWardAnalytics<TData = Awaited<ReturnType<typeof getWardAnalytics>>, TError = ErrorType<void>>(
+ params?: GetWardAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWardAnalytics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetWardAnalytics<TData = Awaited<ReturnType<typeof getWardAnalytics>>, TError = ErrorType<void>>(
+ params?: GetWardAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWardAnalytics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWardAnalyticsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getLookupComplaintUrl = () => {
 

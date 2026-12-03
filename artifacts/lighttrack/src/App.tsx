@@ -17,13 +17,24 @@ import AdminComplaintDetailPage from '@/pages/admin-complaint-detail';
 import ComplaintRegisterPage from '@/pages/complaint-register';
 import { AdminShell } from '@/components/admin-shell';
 import { useCrossTabAuthSync } from '@/lib/auth';
-import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Route, Switch, useLocation, useSearch, Redirect, Router as WouterRouter } from 'wouter';
+import AdminMapPage from '@/pages/admin-map';
+import AdminAnalyticsPage from '@/pages/admin-analytics';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 });
 
-const PLACEHOLDERS = ['gis-map', 'ward-analytics', 'reports', 'settings'];
+const PLACEHOLDERS = ['reports', 'settings'];
+
+function aliasTo(target: string) {
+  return function AliasRedirect() {
+    const search = useSearch();
+    return <Redirect to={search ? `${target}?${search}` : target} replace />;
+  };
+}
+const GisAlias = aliasTo('/admin/map');
+const AnalyticsAlias = aliasTo('/admin/analytics');
 
 function AdminRoutes() {
   return (
@@ -35,6 +46,10 @@ function AdminRoutes() {
           <Route path="/admin/light-poles/:code" component={PoleDetailPage} />
           <Route path="/admin/complaints" component={AdminComplaintsPage} />
           <Route path="/admin/complaints/:reference" component={AdminComplaintDetailPage} />
+          <Route path="/admin/map" component={AdminMapPage} />
+          <Route path="/admin/gis-map" component={GisAlias} />
+          <Route path="/admin/analytics" component={AdminAnalyticsPage} />
+          <Route path="/admin/ward-analytics" component={AnalyticsAlias} />
           {PLACEHOLDERS.map((p) => (
             <Route key={p} path={`/admin/${p}`} component={PlaceholderPage} />
           ))}

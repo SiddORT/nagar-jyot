@@ -5,34 +5,19 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export interface ComplaintLookupInput {
-  /**
-     * @minLength 14
-     * @maxLength 40
-     * @pattern ^CMP-[0-9]{4}-[0-9]{5,}$
-     */
-  reference: string;
-  /**
-     * @minLength 1
-     * @maxLength 40
-     */
-  mobile: string;
-}
-
-export type ComplaintTrackingStatus = typeof ComplaintTrackingStatus[keyof typeof ComplaintTrackingStatus];
+export type PoleOperationalStatus = typeof PoleOperationalStatus[keyof typeof PoleOperationalStatus];
 
 
-export const ComplaintTrackingStatus = {
-  Open: 'Open',
-  In_Progress: 'In Progress',
-  Resolved: 'Resolved',
+export const PoleOperationalStatus = {
+  Active: 'Active',
+  Inactive: 'Inactive',
+  Under_Maintenance: 'Under Maintenance',
 } as const;
 
-export interface ComplaintTracking {
-  reference: string;
-  poleCode: string;
-  createdAt: string;
-  status: ComplaintTrackingStatus;
+export interface GisLocation {
+  zone: string;
+  ward: string;
+  street: string;
 }
 
 export type ComplaintCategory = typeof ComplaintCategory[keyof typeof ComplaintCategory];
@@ -66,6 +51,134 @@ export const AdminComplaintStatus = {
   In_Progress: 'In Progress',
   Resolved: 'Resolved',
 } as const;
+
+export interface GisOptions {
+  locations: GisLocation[];
+  categories: ComplaintCategory[];
+  priorities: ComplaintPriority[];
+  statuses: AdminComplaintStatus[];
+  operationalStatuses: PoleOperationalStatus[];
+}
+
+export type GisPoleMarker = typeof GisPoleMarker[keyof typeof GisPoleMarker];
+
+
+export const GisPoleMarker = {
+  emergency: 'emergency',
+  high: 'high',
+  inProgress: 'inProgress',
+  open: 'open',
+  resolved: 'resolved',
+  none: 'none',
+} as const;
+
+export interface GisPole {
+  poleCode: string;
+  zone: string;
+  ward: string;
+  street: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  operationalStatus: PoleOperationalStatus;
+  totalComplaints: number;
+  openComplaints: number;
+  /** @nullable */
+  latestPriority: string | null;
+  /** @nullable */
+  latestStatus: string | null;
+  marker: GisPoleMarker;
+}
+
+export interface GisResult {
+  items: GisPole[];
+  omittedCount: number;
+  matchingCount: number;
+}
+
+export interface AnalyticsCount {
+  name: string;
+  count: number;
+}
+
+export interface AnalyticsMetrics {
+  totalPoles: number;
+  total: number;
+  open: number;
+  inProgress: number;
+  resolved: number;
+  high: number;
+  emergency: number;
+  unresolvedEmergency: number;
+  resolutionPercentage: number;
+}
+
+export type AnalyticsWard = AnalyticsMetrics & {
+  ward: string;
+  pending: number;
+};
+
+export interface AnalyticsInsights {
+  highestVolumeWards: string[];
+  mostUnresolvedWards: string[];
+  mostCommonCategories: string[];
+  highestVolume: number;
+  mostUnresolved: number;
+  mostCommonCategory: number;
+}
+
+export type WardAnalyticsBucket = typeof WardAnalyticsBucket[keyof typeof WardAnalyticsBucket];
+
+
+export const WardAnalyticsBucket = {
+  daily: 'daily',
+  monthly: 'monthly',
+} as const;
+
+export interface WardAnalytics {
+  from: string;
+  to: string;
+  timezone: string;
+  scope: string;
+  bucket: WardAnalyticsBucket;
+  metrics: AnalyticsMetrics;
+  wards: AnalyticsWard[];
+  priorities: AnalyticsCount[];
+  statuses: AnalyticsCount[];
+  categories: AnalyticsCount[];
+  submissions: AnalyticsCount[];
+  insights: AnalyticsInsights;
+}
+
+export interface ComplaintLookupInput {
+  /**
+     * @minLength 14
+     * @maxLength 40
+     * @pattern ^CMP-[0-9]{4}-[0-9]{5,}$
+     */
+  reference: string;
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  mobile: string;
+}
+
+export type ComplaintTrackingStatus = typeof ComplaintTrackingStatus[keyof typeof ComplaintTrackingStatus];
+
+
+export const ComplaintTrackingStatus = {
+  Open: 'Open',
+  In_Progress: 'In Progress',
+  Resolved: 'Resolved',
+} as const;
+
+export interface ComplaintTracking {
+  reference: string;
+  poleCode: string;
+  createdAt: string;
+  status: ComplaintTrackingStatus;
+}
 
 export interface WardOption {
   name: string;
@@ -346,10 +459,10 @@ export interface PoleStatusInput {
   statusChangeReason: string;
 }
 
-export type PoleOperationalStatus = typeof PoleOperationalStatus[keyof typeof PoleOperationalStatus];
+export type PoleOperationalStatusProperty = typeof PoleOperationalStatusProperty[keyof typeof PoleOperationalStatusProperty];
 
 
-export const PoleOperationalStatus = {
+export const PoleOperationalStatusProperty = {
   Active: 'Active',
   Inactive: 'Inactive',
   Under_Maintenance: 'Under Maintenance',
@@ -365,7 +478,7 @@ export interface Pole {
   latitude: number;
   longitude: number;
   installationDate: string;
-  operationalStatus: PoleOperationalStatus;
+  operationalStatus: PoleOperationalStatusProperty;
   remarks: string;
   /** @nullable */
   statusChangeReason: string | null;
@@ -453,6 +566,61 @@ export interface Message {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetGisParams = {
+/**
+ * @maxLength 100
+ */
+search?: string;
+/**
+ * @maxLength 120
+ */
+zone?: string;
+/**
+ * @maxLength 120
+ */
+ward?: string;
+/**
+ * @maxLength 200
+ */
+street?: string;
+operationalStatus?: PoleOperationalStatus;
+category?: ComplaintCategory;
+priority?: ComplaintPriority;
+status?: AdminComplaintStatus;
+};
+
+export type GetWardAnalyticsParams = {
+period?: GetWardAnalyticsPeriod;
+/**
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+from?: string;
+/**
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+to?: string;
+bucket?: GetWardAnalyticsBucket;
+};
+
+export type GetWardAnalyticsPeriod = typeof GetWardAnalyticsPeriod[keyof typeof GetWardAnalyticsPeriod];
+
+
+export const GetWardAnalyticsPeriod = {
+  today: 'today',
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+  custom: 'custom',
+} as const;
+
+export type GetWardAnalyticsBucket = typeof GetWardAnalyticsBucket[keyof typeof GetWardAnalyticsBucket];
+
+
+export const GetWardAnalyticsBucket = {
+  daily: 'daily',
+  monthly: 'monthly',
+} as const;
 
 export type ListAdminComplaintsParams = {
 /**

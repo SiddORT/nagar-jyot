@@ -8,6 +8,137 @@
 import * as zod from 'zod';
 
 
+export const GetGisOptionsResponse = zod.object({
+  "locations": zod.array(zod.object({
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string()
+})),
+  "categories": zod.array(zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other'])),
+  "priorities": zod.array(zod.enum(['Low', 'Medium', 'High', 'Emergency'])),
+  "statuses": zod.array(zod.enum(['Open', 'In Progress', 'Resolved'])),
+  "operationalStatuses": zod.array(zod.enum(['Active', 'Inactive', 'Under Maintenance']))
+})
+
+
+/**
+ * Complete non-archived matching inventory; complaint predicates match the same complaint, while counts and urgency use lifetime complaints. No citizen data.
+ */
+export const getGisQuerySearchMax = 100;
+
+export const getGisQueryZoneMax = 120;
+
+export const getGisQueryWardMax = 120;
+
+export const getGisQueryStreetMax = 200;
+
+
+
+export const GetGisQueryParams = zod.object({
+  "search": zod.coerce.string().max(getGisQuerySearchMax).optional(),
+  "zone": zod.coerce.string().max(getGisQueryZoneMax).optional(),
+  "ward": zod.coerce.string().max(getGisQueryWardMax).optional(),
+  "street": zod.coerce.string().max(getGisQueryStreetMax).optional(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']).optional(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']).optional(),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']).optional(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']).optional()
+})
+
+export const GetGisResponse = zod.object({
+  "items": zod.array(zod.object({
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "operationalStatus": zod.enum(['Active', 'Inactive', 'Under Maintenance']),
+  "totalComplaints": zod.int(),
+  "openComplaints": zod.int(),
+  "latestPriority": zod.string().nullable(),
+  "latestStatus": zod.string().nullable(),
+  "marker": zod.enum(['emergency', 'high', 'inProgress', 'open', 'resolved', 'none'])
+})),
+  "omittedCount": zod.int(),
+  "matchingCount": zod.int()
+})
+
+
+/**
+ * Citywide complaints including archived poles; submission dates in UTC, inclusive calendar dates converted to half-open timestamp bounds. Current status, not historical status. Inventory excludes archived poles.
+ */
+export const getWardAnalyticsQueryPeriodDefault = `30d`;
+export const getWardAnalyticsQueryFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getWardAnalyticsQueryToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getWardAnalyticsQueryBucketDefault = `daily`;
+
+export const GetWardAnalyticsQueryParams = zod.object({
+  "period": zod.enum(['today', '7d', '30d', '90d', 'custom']).default(getWardAnalyticsQueryPeriodDefault),
+  "from": zod.coerce.string().regex(getWardAnalyticsQueryFromRegExp).optional(),
+  "to": zod.coerce.string().regex(getWardAnalyticsQueryToRegExp).optional(),
+  "bucket": zod.enum(['daily', 'monthly']).default(getWardAnalyticsQueryBucketDefault)
+})
+
+export const GetWardAnalyticsResponse = zod.object({
+  "from": zod.string(),
+  "to": zod.string(),
+  "timezone": zod.string(),
+  "scope": zod.string(),
+  "bucket": zod.enum(['daily', 'monthly']),
+  "metrics": zod.object({
+  "totalPoles": zod.int(),
+  "total": zod.int(),
+  "open": zod.int(),
+  "inProgress": zod.int(),
+  "resolved": zod.int(),
+  "high": zod.int(),
+  "emergency": zod.int(),
+  "unresolvedEmergency": zod.int(),
+  "resolutionPercentage": zod.number()
+}),
+  "wards": zod.array(zod.object({
+  "totalPoles": zod.int(),
+  "total": zod.int(),
+  "open": zod.int(),
+  "inProgress": zod.int(),
+  "resolved": zod.int(),
+  "high": zod.int(),
+  "emergency": zod.int(),
+  "unresolvedEmergency": zod.int(),
+  "resolutionPercentage": zod.number()
+}).and(zod.object({
+  "ward": zod.string(),
+  "pending": zod.int()
+}))),
+  "priorities": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.int()
+})),
+  "statuses": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.int()
+})),
+  "categories": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.int()
+})),
+  "submissions": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.int()
+})),
+  "insights": zod.object({
+  "highestVolumeWards": zod.array(zod.string()),
+  "mostUnresolvedWards": zod.array(zod.string()),
+  "mostCommonCategories": zod.array(zod.string()),
+  "highestVolume": zod.int(),
+  "mostUnresolved": zod.int(),
+  "mostCommonCategory": zod.int()
+})
+})
+
+
 /**
  * Knowledge-based reference and full registered mobile matching, not proof of phone ownership. Returns only current minimal status. Credentials must never be sent in URLs.
  */

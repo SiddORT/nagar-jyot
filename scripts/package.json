@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:gis-analytics": "tsx src/test-gis-analytics.mjs",
     "test:complaint-tracking": "node src/test-complaint-tracking-logs.mjs",
     "hello": "tsx ./src/hello.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"

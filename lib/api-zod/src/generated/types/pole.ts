@@ -5,7 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { PoleOperationalStatus } from './poleOperationalStatus';
+import type { PoleOperationalStatusProperty } from './poleOperationalStatusProperty';
 
 export interface Pole {
   id: number;
@@ -17,7 +17,7 @@ export interface Pole {
   latitude: number;
   longitude: number;
   installationDate: string;
-  operationalStatus: PoleOperationalStatus;
+  operationalStatus: PoleOperationalStatusProperty;
   remarks: string;
   /** @nullable */
   statusChangeReason: string | null;

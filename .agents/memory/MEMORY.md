@@ -2,3 +2,4 @@
 - [App Storage server writes](app-storage-server-writes.md) — use sidecar signing when SDK project discovery fails; keep anonymous complaint uploads server-mediated and private.
 - [Tracking verification boundary](tracking-verification-boundary.md) — reference and mobile matching is knowledge-based verification, not proof of phone ownership.
 - [Complaint access policy](complaint-access-policy.md) — administrators are citywide; immutable registration receipts and current-state tracking serve different purposes.
+- [Analytics reporting policy](analytics-reporting-policy.md) — retain archived-pole complaints, count inventory independently, and align UTC submission windows with drilldowns.

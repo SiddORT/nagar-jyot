@@ -234,6 +234,8 @@ function UpdatePanel({ c }: { c: AdminComplaintDetail }) {
   const invalidateAll = () => Promise.all([
     qc.invalidateQueries({ queryKey: getListAdminComplaintsQueryKey().slice(0, 1) }),
     qc.invalidateQueries({ queryKey: getGetAdminComplaintSummaryQueryKey() }),
+    qc.invalidateQueries({ queryKey: ['/api/admin/gis'] }),
+    qc.invalidateQueries({ queryKey: ['/api/admin/analytics'] }),
     qc.invalidateQueries({ queryKey: getGetAdminComplaintQueryKey(c.reference) }),
     qc.invalidateQueries({ queryKey: getGetAdminComplaintHistoryQueryKey(c.reference) }),
   ]);
