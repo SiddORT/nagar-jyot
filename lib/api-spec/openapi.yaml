@@ -11,6 +11,28 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /complaints/lookup:
+    post:
+      operationId: lookupComplaint
+      description: Knowledge-based reference and full registered mobile matching, not proof of phone ownership. Returns only current minimal status. Credentials must never be sent in URLs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComplaintLookupInput" }
+      responses:
+        "200":
+          description: Current complaint status; always noncacheable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintTracking" }
+        "400": { description: Invalid or unsupported inputs }
+        "404": { description: No matching complaint for either unknown reference or wrong mobile }
+        "405": { description: Only POST is allowed }
+        "413": { description: Request body too large }
+        "415": { description: JSON required }
+        "429": { description: Attempt limit exceeded; see Retry-After }
+        "503": { description: Lookup temporarily unavailable }
   /complaint-poles/options:
     get:
       operationId: getComplaintPoleOptions
@@ -53,7 +75,7 @@ paths:
         Single optional photo, at most 5242880 bytes, decoded JPEG/PNG/WebP.
         Idempotency-Key is a client UUID retained in memory for uncertain retries.
         Identical normalized payload and photo bytes return the original confirmation.
-        Reusing a key with different data returns 409. No public read endpoint exists.
+        Reusing a key with different data returns 409. Limited tracking requires reference and full registered mobile.
       parameters:
         - { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
         - { name: X-LightTrack-Request, in: header, required: true, schema: { type: string, enum: [complaint] } }
@@ -308,6 +330,22 @@ paths:
               schema: { type: string, format: binary }
 components:
   schemas:
+    ComplaintLookupInput:
+      type: object
+      additionalProperties: false
+      required: [reference, mobile]
+      properties:
+        reference: { type: string, minLength: 14, maxLength: 40, pattern: '^CMP-[0-9]{4}-[0-9]{5,}$' }
+        mobile: { type: string, minLength: 1, maxLength: 40 }
+    ComplaintTracking:
+      type: object
+      additionalProperties: false
+      required: [reference, poleCode, createdAt, status]
+      properties:
+        reference: { type: string }
+        poleCode: { type: string }
+        createdAt: { type: string, format: date-time }
+        status: { type: string, enum: [Open, In Progress, Resolved] }
     ComplaintSubmission:
       allOf:
         - { $ref: "#/components/schemas/ComplaintInput" }

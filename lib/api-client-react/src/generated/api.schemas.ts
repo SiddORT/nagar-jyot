@@ -5,6 +5,36 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface ComplaintLookupInput {
+  /**
+     * @minLength 14
+     * @maxLength 40
+     * @pattern ^CMP-[0-9]{4}-[0-9]{5,}$
+     */
+  reference: string;
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  mobile: string;
+}
+
+export type ComplaintTrackingStatus = typeof ComplaintTrackingStatus[keyof typeof ComplaintTrackingStatus];
+
+
+export const ComplaintTrackingStatus = {
+  Open: 'Open',
+  In_Progress: 'In Progress',
+  Resolved: 'Resolved',
+} as const;
+
+export interface ComplaintTracking {
+  reference: string;
+  poleCode: string;
+  createdAt: string;
+  status: ComplaintTrackingStatus;
+}
+
 export type ComplaintInputCategory = typeof ComplaintInputCategory[keyof typeof ComplaintInputCategory];
 
 

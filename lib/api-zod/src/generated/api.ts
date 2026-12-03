@@ -8,6 +8,31 @@
 import * as zod from 'zod';
 
 
+/**
+ * Knowledge-based reference and full registered mobile matching, not proof of phone ownership. Returns only current minimal status. Credentials must never be sent in URLs.
+ */
+export const lookupComplaintBodyReferenceMin = 14;
+export const lookupComplaintBodyReferenceMax = 40;
+
+
+export const lookupComplaintBodyReferenceRegExp = new RegExp('^CMP-[0-9]{4}-[0-9]{5,}$');
+export const lookupComplaintBodyMobileMax = 40;
+
+
+
+export const LookupComplaintBody = zod.object({
+  "reference": zod.string().min(lookupComplaintBodyReferenceMin).max(lookupComplaintBodyReferenceMax).regex(lookupComplaintBodyReferenceRegExp),
+  "mobile": zod.string().min(1).max(lookupComplaintBodyMobileMax)
+})
+
+export const LookupComplaintResponse = zod.object({
+  "reference": zod.string(),
+  "poleCode": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved'])
+})
+
+
 export const getComplaintPoleOptionsQueryZoneMax = 160;
 
 export const getComplaintPoleOptionsQueryWardMax = 160;
@@ -67,7 +92,7 @@ export const GetComplaintPoleResponse = zod.object({
  * Single optional photo, at most 5242880 bytes, decoded JPEG/PNG/WebP.
  * Idempotency-Key is a client UUID retained in memory for uncertain retries.
  * Identical normalized payload and photo bytes return the original confirmation.
- * Reusing a key with different data returns 409. No public read endpoint exists.
+ * Reusing a key with different data returns 409. Limited tracking requires reference and full registered mobile.
  */
 export const SubmitComplaintHeader = zod.object({
   "Idempotency-Key": zod.uuid(),

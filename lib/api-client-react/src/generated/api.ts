@@ -27,7 +27,9 @@ import type {
 import type {
   Admin,
   ComplaintConfirmation,
+  ComplaintLookupInput,
   ComplaintSubmission,
+  ComplaintTracking,
   DownloadPoleQrBulkParams,
   GetComplaintPoleOptions200,
   GetComplaintPoleOptionsParams,
@@ -71,6 +73,91 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getLookupComplaintUrl = () => {
+
+
+
+
+  return `/api/complaints/lookup`
+}
+
+/**
+ * Knowledge-based reference and full registered mobile matching, not proof of phone ownership. Returns only current minimal status. Credentials must never be sent in URLs.
+ */
+export const lookupComplaint = async (complaintLookupInput: ComplaintLookupInput, options?: Parameters<typeof customFetch>[1]): Promise<ComplaintTracking> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ComplaintTracking>(getLookupComplaintUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(complaintLookupInput)
+  }
+);}
+
+
+
+
+
+export const getLookupComplaintMutationKey = () => ['lookupComplaint'] as const;
+
+export const getLookupComplaintMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupComplaint>>, TError,LookupComplaintMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lookupComplaint>>, TError,LookupComplaintMutationVariables, TContext> => {
+
+const mutationKey = getLookupComplaintMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lookupComplaint>>, LookupComplaintMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  lookupComplaint(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LookupComplaintMutationResult = NonNullable<Awaited<ReturnType<typeof lookupComplaint>>>
+    export type LookupComplaintMutationBody = BodyType<ComplaintLookupInput>
+    export type LookupComplaintMutationError = ErrorType<void>
+    export type LookupComplaintMutationVariables = {data: BodyType<ComplaintLookupInput>}
+
+    export const useLookupComplaint = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupComplaint>>, TError,LookupComplaintMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lookupComplaint>>,
+        TError,
+        LookupComplaintMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLookupComplaintMutationOptions(options), queryClient);
+    }
 
 export const getGetComplaintPoleOptionsUrl = (params?: GetComplaintPoleOptionsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -281,7 +368,7 @@ export const getSubmitComplaintUrl = () => {
  * Single optional photo, at most 5242880 bytes, decoded JPEG/PNG/WebP.
  * Idempotency-Key is a client UUID retained in memory for uncertain retries.
  * Identical normalized payload and photo bytes return the original confirmation.
- * Reusing a key with different data returns 409. No public read endpoint exists.
+ * Reusing a key with different data returns 409. Limited tracking requires reference and full registered mobile.
  */
 export const submitComplaint = async (complaintSubmission: ComplaintSubmission, options?: Parameters<typeof customFetch>[1]): Promise<ComplaintConfirmation> => {
     const formData = new FormData();

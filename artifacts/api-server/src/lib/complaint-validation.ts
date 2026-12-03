@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import sharp from "sharp";
 import { SubmitComplaintBody } from "@workspace/api-zod";
+import { normalizeMobile, validMobile } from "./mobile";
 
 export class ComplaintError extends Error {
   constructor(public status: number, message: string, public fields?: Record<string, string[] | undefined>) { super(message); }
@@ -16,13 +17,13 @@ export function parseComplaint(body: Record<string, unknown>) {
       clean[k] = Number(clean[k]);
     }
   }
-  if (typeof clean.mobile === "string") clean.mobile = clean.mobile.replace(/[\s().-]/g, "");
+  if (typeof clean.mobile === "string") clean.mobile = normalizeMobile(clean.mobile);
   if (clean.email === "") delete clean.email;
   if (typeof clean.email === "string") clean.email = clean.email.toLowerCase();
   const parsed = SubmitComplaintBody.safeParse(clean);
   if (!parsed.success) throw new ComplaintError(400, "Please check the highlighted complaint fields.", z.flattenError(parsed.error).fieldErrors);
   const v = parsed.data;
-  if (!/^(\d{10}|\+[1-9]\d{6,14})$/.test(v.mobile)) throw new ComplaintError(400, "Enter a local 10-digit mobile number or an international number starting with + and country code.", { mobile: ["Use 10 local digits, or + followed by country code and number (7–15 digits)."] });
+  if (!validMobile(v.mobile)) throw new ComplaintError(400, "Enter a local 10-digit mobile number or an international number starting with + and country code.", { mobile: ["Use 10 local digits, or + followed by country code and number (7–15 digits)."] });
   if (v.email && !z.email().safeParse(v.email).success) throw new ComplaintError(400, "Enter a valid email address.", { email: ["Enter a valid email address."] });
   if ((v.citizenLatitude === undefined) !== (v.citizenLongitude === undefined)) throw new ComplaintError(400, "GPS latitude and longitude must be supplied together.");
   // Explicit ordered shape gives stable hashing regardless of multipart field order.

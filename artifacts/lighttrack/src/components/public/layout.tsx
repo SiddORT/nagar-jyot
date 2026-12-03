@@ -86,7 +86,7 @@ function Footer() {
       </div>
       <div className="border-t border-lt-inverse/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs md:flex-row md:items-center md:justify-between lg:px-8">
-          <p className="max-w-2xl leading-relaxed text-lt-inverse/55" data-testid="text-demo-disclaimer">Demonstration platform. Pole records marked "Demo" are fictional and do not represent real municipal assets. Online complaint tracking is not yet available. Nagarjyot is not an emergency service; for dangerous faults, contact your ward office or emergency services.</p>
+          <p className="max-w-2xl leading-relaxed text-lt-inverse/55" data-testid="text-demo-disclaimer">Demonstration platform. Pole records marked "Demo" are fictional and do not represent real municipal assets. Limited complaint status tracking needs your reference and registered mobile number. Nagarjyot is not an emergency service; for dangerous faults, contact your ward office or emergency services.</p>
           <div className="flex items-center gap-2 text-lt-inverse/60"><span>By</span><img src={ortLogo} alt="ORT" className="h-7 w-auto rounded-sm" /></div>
         </div>
       </div>

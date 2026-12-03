@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import trackingRouter from "./routes/complaint-tracking";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -16,7 +17,7 @@ app.use(
         return {
           id: req.id,
           method: req.method,
-          url: req.url?.split("?")[0],
+          url: req.url?.startsWith("/api/complaints/lookup") ? "/api/complaints/lookup" : req.url?.split("?")[0],
         };
       },
       res(res) {
@@ -27,6 +28,7 @@ app.use(
     },
   }),
 );
+app.use("/api/complaints/lookup", trackingRouter);
 app.use(express.json({ limit: "8kb" }));
 app.use(cookieParser());
 app.use((_req, res, next) => {

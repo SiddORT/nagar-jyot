@@ -6,7 +6,7 @@
 - Existing `/pole/:code` destinations and QR associations are unchanged. Active, non-archived pole pages link to registration; other statuses explain why they cannot accept new complaints.
 - Legacy `/complaint/register?poleId=CODE` remains supported.
 - Existing home, gallery, login and administrator routes remain in place.
-- `/track` deliberately announces that tracking is not yet available. There is no tracking/search API or administrator complaint management in this phase.
+- `/track` supports privacy-limited lookup by reference and full registered mobile number. Administrator complaint management is a separate module.
 
 ## Database migration
 
@@ -34,7 +34,7 @@ Uses built-in Replit App Storage (GCS-backed), not a deployment filesystem or an
 - Replit sidecar signing access, using the official App Storage signed-object protocol exclusively on the server.
 - `DEFAULT_OBJECT_STORAGE_BUCKET_ID` and `PUBLIC_OBJECT_SEARCH_PATHS` are also created by App Storage setup, but this module does not serve the public prefix.
 
-Ensure the intended environment has its App Storage private directory configured and sidecar access before using photo submission. There are **no public attachment routes, directory listings, browser presigned upload URLs, or contact/complaint read APIs**. A missing/failing store returns an explicit error and does not silently discard the photo or fall back to local files. No citizen authentication was added: the specification explicitly requires anonymous registration. The general-purpose authenticated upload templates are not mounted.
+Ensure the intended environment has its App Storage private directory configured and sidecar access before using photo submission. There are **no public attachment routes, directory listings, browser presigned upload URLs, contact reads or complaint lists**. The sole public complaint read is the minimal verified lookup documented below. A missing/failing store returns an explicit error and does not silently discard the photo or fall back to local files. No citizen authentication was added: the specification explicitly requires anonymous registration. The general-purpose authenticated upload templates are not mounted.
 
 The server accepts one multipart image <=5 MiB, JPEG (`.jpg` uses `image/jpeg`), PNG or WebP, matching actual decoded type, at most 20 megapixels and non-animated. Sharp fully decodes and re-encodes it, removing embedded metadata including EXIF GPS. Re-encoded output must also fit 5 MiB. User filenames are never used as keys.
 
@@ -59,7 +59,7 @@ pnpm --filter @workspace/api-spec run codegen
   - Server rechecks eligibility with a row lock inside the complaint transaction. It does not change pole status or automatically escalate citizen-requested priority.
   - PostgreSQL advisory transaction locks and unique UUID/reference constraints serialize retries and parallel submissions across processes.
   - Identical normalized details and original photo bytes return the original confirmation even if the pole later becomes ineligible. Changed payload under the same key returns 409.
-  - A 200 response contains only `reference`, `poleCode`, `category`, `priority`, `createdAt`, `status`. No public retrieval by reference or UUID exists.
+  - A 200 response contains only `reference`, `poleCode`, `category`, `priority`, `createdAt`, `status`. A reference or UUID alone cannot retrieve a complaint.
   - Validation errors may include `fields: {fieldName: string[]}`. Contact values, request bodies, multipart data, SQL errors and private object keys are not logged by submission handlers.
 
 ## Visual theme
@@ -77,6 +77,110 @@ and black/white QR matrices are not recoloured.
 The browser keeps the UUID, frozen payload and photo only in component memory. While pending or after an uncertain network/server result, the form locks and offers **Retry same submission** using exactly the same key and payload. A synchronous guard prevents double clicks from generating parallel keys. Leaving/reloading the page loses that memory; a before-unload warning is shown while pending or uncertain. Explicitly unlocking for a new submission warns about duplicate risk. Do not place PII or retry data in URLs, localStorage or sessionStorage.
 
 Confirmation renders only the successful server response. Save the reference before navigating away. Contact fields are not retained on the confirmation screen.
+
+## Privacy-limited tracking
+
+`POST /api/complaints/lookup` accepts JSON `{ "reference": "CMP-2026-00001", "mobile": "9876543210" }`.
+It requires both values in the body; query parameters, extra fields, arrays, invalid
+types, malformed references, invalid mobiles and unsupported methods are rejected.
+Raw fields are bounded to 40 characters each; the tracking-only JSON parser is capped
+at 1 KiB. It is mounted before the general parser so decoding failures also receive
+noncacheable responses and the IP attempt limit. Non-POST methods return 405 and
+`Allow: POST`; the endpoint has no public GET equivalent.
+
+Reference matching is exact and case-sensitive after trimming surrounding whitespace.
+Mobile matching uses the **same server normalization as registration**: trim and remove
+whitespace, parentheses, dots and hyphens; accept ten local digits or `+` followed by
+7–15 international digits beginning with a nonzero digit. It does not infer country
+codes or equate local and international representations. Registration stores this
+normalized value; old saved references and normalized mobiles need no migration.
+The registration form, confirmation reference and existing `/track` link remain unchanged.
+
+**Security limitation:** reference plus full mobile is knowledge-based verification,
+not proof of phone ownership. Registration does not verify ownership. Anyone knowing
+both can see the minimal status. Do not describe this as authentication or OTP verification.
+No accounts, SMS/OTP, email verification or notifications were introduced.
+
+The parameterized ORM query joins the existing complaint and pole and selects only
+`reference`, `poleCode`, `createdAt`, `status`. A second strict response allowlist
+validates the output. No names, contact values, citizen GPS, descriptions, internal
+remarks, resolution/reopening reasons, teams, administrator identity, audit records,
+attachment metadata, private photos, object keys or signed URLs are selected or returned.
+There is no tracking table or copied state. Each new lookup reads the current record;
+the response supports `Open`, `In Progress`, `Resolved`, and reopened `Open`.
+Unknown reference and incorrect mobile both return identical 404 JSON:
+`{"error":"No matching complaint found. Check the reference and registered mobile number."}`.
+No phone number is echoed, including error responses.
+
+All responses (including parser/method/limit failures) use `Cache-Control: no-store, private`
+and `Pragma: no-cache`. All attempts count toward 60 requests per IP per 15 minutes,
+including malformed inputs. Validated references also have a shared-across-IPs budget
+of 10 attempts per reference per 15 minutes; rotating references cannot evade the IP budget.
+429 includes `Retry-After`. Reference limiter keys are SHA-256 digests, never phone numbers.
+These limits use per-process in-memory stores with automatic expiration; restarts reset
+them, and multiple replicas do not share budgets. Use a shared store or upstream controls
+before horizontal scaling. A targeted attacker can temporarily exhaust a reference's
+budget; the small response allowlist limits the consequences of credential guessing but
+does not make sequential references secret or provide phone ownership.
+
+The request logger omits bodies/headers and replaces tracking URLs, including queries
+and attempted subpaths, with the fixed endpoint path. Database and decoding errors
+never log original exception objects or credentials. Unexpected database/schema/status
+failures return a generic retryable 503 rather than a private row or SQL error.
+Any infrastructure/access logging outside this app must likewise avoid bodies and
+query credentials; clients must never put lookup credentials in URLs.
+
+The UI calls the generated POST helper directly with `cache: no-store`, rather than
+putting credentials/results in the shared React Query cache. Values live only in
+component memory, never browser storage, URLs or persisted navigation state. Editing
+either field, clearing details, starting any lookup (even invalid), or unmounting aborts
+the old request and invalidates its response generation, preventing late results from
+restoring cleared information. Pending, field errors, generic no-match, rate limits,
+retryable failures and minimal results have accessible labels/focus handling.
+The public layout/theme and registration behavior are not redesigned.
+
+### Tracking verification and integration boundary
+
+```sh
+pnpm --filter @workspace/scripts run test:complaint-tracking
+# To inspect credential-safe production-format logs:
+NODE_ENV=production pnpm --filter @workspace/scripts exec tsx src/test-complaint-tracking.mjs > /tmp/tracking-check.log 2>&1
+```
+
+Tests create/delete only labelled fixtures. They run the real app on an ephemeral
+test listener, exercise HTTP validation/normalization, identical no-match behavior,
+field allowlists (including a private attachment fixture), malformed/oversized JSON,
+POST-only behavior, no public lists/photos, cache headers, both limit layers, safe
+503 responses, and fresh reads after persisted changes. Session-local temporary
+tables additionally exercise the **production reader** against persisted
+Open → In Progress → Resolved → Open transitions without altering shared constraints
+or real records. This is reader verification, **not** administrator workflow verification.
+
+The default tracking command also captures real production-format logs and asserts
+that query credentials, malformed JSON credentials and simulated SQL secrets are absent.
+
+The current branch's complaint database constraint still allows only `Open`, and no
+administrator complaint routes are mounted. The separate administrator module owns
+its lifecycle migration, mandatory resolution remarks and reopening reason rules.
+After that module is merged, run a fixture-only submission → administrator In Progress
+→ Resolved (mandatory remarks) → reopened Open (mandatory reason) → public fresh lookup
+check, asserting the same four-field response after every transition. Do not change
+administrator authorization or shared schema in the tracking task to simulate completion.
+
+Verified for this tracking change: root typecheck; tracking privacy checks; existing
+public-pole regression script; all 65 registration checks including real private uploads;
+mobile-width `/track` screenshot with no browser errors. Production-format tracking logs
+were checked for malformed-body and database-error credential leakage and contained none.
+Interactive browser result/reset/retry states were inspected in code, not browser-driven;
+the screenshot confirms the initial mobile form only. Full administrator lifecycle
+integration remains blocked as above. No production deployment or real complaint changes.
+
+Tracking implementation files: `artifacts/api-server/src/routes/complaint-tracking.ts`,
+`src/lib/complaint-tracking.ts`, `src/lib/mobile.ts`, `src/app.ts`; existing registration
+validation reuses the mobile helper. UI: `artifacts/lighttrack/src/pages/track.tsx`,
+plus obsolete tracking-copy corrections in `src/pages/home.tsx` and
+`src/components/public/layout.tsx`. Contract: `lib/api-spec/openapi.yaml` and regenerated
+client/Zod output. Tests: `scripts/src/test-complaint-tracking.mjs`.
 
 ## Verification commands and coverage
 

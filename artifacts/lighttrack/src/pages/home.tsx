@@ -4,12 +4,12 @@ import { PublicLayout, usePageMeta } from '@/components/public/layout';
 
 const CARDS = [
   { icon: QrCode, title: 'Report a Streetlight Issue', text: 'Scan the QR code on your light pole and report an issue.', cta: 'Register Complaint', href: '/complaint', id: 'report' },
-  { icon: ClipboardList, title: 'Track Your Complaint', text: 'Online tracking is not available yet. Keep your complaint reference safe.', cta: 'About Tracking', href: '/track', id: 'track' },
+  { icon: ClipboardList, title: 'Track Your Complaint', text: 'Check current status with your complaint reference and registered mobile number.', cta: 'Check Status', href: '/track', id: 'track' },
   { icon: Lightbulb, title: 'Smart Streetlight Network', text: 'Every registered light pole has a unique identity and QR code.', cta: 'Explore Light Poles', href: '/poles', id: 'explore' },
 ];
 
 export default function HomePage() {
-  usePageMeta('Nagarjyot · Brighter Streets. Better Communities.', 'Report faulty streetlights and contribute to a brighter neighbourhood. Online tracking is not yet available.');
+  usePageMeta('Nagarjyot · Brighter Streets. Better Communities.', 'Report faulty streetlights and contribute to a brighter neighbourhood. Limited complaint status tracking is available with your reference and registered mobile number.');
   return (
     <PublicLayout>
       <section className="relative isolate overflow-hidden bg-lt-body text-lt-inverse">
@@ -23,7 +23,7 @@ export default function HomePage() {
             Brighter Streets.<br /><span className="font-serif font-semibold italic text-lt-orange">Better Communities.</span>
           </h1>
           <p className="lt-rise mt-6 max-w-xl text-base leading-relaxed text-lt-inverse/80 sm:text-lg" style={{ animationDelay: '160ms' }}>
-            Help us keep our streets safe and illuminated. Report faulty streetlights and save your complaint reference for future tracking.
+            Help us keep our streets safe and illuminated. Report faulty streetlights and save your complaint reference to check its status later.
           </p>
           <div className="lt-rise mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '240ms' }}>
             <Link href="/complaint" data-testid="link-hero-register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 font-bold text-lt-body shadow-[0_10px_30px_-10px_var(--lt-orange)] transition hover:-translate-y-0.5">
