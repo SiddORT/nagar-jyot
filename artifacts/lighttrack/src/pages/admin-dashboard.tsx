@@ -12,6 +12,7 @@ import {
   CircleDot, FileText, Inbox, Lightbulb, LightbulbOff, Loader2, Map as MapIcon, MessageSquareWarning, Plus, RotateCw, Search, Siren, Timer, Wrench, X,
 } from 'lucide-react';
 import { sameOrigin } from '@/lib/auth';
+import { FilterDisclosure } from '@/components/filter-disclosure';
 import { useAuthErrorWatch } from '@/lib/poles';
 import { buildHref, useUrlParams } from '@/lib/url-state';
 import { PriorityBadge, StatusBadge, fmtDate } from '@/components/complaint/admin-complaint-ui';
@@ -118,7 +119,9 @@ export default function CommandDashboardPage() {
           </button>
         </div>
         {/* Date window */}
-        <div className="flex flex-wrap items-end gap-3 border-t border-lt-light-silver bg-lt-off-white/60 px-5 py-3" aria-label="Complaint date window">
+        <FilterDisclosure label="Complaint date window" className="rounded-none border-x-0 border-b-0 bg-lt-off-white/60"
+          contentClassName="flex flex-wrap items-end gap-3"
+          summary={`${period === 'custom' ? `${urlFrom || 'Start date needed'} – ${urlTo || 'End date needed'}` : PERIODS.find((p) => p.v === period)?.label} · ${bucket}${from !== urlFrom || to !== urlTo ? ' · Unapplied dates' : ''}${formErr || customErr ? ' · Check dates' : ''}`}>
           <div className="min-w-0">
             <p className="text-[10.5px] font-semibold uppercase tracking-wide text-lt-support">Complaint window (KPIs, charts, ward metrics)</p>
             <div role="group" aria-label="Reporting period" className="mt-1 flex flex-wrap gap-1 rounded-lg bg-card p-1 ring-1 ring-lt-light-silver">
@@ -147,7 +150,7 @@ export default function CommandDashboardPage() {
             {d ? <>Submitted <b className="text-lt-body">{day(d.from)}</b> to <b className="text-lt-body">{day(d.to)}</b> inclusive, {d.timezone}{aStale && <span className="ml-1.5 rounded bg-warning/15 px-1.5 py-0.5 font-semibold text-warning-text">stale</span>}</> : customErr ? '' : 'Resolving window...'}
           </p>
           {(formErr || customErr) && <p className="w-full text-sm text-danger-text" role="alert" data-testid="status-date-error">{formErr ?? customErr}</p>}
-        </div>
+        </FilterDisclosure>
       </header>
 
       <Kpis ops={ops} a={a} cHref={cHref} stale={aStale} />
@@ -253,7 +256,9 @@ function Alerts({ ops, pendingDays, setDays }: { ops: OQ; pendingDays: number; s
     <section className={`${card} flex min-w-0 flex-col p-4`} aria-labelledby="alerts-h">
       <SectionHead id="alerts-h" eyebrow="All time, current" title="Attention Required"
         right={<Freshness what="alerts" updatedAt={ops.dataUpdatedAt} isError={ops.isError} isFetching={ops.isFetching} hasData={!!o} onRetry={() => ops.refetch()} />} />
-      <form className="mt-3 flex flex-wrap items-end gap-2 text-xs" onSubmit={(e) => { e.preventDefault(); if (ok) setDays(n); }}>
+      <FilterDisclosure label="Long-pending alerts" className="mt-3"
+        summary={`Older than ${pendingDays} days${draft !== String(pendingDays) ? ' · Unapplied threshold' : ''}${!ok ? ' · Enter 1–365 days' : ''}`}>
+      <form className="flex flex-wrap items-end gap-2 text-xs" onSubmit={(e) => { e.preventDefault(); if (ok) setDays(n); }}>
         <label className="text-lt-support">Long-pending age threshold (days, not an SLA)
           <span className="mt-1 flex gap-1.5">
             <input type="number" min={1} max={365} value={draft} onChange={(e) => setDraft(e.target.value)} className={`${ctl} w-20`} data-testid="input-pending-days" aria-invalid={!ok} />
@@ -262,6 +267,7 @@ function Alerts({ ops, pendingDays, setDays }: { ops: OQ; pendingDays: number; s
         </label>
         {o && <span className="text-lt-support">Unresolved before {fmtDate(o.pendingBefore, true)}</span>}
       </form>
+      </FilterDisclosure>
       <div className="mt-3 flex-1 space-y-3 overflow-y-auto xl:max-h-[560px]">
         {!o ? (ops.isError ? null : [0, 1, 2, 3].map((i) => <Skel key={i} className="h-20" />))
           : o.alerts.map((g) => <AlertGroup key={g.type} g={g} limit={o.previewLimit} />)}
@@ -338,10 +344,14 @@ function WardTable({ a, params, update, stale }: { a: AQ; params: URLSearchParam
     <section className={`${card} overflow-hidden`} aria-labelledby="wards-h">
       <div className="flex flex-wrap items-end gap-3 border-b border-lt-light-silver px-4 py-3">
         <SectionHead id="wards-h" eyebrow="Complaint window" title="Ward Performance Overview" sub="Total Poles is current inventory; complaint columns use the window." />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto">
+          <Freshness what="wards" updatedAt={a.dataUpdatedAt} isError={a.isError} isFetching={a.isFetching} hasData={!!d} onRetry={() => a.refetch()} />
+        </div>
+        <FilterDisclosure label="Ward table" className="w-full" contentClassName="flex flex-wrap items-center gap-2"
+          summary={`${wq || wzone ? 'Filters active' : 'All wards'}${text.trim() !== wq ? ' · Search update pending' : ''}`}>
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lt-support" aria-hidden="true" />
-            <input value={text} aria-label="Search wards" placeholder="Search ward or zone" maxLength={100} data-testid="input-ward-search" className={`${ctl} w-52 pl-8`}
+            <input value={text} aria-label="Search wards" placeholder="Search ward or zone" maxLength={100} data-testid="input-ward-search" className={`${ctl} w-52 max-w-full pl-8`}
               onChange={(e) => { const v = e.target.value; setText(v); window.clearTimeout(t.current); t.current = window.setTimeout(() => upRef.current({ wq: v.trim() || null, wpage: null }, true), 300); }} />
           </div>
           <select value={wzone} onChange={(e) => update({ wzone: e.target.value || null, wpage: null }, true)} aria-label="Filter by zone" data-testid="select-ward-zone" className={ctl}>
@@ -349,8 +359,7 @@ function WardTable({ a, params, update, stale }: { a: AQ; params: URLSearchParam
             {wzone && !zones.includes(wzone) && <option value={wzone}>{wzone}</option>}
             {zones.map((z) => <option key={z} value={z}>{z}</option>)}
           </select>
-          <Freshness what="wards" updatedAt={a.dataUpdatedAt} isError={a.isError} isFetching={a.isFetching} hasData={!!d} onRetry={() => a.refetch()} />
-        </div>
+        </FilterDisclosure>
       </div>
       {!d ? (a.isError ? <p className="px-4 py-8 text-center text-sm text-lt-support">Ward metrics unavailable.</p> : <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <Skel key={i} className="h-9" />)}</div>)
         : !rows.length ? <p className="px-4 py-10 text-center text-sm text-lt-support" data-testid="status-wards-empty">{d.wards.length ? 'No wards match this search or zone.' : 'No wards to show.'}</p> : (
@@ -422,13 +431,15 @@ function Latest({ recent, q, setQ }: { recent: RQ; q: string; setQ: (v: string) 
     <section className={`${card} min-w-0 overflow-hidden`} aria-labelledby="latest-h">
       <div className="flex flex-wrap items-end gap-3 border-b border-lt-light-silver px-4 py-3">
         <SectionHead id="latest-h" eyebrow="All time" title="Latest Citizen Complaints" sub="Newest ten matching complaints, server-side search." />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <FilterDisclosure label="Latest complaints" className="w-full" summary={`${q ? 'Search active' : 'All complaints'}${text.trim() !== q ? ' · Search update pending' : ''}`}>
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lt-support" aria-hidden="true" />
-            <input value={text} aria-label="Search latest complaints" placeholder="Reference, pole, ward" maxLength={100} data-testid="input-recent-search" className={`${ctl} w-56 pl-8 pr-7`}
+            <input value={text} aria-label="Search latest complaints" placeholder="Reference, pole, ward" maxLength={100} data-testid="input-recent-search" className={`${ctl} w-full max-w-56 pl-8 pr-7`}
               onChange={(e) => { const v = e.target.value; setText(v); window.clearTimeout(t.current); t.current = window.setTimeout(() => setRef.current(v.trim()), 350); }} />
             {text && <button type="button" aria-label="Clear search" onClick={() => { window.clearTimeout(t.current); setText(''); setQ(''); }} className="absolute right-2 top-1/2 -translate-y-1/2 text-lt-support hover:text-lt-black" data-testid="button-clear-recent"><X className="h-3.5 w-3.5" /></button>}
           </div>
+        </FilterDisclosure>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Freshness what="recent" updatedAt={recent.dataUpdatedAt} isError={recent.isError} isFetching={recent.isFetching} hasData={!!rows} onRetry={() => recent.refetch()} />
           <Link href="/admin/complaints" className="inline-flex items-center gap-1 text-sm font-semibold text-lt-black underline decoration-lt-orange underline-offset-4" data-testid="link-view-all-complaints">View All Complaints <ArrowRight className="h-4 w-4" /></Link>
         </div>

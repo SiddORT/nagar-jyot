@@ -9,6 +9,7 @@ import {
   type AdminComplaintStatus, type ListAdminComplaintsSort,
 } from '@workspace/api-client-react';
 import { sameOrigin } from '@/lib/auth';
+import { FilterDisclosure } from '@/components/filter-disclosure';
 import { PriorityBadge, StatusBadge, SummaryCards, QueryError, fmtDate, type SummaryKey } from '@/components/complaint/admin-complaint-ui';
 
 const PAGE_SIZE = 20;
@@ -118,7 +119,8 @@ export default function AdminComplaintsPage() {
           : <SummaryCards data={summary.data} loading={summary.isLoading} active={activeCard} onSelect={onCard} />}
       </section>
 
-      <section className="mt-6 rounded-xl border border-card-border bg-card p-4" aria-label="Filters">
+      <FilterDisclosure label="Complaints" className="mt-6"
+        summary={`${filtered ? 'Filters active' : 'All complaints'}${f.sort !== 'newest' ? ' · Custom sorting' : ''}${searchInput.trim() !== f.search ? ' · Search update pending' : ''}${dateInvalid ? ' · Check dates' : ''}`}>
         {opts.isError && <div className="mb-3"><QueryError error={opts.error} onRetry={() => opts.refetch()} what="location filter options" /></div>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="relative sm:col-span-2">
@@ -155,7 +157,7 @@ export default function AdminComplaintsPage() {
           </div>
         </div>
         {dateInvalid && <p className="mt-2 text-xs font-medium text-danger-text" role="alert">"From" date must be on or before the "To" date.</p>}
-      </section>
+      </FilterDisclosure>
 
       <section className="mt-4">
         {list.isError && !list.data ? <QueryError error={list.error} onRetry={() => list.refetch()} what="complaints" /> : (

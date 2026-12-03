@@ -14,6 +14,7 @@ import { apiMessage, handleAuthError, useAuthErrorWatch } from '@/lib/poles';
 import { QueryError } from '@/components/complaint/admin-complaint-ui';
 import { ReportChartPanel } from '@/components/reports/report-chart';
 import { useToast } from '@/hooks/use-toast';
+import { FilterDisclosure } from '@/components/filter-disclosure';
 
 const PERIODS: { v: ReportFiltersPeriod; label: string }[] = [
   { v: 'today', label: 'Today' }, { v: '7d', label: 'Last 7 days' }, { v: '30d', label: 'Last 30 days' }, { v: '90d', label: 'Last 90 days' },
@@ -157,9 +158,11 @@ export default function AdminReportsPage() {
       </header>
 
       {!preview && (
+        <FilterDisclosure label="Reports" className="mt-5" summary={`${PERIODS.find((p) => p.v === applied.filters.period)?.label ?? 'Reporting period'}${applied.filters.period === 'custom' ? ` · ${applied.filters.from ?? ''} – ${applied.filters.to ?? ''}` : ''} · ${FILTER_LABELS.some(([k]) => applied.filters[k]) ? 'Filters active' : 'Citywide'}${JSON.stringify(clean(draft)) !== JSON.stringify(applied.filters) ? ' · Unapplied changes' : ''}`}>
         <FilterPanel draft={draft} setDraft={setDraft} options={options} pending={pending}
           onApply={() => apply(draft)} onReset={() => { setDraft(DEFAULT); apply(DEFAULT); }}
           dirty={JSON.stringify(clean(draft)) !== JSON.stringify(applied.filters)} limit={view?.limit} />
+        </FilterDisclosure>
       )}
 
       {pending && (
@@ -255,7 +258,7 @@ function FilterPanel({ draft, setDraft, options, pending, onApply, onReset, dirt
   const poleErr = draft.poleCode && draft.poleCode.trim().length > 100 ? 'Pole ID is too long.' : null;
 
   return (
-    <form className="mt-5 rounded-xl border border-card-border bg-card p-4" aria-label="Report filters" onSubmit={(e) => { e.preventDefault(); if (!err && !poleErr) onApply(); }}>
+    <form aria-label="Report filters" onSubmit={(e) => { e.preventDefault(); if (!err && !poleErr) onApply(); }}>
       <div className="flex flex-wrap items-center gap-2">
         <SlidersHorizontal className="h-4 w-4 text-lt-support" aria-hidden="true" />
         <h3 className="text-sm font-bold text-lt-black">Filters</h3>

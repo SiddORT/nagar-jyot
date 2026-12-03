@@ -10,6 +10,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown, BarChart3, CalendarRange, Map as MapIcon } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, type ChartConfig } from '@/components/ui/chart';
 import { sameOrigin } from '@/lib/auth';
+import { FilterDisclosure } from '@/components/filter-disclosure';
 import { useAuthErrorWatch } from '@/lib/poles';
 import { buildHref, useUrlParams } from '@/lib/url-state';
 import { QueryError } from '@/components/complaint/admin-complaint-ui';
@@ -147,7 +148,8 @@ export default function AdminAnalyticsPage() {
         </div>
       </div>
 
-      <section aria-label="Date range" className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-card-border bg-card p-4">
+      <FilterDisclosure label="Ward analytics" className="mt-5" contentClassName="flex flex-wrap items-end gap-3"
+        summary={`${period === 'custom' ? `${urlFrom || 'Start date needed'} – ${urlTo || 'End date needed'}` : PERIODS.find((p) => p.v === period)?.label} · ${bucket}${from !== urlFrom || to !== urlTo ? ' · Unapplied dates' : ''}${formErr || customErr ? ' · Check dates' : ''}`}>
         <div role="group" aria-label="Reporting period" className="flex flex-wrap gap-1 rounded-lg bg-lt-off-white p-1">
           {PERIODS.map((p) => (
             <button key={p.v} type="button" aria-pressed={period === p.v} data-testid={`button-period-${p.v}`}
@@ -173,7 +175,7 @@ export default function AdminAnalyticsPage() {
             <option value="daily">Daily</option><option value="monthly">Monthly</option>
           </select></label>
         {(formErr || customErr) && <p className="w-full text-sm text-danger-text" role="alert" data-testid="status-date-error">{formErr ?? customErr}</p>}
-      </section>
+      </FilterDisclosure>
 
       {a.isError && <div className="mt-4"><QueryError error={a.error} onRetry={() => a.refetch()} what="ward analytics" />
         {d && <p className="mt-2 text-sm text-danger-text">Showing the last loaded reporting window; the selected window could not be refreshed.</p>}

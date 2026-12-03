@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { ArrowRight, Lightbulb, MapPin, RotateCcw, Search, SearchX } from 'lucide-react';
 import { useListPublicPoles, getListPublicPolesQueryKey, type PublicPole } from '@workspace/api-client-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FilterDisclosure } from '@/components/filter-disclosure';
 import { apiMessage } from '@/lib/poles';
 import { DemoTag, ErrorPanel, StatusBadge } from '@/components/poles/bits';
 import { PublicLayout, usePageMeta } from '@/components/public/layout';
@@ -74,7 +75,8 @@ export default function PublicPolesPage() {
 
       <section className="mx-auto max-w-7xl px-5 py-6 lg:px-8">
         {!q.isLoading && !q.isError && all.length > 0 && (
-          <div className="mb-5 grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[1.6fr_1fr_1fr_auto] md:items-end">
+          <FilterDisclosure label="Pole discovery" summary={filtered ? 'Filters active' : 'All active poles'} className="mb-5"
+            contentClassName="grid gap-3 md:grid-cols-[1.6fr_1fr_1fr_auto] md:items-end">
             <div className="min-w-0">
               <label htmlFor="pole-search" className="mb-1 block text-xs font-bold text-lt-body">Search</label>
               <div className="flex h-11 items-center gap-2 rounded-lg border border-border px-3 focus-within:ring-2 focus-within:ring-lt-black">
@@ -99,7 +101,7 @@ export default function PublicPolesPage() {
             <button type="button" onClick={reset} disabled={!filtered} data-testid="button-reset-filters" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-border px-4 text-sm font-semibold text-lt-black transition-colors hover:bg-lt-black/5 disabled:opacity-50">
               <RotateCcw className="h-4 w-4" />Reset
             </button>
-          </div>
+          </FilterDisclosure>
         )}
 
         {q.isLoading ? (

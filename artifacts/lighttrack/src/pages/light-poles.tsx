@@ -7,6 +7,7 @@ import {
 } from '@workspace/api-client-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FilterDisclosure } from '@/components/filter-disclosure';
 import { useToast } from '@/hooks/use-toast';
 import { sameOrigin } from '@/lib/auth';
 import { apiMessage, coord, STATUS_STYLES, downloadPoleQrZip, DownloadError, handleAuthError, useAuthErrorWatch } from '@/lib/poles';
@@ -155,7 +156,8 @@ export default function LightPolesPage() {
         </div>
       )}
 
-      <div className="lt-rise mt-4 flex flex-col gap-3 lg:flex-row lg:items-center" style={{ animationDelay: '100ms' }}>
+      <FilterDisclosure label="Light Pole Master" summary={`${filtered ? 'Filters active' : 'All poles'}${searchInput.trim() !== search ? ' · Search update pending' : ''}`}
+        className="mt-4" contentClassName="flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
           <span className="sr-only">Search poles</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-lt-support" />
@@ -167,7 +169,7 @@ export default function LightPolesPage() {
           <FilterSelect value={ward} onChange={(v) => update({ ward: v, page: null })} placeholder="All wards" items={wardItems} testId="select-filter-ward" />
           <FilterSelect value={status} onChange={(v) => update({ status: v, page: null })} placeholder="All statuses" items={[...(opts.data?.statuses ?? ['Active', 'Inactive', 'Under Maintenance']), 'Non-Operational']} testId="select-filter-status" />
         </div>
-      </div>
+      </FilterDisclosure>
       {status === 'Non-Operational' && <p className="mt-2 text-xs text-lt-support">Non-Operational includes Inactive and Under Maintenance poles.</p>}
 
       {selected.size > 0 && (

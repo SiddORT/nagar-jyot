@@ -12,6 +12,7 @@ import { sameOrigin } from '@/lib/auth';
 import { useAuthErrorWatch, MUMBAI_CENTER } from '@/lib/poles';
 import { useUrlParams } from '@/lib/url-state';
 import { QueryError } from '@/components/complaint/admin-complaint-ui';
+import { FilterDisclosure } from '@/components/filter-disclosure';
 import { MARKER_META, MARKER_ORDER, markerIcon, markerSvg } from '@/components/gis/markers';
 
 const TILE = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -189,7 +190,8 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
         </div>
       </div>
 
-      <section aria-label="Map filters" className="mt-5 rounded-xl border border-card-border bg-card p-4">
+      <FilterDisclosure label={embedded ? 'Command map' : 'GIS map'} className="mt-5"
+        summary={`${activeCount ? `${activeCount} active filter${activeCount === 1 ? '' : 's'}` : 'All poles'}${searchText.trim() !== (filters.search ?? '') ? ' · Search update pending' : ''}`}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
           <div className="sm:col-span-2 xl:col-span-2">
             <Field label="Pole ID" id={`${idp}gis-search`}>
@@ -254,6 +256,10 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
             className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-black/6 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
             <RotateCcw className="h-4 w-4" /> Reset{activeCount ? ` (${activeCount})` : ''}
           </button>
+        </div>
+      </FilterDisclosure>
+      {opts.isError && <p className="mt-2 text-xs text-danger-text" data-testid="status-options-error">Filter options could not be loaded. <button className="font-semibold underline" onClick={() => opts.refetch()}>Retry</button></p>}
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
           <button type="button" onClick={() => setNonce((n) => n + 1)} disabled={!points.length} data-testid="button-fit-markers"
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-orange-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
             <Crosshair className="h-4 w-4" /> Fit All Matching Poles
@@ -263,8 +269,6 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
             {isFull ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />} {isFull ? 'Exit full screen' : 'Full screen'}
           </button>
         </div>
-        {opts.isError && <p className="mt-2 text-xs text-danger-text" data-testid="status-options-error">Filter options could not be loaded. <button className="font-semibold underline" onClick={() => opts.refetch()}>Retry</button></p>}
-      </section>
 
       {gis.isError && !gis.data && <div className="mt-4"><QueryError error={gis.error} onRetry={() => gis.refetch()} what="map data" /></div>}
       {gis.isError && gis.data && <p className="mt-3 text-sm text-danger-text" data-testid="status-refresh-error">Showing previous results; the latest refresh failed. <button className="font-semibold underline" onClick={() => gis.refetch()}>Retry</button></p>}
