@@ -69,45 +69,45 @@ export default function LoginPage() {
   const pending = login.isPending;
 
   return (
-    <div className="min-h-[100dvh] w-full grid lg:grid-cols-[1.05fr_1fr] bg-background">
+    <div className="min-h-[100dvh] w-full grid lg:grid-cols-[1.05fr_1fr] bg-lt-light-silver">
       {/* Brand panel */}
-      <aside className="relative overflow-hidden bg-[#164E50] text-white flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12 min-h-[260px]">
+      <aside data-surface="dark" className="relative overflow-hidden bg-lt-black text-lt-inverse flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12 min-h-[260px]">
         <img
           src={`${import.meta.env.BASE_URL}login-city.jpg`}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover opacity-45 mix-blend-luminosity"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#164E50]/70 via-[#164E50]/55 to-[#0f3a3c]/95" aria-hidden="true" />
-        <div className="lt-glow absolute -top-24 right-[-6rem] h-80 w-80 rounded-full bg-[#F3A65A]/25 blur-3xl" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-b from-lt-black/70 via-lt-black/55 to-lt-body/95" aria-hidden="true" />
+        <div className="lt-glow absolute -top-24 right-[-6rem] h-80 w-80 rounded-full bg-lt-orange/25 blur-3xl" aria-hidden="true" />
 
         <div className="relative lt-rise">
           <BrandMark light />
         </div>
 
         <div className="relative max-w-md mt-10 lg:mt-0 lt-rise" style={{ animationDelay: '120ms' }}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3A65A]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-lt-orange">
             Light Pole Complaint Management System
           </p>
           <h2 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-[2.85rem] leading-[1.1]">
             Smart Streetlight Monitoring &amp; Complaint Resolution
           </h2>
-          <p className="mt-5 hidden sm:block text-white/75 leading-relaxed">
+          <p className="mt-5 hidden sm:block text-lt-silver leading-relaxed">
             A secure workspace for municipal staff responsible for keeping every street in the city lit.
           </p>
         </div>
 
-        <div className="relative hidden lg:flex items-center gap-2 text-xs text-white/60">
-          <ShieldCheck className="h-4 w-4 text-[#F3A65A]" aria-hidden="true" />
+        <div className="relative hidden lg:flex items-center gap-2 text-xs text-lt-silver/80">
+          <ShieldCheck className="h-4 w-4 text-lt-orange" aria-hidden="true" />
           Authorized municipal personnel only. Sessions are protected and monitored.
         </div>
       </aside>
 
       {/* Form */}
       <main className="flex flex-col items-center justify-center gap-6 px-5 py-10 sm:px-10">
-        <div className="w-full max-w-[420px] rounded-2xl bg-white p-7 sm:p-9 shadow-[0_24px_60px_-30px_rgba(22,78,80,0.35)] border border-card-border lt-rise" style={{ animationDelay: '80ms' }}>
-          <h1 className="text-[1.75rem] font-bold text-[#164E50] tracking-tight">Welcome Back</h1>
-          <p className="mt-1.5 text-sm text-[#64716D]">Sign in to access the administration portal.</p>
+        <div className="w-full max-w-[420px] rounded-2xl bg-card p-7 sm:p-9 shadow-[0_24px_60px_-30px_rgb(var(--lt-black-rgb)/0.35)] border border-card-border lt-rise" style={{ animationDelay: '80ms' }}>
+          <h1 className="text-[1.75rem] font-bold text-lt-black tracking-tight">Welcome Back</h1>
+          <p className="mt-1.5 text-sm text-lt-support">Sign in to access the administration portal.</p>
 
           {formError && (
             <div
@@ -116,8 +116,8 @@ export default function LoginPage() {
               data-testid="status-login-error"
               className={`lt-shake mt-6 flex gap-2.5 rounded-lg border px-3.5 py-3 text-sm ${
                 formError.kind === 'network'
-                  ? 'border-[#E6A23C]/40 bg-[#E6A23C]/10 text-[#7a5310]'
-                  : 'border-[#D9534F]/30 bg-[#D9534F]/8 text-[#a3302c]'
+                  ? 'border-warning/40 bg-warning/10 text-warning-text'
+                  : 'border-danger/30 bg-danger/8 text-danger-text'
               }`}
             >
               {formError.kind === 'network' ? <WifiOff className="h-4 w-4 mt-0.5 shrink-0" /> : <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />}
@@ -127,9 +127,9 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5" aria-busy={pending}>
             <div>
-              <label htmlFor="email" className="text-sm font-semibold text-[#263238]">Email address</label>
+              <label htmlFor="email" className="text-sm font-semibold text-lt-body">Email address</label>
               <div className="relative mt-1.5">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64716D]" aria-hidden="true" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lt-support" aria-hidden="true" />
                 <input
                   id="email"
                   type="email"
@@ -140,28 +140,28 @@ export default function LoginPage() {
                   aria-describedby={errors.email ? 'email-error' : undefined}
                   data-testid="input-email"
                   {...register('email', { onChange: () => setFormError(null) })}
-                  className="h-11 w-full rounded-lg border border-input bg-[#F4F7F5]/60 pl-10 pr-3 text-[15px] text-[#263238] placeholder:text-[#64716D]/60 outline-none transition focus:border-[#164E50] focus:bg-white focus:ring-4 focus:ring-[#164E50]/10 aria-[invalid=true]:border-[#D9534F] disabled:opacity-60"
+                  className="h-11 w-full rounded-lg border border-input bg-lt-off-white/60 pl-10 pr-3 text-[15px] text-lt-body placeholder:text-lt-support/60 outline-none transition focus:border-lt-black focus:bg-card focus:ring-4 focus:ring-lt-black/10 aria-[invalid=true]:border-danger disabled:opacity-60"
                 />
               </div>
-              {errors.email && <p id="email-error" className="mt-1.5 text-xs font-medium text-[#D9534F]">{errors.email.message}</p>}
+              {errors.email && <p id="email-error" className="mt-1.5 text-xs font-medium text-danger-text">{errors.email.message}</p>}
             </div>
 
             <div>
               <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-sm font-semibold text-[#263238]">Password</label>
+                <label htmlFor="password" className="text-sm font-semibold text-lt-body">Password</label>
                 <button
                   type="button"
                   onClick={() => setForgotNote((v) => !v)}
                   aria-expanded={forgotNote}
                   aria-controls="forgot-note"
                   data-testid="button-forgot-password"
-                  className="text-xs font-semibold text-[#164E50] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#F3A65A] rounded"
+                  className="text-xs font-semibold text-lt-black underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-lt-focus rounded"
                 >
                   Forgot password?
                 </button>
               </div>
               <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64716D]" aria-hidden="true" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lt-support" aria-hidden="true" />
                 <input
                   id="password"
                   type={showPw ? 'text' : 'password'}
@@ -172,7 +172,7 @@ export default function LoginPage() {
                   aria-describedby={errors.password ? 'password-error' : undefined}
                   data-testid="input-password"
                   {...register('password', { onChange: () => setFormError(null) })}
-                  className="h-11 w-full rounded-lg border border-input bg-[#F4F7F5]/60 pl-10 pr-11 text-[15px] text-[#263238] placeholder:text-[#64716D]/60 outline-none transition focus:border-[#164E50] focus:bg-white focus:ring-4 focus:ring-[#164E50]/10 aria-[invalid=true]:border-[#D9534F] disabled:opacity-60"
+                  className="h-11 w-full rounded-lg border border-input bg-lt-off-white/60 pl-10 pr-11 text-[15px] text-lt-body placeholder:text-lt-support/60 outline-none transition focus:border-lt-black focus:bg-card focus:ring-4 focus:ring-lt-black/10 aria-[invalid=true]:border-danger disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -180,27 +180,27 @@ export default function LoginPage() {
                   aria-label={showPw ? 'Hide password' : 'Show password'}
                   aria-pressed={showPw}
                   data-testid="button-toggle-password"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-md text-[#64716D] transition hover:bg-[#164E50]/8 hover:text-[#164E50] focus-visible:outline-2 focus-visible:outline-[#F3A65A]"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-md text-lt-support transition hover:bg-lt-black/8 hover:text-lt-black focus-visible:outline-2 focus-visible:outline-lt-focus"
                 >
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              {errors.password && <p id="password-error" className="mt-1.5 text-xs font-medium text-[#D9534F]">{errors.password.message}</p>}
+              {errors.password && <p id="password-error" className="mt-1.5 text-xs font-medium text-danger-text">{errors.password.message}</p>}
               {forgotNote && (
-                <div id="forgot-note" role="status" data-testid="status-forgot-password" className="lt-rise mt-3 flex gap-2.5 rounded-lg border border-[#164E50]/15 bg-[#164E50]/5 px3 px-3.5 py-3 text-xs leading-relaxed text-[#164E50]">
+                <div id="forgot-note" role="status" data-testid="status-forgot-password" className="lt-rise mt-3 flex gap-2.5 rounded-lg border border-border bg-lt-black/5 px3 px-3.5 py-3 text-xs leading-relaxed text-lt-black">
                   <Info className="h-4 w-4 shrink-0 mt-px" aria-hidden="true" />
                   <span><strong>Demo placeholder:</strong> self-service password reset is not available yet. Contact your system administrator to reset your password.</span>
                 </div>
               )}
             </div>
 
-            <label className="flex items-center gap-2.5 cursor-pointer select-none text-sm text-[#263238]">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none text-sm text-lt-body">
               <Checkbox
                 checked={form.watch('rememberMe')}
                 onCheckedChange={(c) => form.setValue('rememberMe', c === true)}
                 disabled={pending}
                 data-testid="checkbox-remember-me"
-                className="data-[state=checked]:bg-[#164E50] data-[state=checked]:border-[#164E50]"
+                className="data-[state=checked]:bg-lt-black data-[state=checked]:border-lt-black"
               />
               Remember me on this device
             </label>
@@ -209,7 +209,7 @@ export default function LoginPage() {
               type="submit"
               disabled={pending}
               data-testid="button-sign-in"
-              className="group relative flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#F3A65A] font-semibold text-[#263238] shadow-[0_8px_20px_-10px_rgba(243,166,90,0.9)] transition hover:bg-[#ef9a47] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164E50] disabled:cursor-wait disabled:opacity-80"
+              className="group relative flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-lt-body shadow-[0_8px_20px_-10px_rgb(var(--lt-orange-rgb)/0.9)] transition hover:bg-primary active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-black disabled:cursor-wait disabled:opacity-80"
             >
               {pending ? (
                 <>
@@ -223,11 +223,11 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-7 border-t border-border pt-5 text-center text-xs text-[#64716D]">
+          <p className="mt-7 border-t border-border pt-5 text-center text-xs text-lt-support">
             Access is restricted to authorized administrators.
           </p>
         </div>
-        <footer className="flex items-center justify-center gap-2 text-xs text-[#64716D]" aria-label="By ORT">
+        <footer className="flex items-center justify-center gap-2 text-xs text-lt-support" aria-label="By ORT">
           <span>by</span>
           <img src={ortLogo} alt="ORT" className="h-7 w-auto rounded-sm" />
         </footer>

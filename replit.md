@@ -53,9 +53,14 @@ Do not introduce SQLite, duplicate records, or a replacement database. Reuse the
 
 ## User preferences
 
-Use the official palette consistently: Forest Teal `#164E50`, Light Orange `#F3A65A`, page `#F4F7F5`, card white,
-primary text `#263238`, secondary `#64716D`, success `#26966F`, warning `#E6A23C`, danger `#D9534F`.
-Teal is the primary brand/navigation color; orange is restrained and must not form large background areas.
+Use the official palette consistently: Silver Grey `#AEB4BA`, Light Silver `#DDE1E4`, Deep Black `#17191C`,
+Muted Orange `#E99A45`, Off White `#F3F4F5`, White `#FFFFFF`, Primary Text `#25282B`, Secondary Text `#647078`.
+This palette supersedes older branding guidance, including the teal instruction in the separate summary-card layout draft.
+Use the central semantic theme tokens for surfaces, text, borders, actions, focus, and labeled status states.
+Admin sidebars are Deep Black; top navigation and cards are White; workspaces are Off White;
+table headers and secondary surfaces are Light Silver; borders are Silver Grey.
+Orange is a restrained action/active-navigation accent, never a dominant page background. Orange buttons use dark text.
+Keep explicit error/destructive labels and icons, and preserve high-contrast black/white QR matrices and quiet zones.
 The user wants a working application, not static mockups. Follow the current Product scope above.
 
 ## Gotchas
@@ -69,6 +74,7 @@ The user wants a working application, not static mockups. Follow the current Pro
 - Preview QR codes are test-only. Publish before printing permanent field stickers, and retain the published origin for already printed codes.
 - `node scripts/src/test-light-poles.mjs` — checks API CRUD, ID concurrency, validation, QR decoding/downloads, and unauthorized access; creates and archives only its own test poles.
 - `node scripts/src/test-public-poles.mjs` — read-only public API/QR decoding checks and existing admin-access regression check.
+- `node scripts/src/test-lighttrack-theme.mjs` — checks official palette aliases, dark defaults, legacy colours, and isolated QR print generation without touching records.
 - Citizen complaint migration, private App Storage configuration, API contracts, and test commands: `docs/citizen-complaints.md`.
 
 ## Pointers

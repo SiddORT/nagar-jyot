@@ -49,19 +49,19 @@ type Gps = { state: 'idle' | 'locating' | 'ok' | 'denied' | 'unavailable' | 'tim
 type Attempt = { key: string; payload: ComplaintSubmission };
 
 const inputCls = (err?: boolean) =>
-  `w-full rounded-xl border bg-white px-4 text-[15px] text-[#263238] outline-none transition placeholder:text-[#9AA7A3] focus:border-[#164E50] focus:ring-2 focus:ring-[#164E50]/15 disabled:cursor-not-allowed disabled:bg-[#F4F7F5] ${err ? 'border-[#C0504A]' : 'border-[#D5DFDA]'}`;
+  `w-full rounded-xl border bg-card px-4 text-[15px] text-lt-body outline-none transition placeholder:text-lt-silver focus:border-lt-black focus:ring-2 focus:ring-lt-black/15 disabled:cursor-not-allowed disabled:bg-background ${err ? 'border-danger' : 'border-border'}`;
 
 function FieldErr({ id, msg }: { id: string; msg?: string }) {
   if (!msg) return null;
-  return <p id={id} role="alert" className="mt-1.5 flex items-center gap-1 text-sm text-[#B4433D]" data-testid={`error-${id}`}><AlertTriangle className="h-3.5 w-3.5 shrink-0" />{msg}</p>;
+  return <p id={id} role="alert" className="mt-1.5 flex items-center gap-1 text-sm text-danger-text" data-testid={`error-${id}`}><AlertTriangle className="h-3.5 w-3.5 shrink-0" />{msg}</p>;
 }
 
 function Card({ step, title, children, hint }: { step: number; title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-5 shadow-[0_14px_34px_-28px_rgba(22,78,80,0.5)] sm:p-7" aria-labelledby={`step-${step}`}>
+    <section className="lt-rise rounded-2xl border border-border bg-card p-5 shadow-[0_14px_34px_-28px_rgb(var(--lt-black-rgb)/0.5)] sm:p-7" aria-labelledby={`step-${step}`}>
       <div className="mb-5 flex items-start gap-3">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#164E50] text-xs font-bold text-white" aria-hidden>{step}</span>
-        <div><h2 id={`step-${step}`} className="font-bold text-[#164E50]">{title}</h2>{hint && <p className="mt-0.5 text-sm text-[#64716D]">{hint}</p>}</div>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lt-black text-xs font-bold text-lt-inverse" aria-hidden>{step}</span>
+        <div><h2 id={`step-${step}`} className="font-bold text-lt-black">{title}</h2>{hint && <p className="mt-0.5 text-sm text-lt-support">{hint}</p>}</div>
       </div>
       {children}
     </section>
@@ -72,8 +72,8 @@ function ReadOnly({ label, value, mono, wide }: { label: string; value: string; 
   const id = `ro-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
     <div className={wide ? 'sm:col-span-2' : ''}>
-      <label htmlFor={id} className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#64716D]"><Lock className="h-3 w-3" />{label}</label>
-      <input id={id} readOnly value={value} className={`mt-1 h-10 w-full cursor-default rounded-lg border border-[#E1E8E4] bg-[#F4F7F5] px-3 text-sm text-[#263238] outline-none focus:ring-2 focus:ring-[#164E50]/15 ${mono ? 'font-mono font-semibold text-[#164E50]' : ''}`} data-testid={`input-${id}`} />
+      <label htmlFor={id} className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-lt-support"><Lock className="h-3 w-3" />{label}</label>
+      <input id={id} readOnly value={value} className={`mt-1 h-10 w-full cursor-default rounded-lg border border-border bg-background px-3 text-sm text-lt-body outline-none focus:ring-2 focus:ring-lt-black/15 ${mono ? 'font-mono font-semibold text-lt-black' : ''}`} data-testid={`input-${id}`} />
     </div>
   );
 }
@@ -93,17 +93,17 @@ function FilterSelect({ id, label, value, onChange, options, disabled, loading, 
   const off = disabled || loading;
   return (
     <div aria-busy={!!loading}>
-      <label htmlFor={id} className="text-sm font-bold text-[#164E50]">{label}</label>
+      <label htmlFor={id} className="text-sm font-bold text-lt-black">{label}</label>
       <input type="search" disabled={off} aria-label={`Filter ${label.toLowerCase()} list`} value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={`Type to filter ${label.toLowerCase()}s`} className={`${inputCls()} mt-1.5 h-10 text-sm`} data-testid={`input-filter-${id}`} />
         <select id={id} value={value} disabled={off} onChange={(e) => onChange(e.target.value)} className={`${inputCls()} mt-1.5 h-12`} data-testid={`select-${id}`}>
           <option value="">{loading ? `Loading ${label.toLowerCase()}s…` : disabled ? placeholder : options.length ? `Select ${label.toLowerCase()}` : `No ${label.toLowerCase()}s available`}</option>
           {shown.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
       {!!error && (
-        <p role="alert" className="mt-1.5 flex items-center gap-2 text-sm text-[#B4433D]">Could not load {label.toLowerCase()}s.
+        <p role="alert" className="mt-1.5 flex items-center gap-2 text-sm text-danger-text">Could not load {label.toLowerCase()}s.
           {onRetry && <button type="button" onClick={onRetry} className="font-semibold underline" data-testid={`button-retry-${id}`}>Retry</button>}</p>
       )}
-      {filter && !shown.length && <p className="mt-1.5 text-sm text-[#64716D]">No match for "{filter}".</p>}
+      {filter && !shown.length && <p className="mt-1.5 text-sm text-lt-support">No match for "{filter}".</p>}
     </div>
   );
 }
@@ -142,15 +142,15 @@ function PolePicker({ onPick, disabled }: { onPick: (p: PublicPole | null) => vo
         <FilterSelect id="street" label="Street" value={street} onChange={(v) => { setStreet(v); reset(2); }} options={sq.data?.streets ?? []} disabled={!ward} loading={!!ward && sq.isLoading} error={sq.isError ? sq.error : null} onRetry={() => sq.refetch()} placeholder="Select a ward first" />
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor="pole" className="text-sm font-bold text-[#164E50]">Pole</label>
+        <label htmlFor="pole" className="text-sm font-bold text-lt-black">Pole</label>
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} disabled={!street} maxLength={100} placeholder={street ? 'Search by pole code (optional)' : 'Select a street first'} aria-label="Search poles by code" className={`${inputCls()} mt-1.5 h-10 text-sm`} data-testid="input-pole-search" />
           <select id="pole" value={code} disabled={!street || pq.isLoading || !poles.length} aria-busy={pq.isLoading} onChange={(e) => { setCode(e.target.value); onPickRef.current(poles.find((p) => p.poleCode === e.target.value) ?? null); }} className={`${inputCls()} mt-2 h-12 font-mono`} data-testid="select-pole">
             <option value="">{!street ? 'Select a street first' : pq.isLoading ? 'Loading poles…' : poles.length ? `Select pole (${poles.length} found)` : 'No active poles match'}</option>
             {poles.map((p) => <option key={p.poleCode} value={p.poleCode}>{p.poleCode} · {p.address}</option>)}
           </select>
-        {pq.isError && <p role="alert" className="mt-1.5 text-sm text-[#B4433D]">Could not load poles. <button type="button" onClick={() => pq.refetch()} className="font-semibold underline" data-testid="button-retry-pole">Retry</button></p>}
-        {street && !pq.isLoading && !pq.isError && !poles.length && <p className="mt-1.5 text-sm text-[#64716D]" data-testid="text-no-poles">No active poles on this street{debounced ? ` match "${debounced}"` : ''}. Inactive or maintenance poles cannot take new complaints.</p>}
-        <p className="mt-2 text-xs text-[#64716D]">Tip: the code is printed on the sticker on the pole. Scanning its QR opens this form with the pole already chosen.</p>
+        {pq.isError && <p role="alert" className="mt-1.5 text-sm text-danger-text">Could not load poles. <button type="button" onClick={() => pq.refetch()} className="font-semibold underline" data-testid="button-retry-pole">Retry</button></p>}
+        {street && !pq.isLoading && !pq.isError && !poles.length && <p className="mt-1.5 text-sm text-lt-support" data-testid="text-no-poles">No active poles on this street{debounced ? ` match "${debounced}"` : ''}. Inactive or maintenance poles cannot take new complaints.</p>}
+        <p className="mt-2 text-xs text-lt-support">Tip: the code is printed on the sticker on the pole. Scanning its QR opens this form with the pole already chosen.</p>
       </div>
     </fieldset>
   );
@@ -182,8 +182,8 @@ export default function ComplaintRegisterPage() {
     <PublicLayout>
       <PageHeading eyebrow="Citizen complaint" title="Register a Streetlight Complaint" sub="Help us keep your neighbourhood safe and well illuminated." />
       <div className="mx-auto max-w-3xl px-5 py-10">
-        {routeCode && codeOk && !confirmation && <Link href={`/pole/${encodeURIComponent(routeCode)}`} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#64716D] hover:text-[#164E50]" data-testid="link-back-pole"><ArrowLeft className="h-4 w-4" />Back to pole {routeCode}</Link>}
-        {q.data && q.isError && !confirmation && <p role="status" className="mb-4 rounded-xl border border-[#F3A65A]/60 bg-white p-4 text-sm text-[#64716D]">{s === 409 || s === 410 ? 'This pole no longer accepts new complaints. Your entries and any pending submission have been kept.' : 'Pole information could not be refreshed. Your entries have been kept; eligibility will be checked again when you submit.'}</p>}
+        {routeCode && codeOk && !confirmation && <Link href={`/pole/${encodeURIComponent(routeCode)}`} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-lt-support hover:text-lt-black" data-testid="link-back-pole"><ArrowLeft className="h-4 w-4" />Back to pole {routeCode}</Link>}
+        {q.data && q.isError && !confirmation && <p role="status" className="mb-4 rounded-xl border border-lt-orange/60 bg-card p-4 text-sm text-lt-support">{s === 409 || s === 410 ? 'This pole no longer accepts new complaints. Your entries and any pending submission have been kept.' : 'Pole information could not be refreshed. Your entries have been kept; eligibility will be checked again when you submit.'}</p>}
         {body}
       </div>
     </PublicLayout>
@@ -309,8 +309,8 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
         {!fixedPole && <PolePicker onPick={onPick} disabled={locked} />}
         <FieldErr id="pole" msg={poleErr} />
         {pole && (
-          <div className={`${fixedPole ? '' : 'mt-6 border-t border-[#E1E8E4] pt-6'} space-y-4`} data-testid="pole-selected">
-            <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-2xl font-bold text-[#164E50]" data-testid="text-pole-code">{pole.poleCode}</span>{pole.isDemo && <DemoTag />}</div>
+          <div className={`${fixedPole ? '' : 'mt-6 border-t border-border pt-6'} space-y-4`} data-testid="pole-selected">
+            <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-2xl font-bold text-lt-black" data-testid="text-pole-code">{pole.poleCode}</span>{pole.isDemo && <DemoTag />}</div>
             <div className="grid gap-3 sm:grid-cols-2">
               <ReadOnly label="Pole code" value={pole.poleCode} mono />
               <ReadOnly label="Zone" value={pole.zone} />
@@ -321,21 +321,21 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
               <ReadOnly label="Longitude" value={coord(pole.longitude)} mono />
             </div>
             <ComplaintMap key={pole.poleCode} lat={pole.latitude} lng={pole.longitude} code={pole.poleCode} you={gps.state === 'ok' && gps.lat !== undefined && gps.lng !== undefined ? { lat: gps.lat, lng: gps.lng } : null} />
-            <div className="rounded-xl bg-[#F4F7F5] p-4">
+            <div className="rounded-xl bg-background p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-bold text-[#164E50]">Share where you are (optional)</p>
-                  <p className="text-xs text-[#64716D]">Shown as a separate blue dot. It never changes the official pole location and is not required.</p>
+                  <p className="text-sm font-bold text-lt-black">Share where you are (optional)</p>
+                  <p className="text-xs text-lt-support">Shown as a separate blue dot. It never changes the official pole location and is not required.</p>
                 </div>
                 <div className="flex gap-2">
-                  {gps.state === 'ok' && <button type="button" disabled={locked} onClick={() => setGps({ state: 'idle' })} className="h-10 rounded-lg border border-[#D5DFDA] bg-white px-3 text-sm font-semibold text-[#64716D] hover:text-[#164E50]" data-testid="button-clear-location">Remove</button>}
-                  <button type="button" disabled={locked || gps.state === 'locating'} onClick={locate} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#164E50]/30 bg-white px-3 text-sm font-semibold text-[#164E50] transition hover:border-[#164E50] disabled:opacity-60" data-testid="button-use-location">
+                  {gps.state === 'ok' && <button type="button" disabled={locked} onClick={() => setGps({ state: 'idle' })} className="h-10 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-lt-support hover:text-lt-black" data-testid="button-clear-location">Remove</button>}
+                  <button type="button" disabled={locked || gps.state === 'locating'} onClick={locate} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-lt-black/30 bg-card px-3 text-sm font-semibold text-lt-black transition hover:border-lt-black disabled:opacity-60" data-testid="button-use-location">
                     {gps.state === 'locating' ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
                     {gps.state === 'ok' ? 'Update location' : gps.state === 'locating' ? 'Locating' : 'Use my location'}
                   </button>
                 </div>
               </div>
-              <p aria-live="polite" className="mt-2 text-xs text-[#64716D]" data-testid="status-gps">
+              <p aria-live="polite" className="mt-2 text-xs text-lt-support" data-testid="status-gps">
                 {gps.state === 'ok' && <>Location attached: <span className="font-mono">{coord(gps.lat!)}, {coord(gps.lng!)}</span></>}
                 {gps.state === 'denied' && 'Location permission was denied. That is fine; you can still submit.'}
                 {gps.state === 'unavailable' && 'Your location could not be determined. You can still submit.'}
@@ -351,7 +351,7 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
         <Card step={2} title="What is wrong?">
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="category" className="text-sm font-bold text-[#164E50]">Issue category</label>
+              <label htmlFor="category" className="text-sm font-bold text-lt-black">Issue category</label>
               <select id="category" {...register('category')} aria-invalid={!!errors.category} aria-describedby={errors.category ? 'category-err' : undefined} className={`${inputCls(!!errors.category)} mt-1.5 h-12`} data-testid="select-category">
                 <option value="">Select a category</option>
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -359,21 +359,21 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
               <FieldErr id="category-err" msg={errors.category?.message} />
             </div>
             <div className="sm:col-span-2" role="radiogroup" aria-labelledby="priority-label">
-              <p id="priority-label" className="text-sm font-bold text-[#164E50]">Requested priority</p>
+              <p id="priority-label" className="text-sm font-bold text-lt-black">Requested priority</p>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {PRIORITIES.map((p) => (
-                  <label key={p} className={`flex h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#164E50]/30 ${priority === p ? (p === 'Emergency' ? 'border-[#B4433D] bg-[#B4433D]/8 text-[#B4433D]' : 'border-[#164E50] bg-[#164E50] text-white') : 'border-[#D5DFDA] text-[#64716D] hover:border-[#164E50]/50'}`}>
+                  <label key={p} className={`flex h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-lt-black/30 ${priority === p ? (p === 'Emergency' ? 'border-danger-text bg-danger-text/8 text-danger-text' : 'border-lt-orange bg-lt-orange/15 text-lt-black') : 'border-border text-lt-support hover:border-lt-black/50'}`}>
                     <input type="radio" value={p} {...register('priority')} className="sr-only" data-testid={`radio-priority-${p.toLowerCase()}`} />{p}
                   </label>
                 ))}
               </div>
               <FieldErr id="priority-err" msg={errors.priority?.message} />
-              <p className="mt-2 text-xs text-[#64716D]" data-testid="text-priority-note">This is your requested priority; ward administrators may review and adjust it. LightTrack is not an emergency response service. For immediate danger such as live wires, call your local emergency number.</p>
+              <p className="mt-2 text-xs text-lt-support" data-testid="text-priority-note">This is your requested priority; ward administrators may review and adjust it. LightTrack is not an emergency response service. For immediate danger such as live wires, call your local emergency number.</p>
             </div>
             <div className="sm:col-span-2">
               <div className="flex items-baseline justify-between">
-                <label htmlFor="remarks" className="text-sm font-bold text-[#164E50]">Description</label>
-                <span className={`text-xs tabular-nums ${remarksLen > 2000 ? 'font-bold text-[#B4433D]' : 'text-[#64716D]'}`} aria-live="polite" data-testid="text-remarks-count">{remarksLen}/2000</span>
+                <label htmlFor="remarks" className="text-sm font-bold text-lt-black">Description</label>
+                <span className={`text-xs tabular-nums ${remarksLen > 2000 ? 'font-bold text-danger-text' : 'text-lt-support'}`} aria-live="polite" data-testid="text-remarks-count">{remarksLen}/2000</span>
               </div>
               <textarea id="remarks" rows={5} maxLength={2000} {...register('remarks')} placeholder="Please describe the issue in detail..." aria-invalid={!!errors.remarks} aria-describedby={errors.remarks ? 'remarks-err' : undefined} className={`${inputCls(!!errors.remarks)} mt-1.5 resize-y py-3`} data-testid="input-remarks" />
               <FieldErr id="remarks-err" msg={errors.remarks?.message} />
@@ -388,18 +388,18 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <img src={preview} alt="Selected photo of the fault" className="h-40 w-full rounded-xl object-cover sm:w-56" data-testid="img-photo-preview" />
               <div className="space-y-2">
-                <p className="text-sm font-semibold text-[#263238] break-all">{photo.name}</p>
-                <p className="text-xs text-[#64716D]">{(photo.size / 1024).toFixed(0)} KB</p>
+                <p className="text-sm font-semibold text-lt-body break-all">{photo.name}</p>
+                <p className="text-xs text-lt-support">{(photo.size / 1024).toFixed(0)} KB</p>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => uploadRef.current?.click()} className="h-10 rounded-lg border border-[#D5DFDA] px-3 text-sm font-semibold text-[#164E50] hover:border-[#164E50]" data-testid="button-replace-photo">Replace</button>
-                  <button type="button" onClick={() => { setPhoto(null); setPhotoErr(''); }} className="inline-flex h-10 items-center gap-1 rounded-lg border border-[#D5DFDA] px-3 text-sm font-semibold text-[#B4433D] hover:border-[#B4433D]" data-testid="button-remove-photo"><X className="h-4 w-4" />Remove</button>
+                  <button type="button" onClick={() => uploadRef.current?.click()} className="h-10 rounded-lg border border-border px-3 text-sm font-semibold text-lt-black hover:border-lt-black" data-testid="button-replace-photo">Replace</button>
+                  <button type="button" onClick={() => { setPhoto(null); setPhotoErr(''); }} className="inline-flex h-10 items-center gap-1 rounded-lg border border-border px-3 text-sm font-semibold text-danger-text hover:border-danger-text" data-testid="button-remove-photo"><X className="h-4 w-4" />Remove</button>
                 </div>
               </div>
             </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              <button type="button" onClick={() => uploadRef.current?.click()} className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[#D5DFDA] text-sm font-semibold text-[#164E50] transition hover:border-[#164E50] hover:bg-[#F4F7F5]" data-testid="button-upload-photo"><ImagePlus className="h-5 w-5" />Upload a photo</button>
-              <button type="button" onClick={() => cameraRef.current?.click()} className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[#D5DFDA] text-sm font-semibold text-[#164E50] transition hover:border-[#164E50] hover:bg-[#F4F7F5]" data-testid="button-camera-photo"><Camera className="h-5 w-5" />Take a photo</button>
+              <button type="button" onClick={() => uploadRef.current?.click()} className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border text-sm font-semibold text-lt-black transition hover:border-lt-black hover:bg-background" data-testid="button-upload-photo"><ImagePlus className="h-5 w-5" />Upload a photo</button>
+              <button type="button" onClick={() => cameraRef.current?.click()} className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border text-sm font-semibold text-lt-black transition hover:border-lt-black hover:bg-background" data-testid="button-camera-photo"><Camera className="h-5 w-5" />Take a photo</button>
             </div>
           )}
           <FieldErr id="photo-err" msg={photoErr} />
@@ -408,56 +408,56 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
         <Card step={4} title="Your contact details" hint="So the ward team can reach you about this fault.">
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="citizenName" className="text-sm font-bold text-[#164E50]">Full name</label>
+              <label htmlFor="citizenName" className="text-sm font-bold text-lt-black">Full name</label>
               <input id="citizenName" autoComplete="name" maxLength={160} {...register('citizenName')} aria-invalid={!!errors.citizenName} aria-describedby={errors.citizenName ? 'name-err' : undefined} className={`${inputCls(!!errors.citizenName)} mt-1.5 h-12`} data-testid="input-name" />
               <FieldErr id="name-err" msg={errors.citizenName?.message} />
             </div>
             <div>
-              <label htmlFor="mobile" className="text-sm font-bold text-[#164E50]">Mobile number</label>
+              <label htmlFor="mobile" className="text-sm font-bold text-lt-black">Mobile number</label>
               <input id="mobile" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} placeholder="98765 43210 or +91 98765 43210" {...register('mobile')} aria-invalid={!!errors.mobile} aria-describedby={errors.mobile ? 'mobile-err' : undefined} className={`${inputCls(!!errors.mobile)} mt-1.5 h-12`} data-testid="input-mobile" />
               <FieldErr id="mobile-err" msg={errors.mobile?.message} />
             </div>
             <div>
-              <label htmlFor="email" className="text-sm font-bold text-[#164E50]">Email <span className="font-normal text-[#64716D]">(optional)</span></label>
+              <label htmlFor="email" className="text-sm font-bold text-lt-black">Email <span className="font-normal text-lt-support">(optional)</span></label>
               <input id="email" type="email" autoComplete="email" maxLength={254} {...register('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-err' : undefined} className={`${inputCls(!!errors.email)} mt-1.5 h-12`} data-testid="input-email" />
               <FieldErr id="email-err" msg={errors.email?.message} />
             </div>
           </div>
-          <p className="mt-5 flex gap-2 rounded-xl bg-[#164E50]/[0.05] p-3 text-xs leading-relaxed text-[#40514D]" data-testid="text-privacy">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#164E50]" />
+          <p className="mt-5 flex gap-2 rounded-xl bg-lt-black/[0.05] p-3 text-xs leading-relaxed text-lt-body" data-testid="text-privacy">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-lt-black" />
             Your contact details are used only by municipal staff to follow up on this complaint. They are not shown publicly and are not saved on this device.
           </p>
         </Card>
       </fieldset>
 
       {submitErr && (
-        <div ref={bannerRef} tabIndex={-1} role="alert" className="lt-rise flex gap-3 rounded-2xl border border-[#B4433D]/30 bg-[#B4433D]/[0.06] p-4 text-sm text-[#7E2E2A] outline-none" data-testid="status-submit-error">
+        <div ref={bannerRef} tabIndex={-1} role="alert" className="lt-rise flex gap-3 rounded-2xl border border-danger-text/30 bg-danger-text/[0.06] p-4 text-sm text-danger-text outline-none" data-testid="status-submit-error">
           <AlertTriangle className="h-5 w-5 shrink-0" /><div><p className="font-bold">Complaint not submitted</p><p className="mt-0.5">{submitErr} Your entries have been kept.</p></div>
         </div>
       )}
 
       {phase === 'uncertain' && attempt && (
-        <div ref={bannerRef} tabIndex={-1} role="alert" className="lt-rise rounded-2xl border border-[#F3A65A]/70 bg-[#F3A65A]/10 p-5 outline-none" data-testid="status-submit-uncertain">
+        <div ref={bannerRef} tabIndex={-1} role="alert" className="lt-rise rounded-2xl border border-lt-orange/70 bg-lt-orange/10 p-5 outline-none" data-testid="status-submit-uncertain">
           <div className="flex gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-[#9a5a12]" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-warning-text" />
             <div>
-              <p className="font-bold text-[#164E50]">We could not confirm your complaint</p>
-              <p className="mt-1 text-sm text-[#40514D]">The connection failed or the server did not respond, so it may or may not have been received. Retrying sends exactly the same details safely and will not create a duplicate. The form is locked until this is resolved.</p>
+              <p className="font-bold text-lt-black">We could not confirm your complaint</p>
+              <p className="mt-1 text-sm text-lt-body">The connection failed or the server did not respond, so it may or may not have been received. Retrying sends exactly the same details safely and will not create a duplicate. The form is locked until this is resolved.</p>
             </div>
           </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <button type="button" onClick={() => void send(attempt)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#164E50] px-5 text-sm font-bold text-white hover:bg-[#123F41]" data-testid="button-retry-submit"><RefreshCw className="h-4 w-4" />Retry same submission</button>
+            <button type="button" onClick={() => void send(attempt)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-lt-black hover:bg-lt-orange-hover" data-testid="button-retry-submit"><RefreshCw className="h-4 w-4" />Retry same submission</button>
             {!confirmAbandon ? (
-              <button type="button" onClick={() => setConfirmAbandon(true)} className="h-11 rounded-xl border border-[#D5DFDA] bg-white px-5 text-sm font-semibold text-[#64716D] hover:text-[#164E50]" data-testid="button-abandon">Edit and start over</button>
+              <button type="button" onClick={() => setConfirmAbandon(true)} className="h-11 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-lt-support hover:text-lt-black" data-testid="button-abandon">Edit and start over</button>
             ) : null}
           </div>
           {confirmAbandon && (
-            <div className="mt-4 rounded-xl border border-[#B4433D]/30 bg-white p-4 text-sm" data-testid="panel-abandon-warning">
-              <p className="font-semibold text-[#7E2E2A]">Starting over may create a duplicate complaint.</p>
-              <p className="mt-1 text-[#40514D]">If the earlier attempt reached the server, a new submission will be registered separately.</p>
+            <div className="mt-4 rounded-xl border border-danger-text/30 bg-card p-4 text-sm" data-testid="panel-abandon-warning">
+              <p className="font-semibold text-danger-text">Starting over may create a duplicate complaint.</p>
+              <p className="mt-1 text-lt-body">If the earlier attempt reached the server, a new submission will be registered separately.</p>
               <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => { setAttempt(null); setPhase('idle'); setConfirmAbandon(false); }} className="h-10 rounded-lg bg-[#B4433D] px-4 font-semibold text-white" data-testid="button-confirm-abandon">Unlock form anyway</button>
-                <button type="button" onClick={() => setConfirmAbandon(false)} className="h-10 rounded-lg border border-[#D5DFDA] px-4 font-semibold text-[#164E50]" data-testid="button-cancel-abandon">Keep waiting</button>
+                <button type="button" onClick={() => { setAttempt(null); setPhase('idle'); setConfirmAbandon(false); }} className="h-10 rounded-lg bg-danger-text px-4 font-semibold text-lt-inverse" data-testid="button-confirm-abandon">Unlock form anyway</button>
+                <button type="button" onClick={() => setConfirmAbandon(false)} className="h-10 rounded-lg border border-border px-4 font-semibold text-lt-black" data-testid="button-cancel-abandon">Keep waiting</button>
               </div>
             </div>
           )}
@@ -465,7 +465,7 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
       )}
 
       {phase !== 'uncertain' && (
-        <button type="submit" disabled={phase === 'sending'} aria-busy={phase === 'sending'} className="group inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#F3A65A] text-base font-bold text-[#123F41] shadow-[0_10px_24px_-14px_#c97a2c] transition hover:-translate-y-0.5 hover:bg-[#F0994A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E50] focus-visible:ring-offset-2 disabled:translate-y-0 disabled:opacity-75" data-testid="button-submit-complaint">
+        <button type="submit" disabled={phase === 'sending'} aria-busy={phase === 'sending'} className="group inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-lt-body shadow-[0_10px_24px_-14px_var(--lt-black)] transition hover:-translate-y-0.5 hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lt-black focus-visible:ring-offset-2 disabled:translate-y-0 disabled:opacity-75" data-testid="button-submit-complaint">
           {phase === 'sending' ? <><Loader2 className="h-5 w-5 animate-spin" />Submitting complaint</> : <><MapPin className="h-5 w-5" />Submit Complaint</>}
         </button>
       )}
@@ -480,20 +480,20 @@ function Confirmation({ c }: { c: ComplaintConfirmation }) {
     ['Pole code', c.poleCode, true], ['Category', c.category], ['Requested priority', c.priority], ['Registered', formatDateTime(c.createdAt)], ['Status', c.status],
   ];
   return (
-    <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6 text-center shadow-[0_18px_40px_-26px_rgba(22,78,80,0.5)] sm:p-10" data-testid="panel-confirmation">
-      <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#164E50] text-[#F3A65A]"><CheckCircle2 className="h-8 w-8" /></div>
-      <h2 ref={ref} tabIndex={-1} className="mt-5 text-2xl font-extrabold text-[#164E50] outline-none">Complaint Registered Successfully!</h2>
-      <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#64716D]">Reference number</p>
-      <p className="mt-1 select-all font-mono text-3xl font-bold text-[#164E50]" data-testid="text-reference">{c.reference}</p>
-      <dl className="mx-auto mt-6 grid max-w-md gap-px overflow-hidden rounded-xl border border-[#E1E8E4] bg-[#E1E8E4] text-left text-sm">
+    <section className="lt-rise rounded-2xl border border-border bg-card p-6 text-center shadow-[0_18px_40px_-26px_rgb(var(--lt-black-rgb)/0.5)] sm:p-10" data-testid="panel-confirmation">
+      <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lt-black text-lt-orange"><CheckCircle2 className="h-8 w-8" /></div>
+      <h2 ref={ref} tabIndex={-1} className="mt-5 text-2xl font-extrabold text-lt-black outline-none">Complaint Registered Successfully!</h2>
+      <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-lt-support">Reference number</p>
+      <p className="mt-1 select-all font-mono text-3xl font-bold text-lt-black" data-testid="text-reference">{c.reference}</p>
+      <dl className="mx-auto mt-6 grid max-w-md gap-px overflow-hidden rounded-xl border border-border bg-secondary text-left text-sm">
         {rows.map(([k, v, mono]) => (
-          <div key={k} className="flex justify-between gap-4 bg-white px-4 py-2.5"><dt className="text-[#64716D]">{k}</dt><dd className={`text-right font-semibold text-[#263238] ${mono ? 'font-mono' : ''}`} data-testid={`text-confirm-${k.toLowerCase().replace(/\s+/g, '-')}`}>{v}</dd></div>
+          <div key={k} className="flex justify-between gap-4 bg-card px-4 py-2.5"><dt className="text-lt-support">{k}</dt><dd className={`text-right font-semibold text-lt-body ${mono ? 'font-mono' : ''}`} data-testid={`text-confirm-${k.toLowerCase().replace(/\s+/g, '-')}`}>{v}</dd></div>
         ))}
       </dl>
-      <p className="mt-6 text-sm text-[#40514D]" data-testid="text-save-reference">Please save your complaint reference number for future tracking.</p>
+      <p className="mt-6 text-sm text-lt-body" data-testid="text-save-reference">Please save your complaint reference number for future tracking.</p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-        <Link href="/track" className="inline-flex h-12 items-center justify-center rounded-xl bg-[#164E50] px-6 font-bold text-white hover:bg-[#123F41]" data-testid="link-track-complaint">Track My Complaint</Link>
-        <Link href="/" className="inline-flex h-12 items-center justify-center rounded-xl border border-[#D5DFDA] px-6 font-semibold text-[#164E50] hover:border-[#164E50]" data-testid="link-back-home">Back to Home</Link>
+        <Link href="/track" className="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 font-bold text-lt-black hover:bg-lt-orange-hover" data-testid="link-track-complaint">Track My Complaint</Link>
+        <Link href="/" className="inline-flex h-12 items-center justify-center rounded-xl border border-border px-6 font-semibold text-lt-black hover:border-lt-black" data-testid="link-back-home">Back to Home</Link>
       </div>
     </section>
   );

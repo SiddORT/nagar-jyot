@@ -13,11 +13,11 @@ const CODE_RE = /^[A-Za-z0-9-]{1,40}$/;
 
 export function Notice({ icon: Icon, title, text, testId }: { icon: typeof Archive; title: string; text: string; testId: string }) {
   return (
-    <div className="lt-rise mx-auto max-w-lg rounded-2xl border border-[#E1E8E4] bg-white px-6 py-12 text-center" data-testid={testId}>
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#164E50]/8 text-[#164E50]"><Icon className="h-6 w-6" /></div>
-      <h1 className="mt-4 text-xl font-bold text-[#164E50]">{title}</h1>
-      <p className="mt-2 text-sm text-[#64716D]">{text}</p>
-      <Link href="/complaint" className="mt-6 inline-flex h-11 items-center gap-1.5 rounded-lg bg-[#164E50] px-5 text-sm font-bold text-white" data-testid="link-browse-poles"><ArrowLeft className="h-4 w-4" />Choose a pole from the list</Link>
+    <div className="lt-rise mx-auto max-w-lg rounded-2xl border border-border bg-card px-6 py-12 text-center" data-testid={testId}>
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-lt-black/8 text-lt-black"><Icon className="h-6 w-6" /></div>
+      <h1 className="mt-4 text-xl font-bold text-lt-black">{title}</h1>
+      <p className="mt-2 text-sm text-lt-support">{text}</p>
+      <Link href="/complaint" className="mt-6 inline-flex h-11 items-center gap-1.5 rounded-lg bg-primary px-5 text-sm font-bold text-lt-action-text hover:bg-lt-orange-hover" data-testid="link-browse-poles"><ArrowLeft className="h-4 w-4" />Choose a pole from the list</Link>
     </div>
   );
 }
@@ -41,9 +41,9 @@ export default function PublicPolePage() {
     body = (
       <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
         <div className="space-y-5">
-          <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6 sm:p-8">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#E08A2E]">Registered streetlight</p>
-            <h1 className="mt-1 font-mono text-3xl font-bold text-[#164E50]" data-testid="text-public-pole-code">{p.poleCode}</h1>
+          <section className="lt-rise rounded-2xl border border-border bg-card p-6 sm:p-8">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-lt-support">Registered streetlight</p>
+            <h1 className="mt-1 font-mono text-3xl font-bold text-lt-black" data-testid="text-public-pole-code">{p.poleCode}</h1>
             <div className="mt-3 flex flex-wrap gap-2"><StatusBadge status={p.operationalStatus} />{p.isDemo && <DemoTag />}</div>
             <dl className="mt-6 grid grid-cols-2 gap-5">
               <Field label="Ward">{p.ward}</Field>
@@ -53,7 +53,7 @@ export default function PublicPolePage() {
               <Field label="Latitude" mono>{coord(p.latitude)}</Field>
               <Field label="Longitude" mono>{coord(p.longitude)}</Field>
             </dl>
-            {p.isDemo && <p className="mt-5 rounded-lg bg-[#F4F7F5] px-3 py-2 text-xs text-[#64716D]">This is a fictional demonstration pole, not a real municipal asset.</p>}
+            {p.isDemo && <p className="mt-5 rounded-lg bg-background px-3 py-2 text-xs text-lt-support">This is a fictional demonstration pole, not a real municipal asset.</p>}
           </section>
           <section className="lt-rise" style={{ animationDelay: '80ms' }}>
             <PoleLocationMap lat={p.latitude} lng={p.longitude} code={p.poleCode} ward={p.ward} street={p.street} />
@@ -61,25 +61,25 @@ export default function PublicPolePage() {
         </div>
         <aside className="space-y-5">
           {p.operationalStatus === 'Active' ? (
-          <section className="lt-rise rounded-2xl bg-[#164E50] p-6 text-white sm:p-7" style={{ animationDelay: '120ms' }}>
-            <Megaphone className="h-6 w-6 text-[#F3A65A]" />
+          <section data-surface="dark" className="lt-rise rounded-2xl bg-lt-black p-6 text-lt-inverse sm:p-7" style={{ animationDelay: '120ms' }}>
+            <Megaphone className="h-6 w-6 text-lt-orange" />
             <h2 className="mt-3 text-xl font-bold">Something wrong with this light?</h2>
-            <p className="mt-1.5 text-sm text-white/75">Flickering, dark, damaged or leaning. Report it against this exact pole so the right crew is sent.</p>
-            <Link href={`/complaint/${encodeURIComponent(p.poleCode)}`} data-testid="link-report-issue" className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#F3A65A] font-bold text-[#123F41] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <p className="mt-1.5 text-sm text-lt-inverse/75">Flickering, dark, damaged or leaning. Report it against this exact pole so the right crew is sent.</p>
+            <Link href={`/complaint/${encodeURIComponent(p.poleCode)}`} data-testid="link-report-issue" className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-bold text-lt-body transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lt-inverse">
               Register a Complaint for This Pole <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </section>
           ) : (
-          <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6 sm:p-7" style={{ animationDelay: '120ms' }} data-testid="status-complaint-unavailable">
-            <Megaphone className="h-6 w-6 text-[#164E50]" />
-            <h2 className="mt-3 text-lg font-bold text-[#164E50]">Complaints are paused for this pole</h2>
-            <p className="mt-1.5 text-sm text-[#64716D]">{p.operationalStatus === 'Under Maintenance'
+          <section className="lt-rise rounded-2xl border border-border bg-card p-6 sm:p-7" style={{ animationDelay: '120ms' }} data-testid="status-complaint-unavailable">
+            <Megaphone className="h-6 w-6 text-lt-black" />
+            <h2 className="mt-3 text-lg font-bold text-lt-black">Complaints are paused for this pole</h2>
+            <p className="mt-1.5 text-sm text-lt-support">{p.operationalStatus === 'Under Maintenance'
               ? 'This pole is already under maintenance by the ward team, so new complaints are not accepted until work is complete.'
               : `This pole is currently marked ${p.operationalStatus} in municipal records, so online complaints cannot be registered against it. For an urgent hazard, contact your ward office.`}</p>
           </section>
           )}
-          <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6" style={{ animationDelay: '160ms' }}>
-            <h2 className="mb-4 text-sm font-bold text-[#164E50]">Pole QR code</h2>
+          <section className="lt-rise rounded-2xl border border-border bg-card p-6" style={{ animationDelay: '160ms' }}>
+            <h2 className="mb-4 text-sm font-bold text-lt-black">Pole QR code</h2>
             <QrBlock code={p.poleCode} size="lg" />
           </section>
         </aside>
@@ -90,7 +90,7 @@ export default function PublicPolePage() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-12">
-        <Link href="/poles" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#64716D] hover:text-[#164E50]" data-testid="link-back-gallery"><ArrowLeft className="h-4 w-4" />All light poles</Link>
+        <Link href="/poles" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-lt-support hover:text-lt-black" data-testid="link-back-gallery"><ArrowLeft className="h-4 w-4" />All light poles</Link>
         {body}
       </div>
     </PublicLayout>

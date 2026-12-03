@@ -20,7 +20,7 @@ export default function PoleDetailPage() {
   const [del, setDel] = useState<string | null>(null);
 
   const back = (
-    <Link href="/admin/light-poles" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#164E50] hover:underline" data-testid="link-back-poles">
+    <Link href="/admin/light-poles" className="inline-flex items-center gap-1.5 text-sm font-semibold text-lt-black hover:underline" data-testid="link-back-poles">
       <ArrowLeft className="h-4 w-4" /> All light poles
     </Link>
   );
@@ -38,30 +38,30 @@ export default function PoleDetailPage() {
   return (
     <div className="mx-auto max-w-6xl">
       {back}
-      <section className="lt-rise relative mt-4 overflow-hidden rounded-2xl bg-[#164E50] px-6 py-6 text-white sm:px-8">
-        <div className="lt-glow absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#F3A65A]/25 blur-3xl" aria-hidden="true" />
+      <section data-surface="dark" className="lt-rise relative mt-4 overflow-hidden rounded-2xl bg-lt-black px-6 py-6 text-lt-inverse sm:px-8">
+        <div className="lt-glow absolute -right-12 -top-12 h-48 w-48 rounded-full bg-lt-orange/25 blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl" data-testid="text-pole-code">{p.poleCode}</h2>
               <StatusBadge status={p.operationalStatus} />
-              {p.isDemo && <DemoTag className="bg-white/12 text-white/80" />}
+              {p.isDemo && <DemoTag className="bg-lt-inverse/12 text-lt-inverse/80" />}
             </div>
-            <p className="mt-1 text-sm text-white/75">{p.street}, {p.ward}, {p.zone}</p>
+            <p className="mt-1 text-sm text-lt-inverse/75">{p.street}, {p.ward}, {p.zone}</p>
           </div>
           <div className="flex gap-2 sm:ml-auto">
             <button onClick={() => setEditOpen(true)} data-testid="button-edit-pole"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#F3A65A] px-4 py-2 text-sm font-bold text-[#1d3536] transition hover:-translate-y-0.5 hover:bg-[#f09a45]"><Pencil className="h-4 w-4" /> Edit pole</button>
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-lt-body transition hover:-translate-y-0.5 hover:bg-primary"><Pencil className="h-4 w-4" /> Edit pole</button>
             <button onClick={() => setDel(p.poleCode)} data-testid="button-delete-pole"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10"><Trash2 className="h-4 w-4" /> Delete</button>
+              className="inline-flex items-center gap-2 rounded-lg border border-lt-inverse/25 px-3 py-2 text-sm font-semibold text-lt-inverse transition hover:bg-lt-inverse/10"><Trash2 className="h-4 w-4" /> Delete</button>
           </div>
         </div>
       </section>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="space-y-5">
-          <section className="lt-rise rounded-xl border border-card-border bg-white p-5 sm:p-6" style={{ animationDelay: '60ms' }}>
-            <h3 className="text-sm font-bold text-[#164E50]">Registry details</h3>
+          <section className="lt-rise rounded-xl border border-card-border bg-card p-5 sm:p-6" style={{ animationDelay: '60ms' }}>
+            <h3 className="text-sm font-bold text-lt-black">Registry details</h3>
             <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Pole ID" mono>{p.poleCode}</Field>
               <Field label="Zone">{p.zone}</Field>
@@ -74,30 +74,30 @@ export default function PoleDetailPage() {
               <Field label="Operational status"><StatusBadge status={p.operationalStatus} /></Field>
               <Field label="Registered on">{formatDate(p.createdAt)}</Field>
               <Field label="Last updated">{formatDate(p.updatedAt)}</Field>
-              <Field label="Associated complaints"><span className="text-lg font-bold tabular-nums text-[#164E50]" data-testid="text-complaints-count">{p.complaintsCount}</span></Field>
+              <Field label="Associated complaints"><span className="text-lg font-bold tabular-nums text-lt-black" data-testid="text-complaints-count">{p.complaintsCount}</span></Field>
               <div className="sm:col-span-2"><Field label="Permanent QR path" mono>{p.qrUrl}</Field></div>
               {p.remarks && <div className="sm:col-span-2 lg:col-span-3"><Field label="Remarks">{p.remarks}</Field></div>}
             </dl>
           </section>
-          <section className="lt-rise rounded-xl border border-card-border bg-white p-5 sm:p-6" style={{ animationDelay: '80ms' }} data-testid="section-status-change">
-            <h3 className="text-sm font-bold text-[#164E50]">Latest status change</h3>
+          <section className="lt-rise rounded-xl border border-card-border bg-card p-5 sm:p-6" style={{ animationDelay: '80ms' }} data-testid="section-status-change">
+            <h3 className="text-sm font-bold text-lt-black">Latest status change</h3>
             {p.statusChangeReason || p.statusChangedAt ? (
               <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[1fr_220px]">
                 <Field label="Reason"><span className="whitespace-pre-wrap break-words" data-testid="text-status-reason">{p.statusChangeReason || 'No reason recorded'}</span></Field>
                 <Field label="Changed on"><span className="tabular-nums" data-testid="text-status-changed-at">{p.statusChangedAt ? formatDateTime(p.statusChangedAt) : 'Not recorded'}</span></Field>
               </dl>
             ) : (
-              <p className="mt-3 rounded-lg border border-dashed border-[#164E50]/20 bg-[#F4F7F5] px-4 py-3 text-sm text-[#64716D]" data-testid="text-status-empty">No status changes recorded since registration.</p>
+              <p className="mt-3 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm text-lt-support" data-testid="text-status-empty">No status changes recorded since registration.</p>
             )}
           </section>
-          <section className="lt-rise rounded-xl border border-card-border bg-white p-5 sm:p-6" style={{ animationDelay: '100ms' }}>
-            <h3 className="mb-3 text-sm font-bold text-[#164E50]">Location</h3>
+          <section className="lt-rise rounded-xl border border-card-border bg-card p-5 sm:p-6" style={{ animationDelay: '100ms' }}>
+            <h3 className="mb-3 text-sm font-bold text-lt-black">Location</h3>
             <PoleLocationMap lat={p.latitude} lng={p.longitude} code={p.poleCode} ward={p.ward} street={p.street} />
-            {p.isDemo && <p className="mt-2 text-xs text-[#64716D]">Fictional demo record with a representative Mumbai location.</p>}
+            {p.isDemo && <p className="mt-2 text-xs text-lt-support">Fictional demo record with a representative Mumbai location.</p>}
           </section>
         </div>
-        <aside className="lt-rise h-fit rounded-xl border border-card-border bg-white p-5" style={{ animationDelay: '140ms' }}>
-          <h3 className="mb-4 text-sm font-bold text-[#164E50]">QR code</h3>
+        <aside className="lt-rise h-fit rounded-xl border border-card-border bg-card p-5" style={{ animationDelay: '140ms' }}>
+          <h3 className="mb-4 text-sm font-bold text-lt-black">QR code</h3>
           <QrPanel code={p.poleCode} />
         </aside>
       </div>

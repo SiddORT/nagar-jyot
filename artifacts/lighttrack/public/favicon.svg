@@ -1,8 +1,8 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <title>LightTrack</title>
-  <rect width="64" height="64" rx="14" fill="#164E50"/>
+  <rect width="64" height="64" rx="14" fill="#17191C"/>
   <path d="M25 51V23C25 17.477 29.477 13 35 13H45" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-  <path d="M37 14H48L51 22H34L37 14Z" fill="#F3A65A"/>
-  <path d="M38 28L35 34M43 29V37M48 28L51 34" stroke="#F3A65A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M37 14H48L51 22H34L37 14Z" fill="#E99A45"/>
+  <path d="M38 28L35 34M43 29V37M48 28L51 34" stroke="#E99A45" stroke-width="3" stroke-linecap="round"/>
   <path d="M18 51H32" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
 </svg>

@@ -62,6 +62,16 @@ pnpm --filter @workspace/api-spec run codegen
   - A 200 response contains only `reference`, `poleCode`, `category`, `priority`, `createdAt`, `status`. No public retrieval by reference or UUID exists.
   - Validation errors may include `fields: {fieldName: string[]}`. Contact values, request bodies, multipart data, SQL errors and private object keys are not logged by submission handlers.
 
+## Visual theme
+
+Complaint registration inherits LightTrack's central semantic theme: Off White workspace, White cards,
+Light Silver secondary surfaces, Silver Grey borders, Deep Black headings, Primary Text body copy,
+and Secondary Text supporting copy. Muted Orange is reserved for actions and restrained highlights;
+orange controls have dark text. Dark surfaces retain readable inverted text. This official palette
+supersedes all earlier teal branding guidance. Status, validation, and failure messages retain their
+text labels and icons rather than depending on colour alone. Third-party map tiles, uploaded photos,
+and black/white QR matrices are not recoloured.
+
 ## Client retries and privacy
 
 The browser keeps the UUID, frozen payload and photo only in component memory. While pending or after an uncertain network/server result, the form locks and offers **Retry same submission** using exactly the same key and payload. A synchronous guard prevents double clicks from generating parallel keys. Leaving/reloading the page loses that memory; a before-unload warning is shown while pending or uncertain. Explicitly unlocking for a new submission warns about duplicate risk. Do not place PII or retry data in URLs, localStorage or sessionStorage.
@@ -72,6 +82,7 @@ Confirmation renders only the successful server response. Save the reference bef
 
 ```sh
 pnpm run typecheck
+node scripts/src/test-lighttrack-theme.mjs
 node scripts/src/test-public-poles.mjs
 node scripts/src/test-light-poles.mjs
 pnpm --filter @workspace/scripts exec tsx src/test-complaints.mjs

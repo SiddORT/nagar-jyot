@@ -37,7 +37,7 @@ const schema = z.object({
   statusChangeReason: z.string().optional(),
 });
 type FormValues = z.infer<typeof schema>;
-const selectClass = "h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-[#263238] outline-none focus:ring-2 focus:ring-[#164E50]/20 disabled:opacity-60";
+const selectClass = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm text-lt-body outline-none focus:ring-2 focus:ring-lt-black/20 disabled:opacity-60";
 
 function toDefaults(p?: Pole | null): FormValues {
   return {
@@ -117,8 +117,8 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
   return (
     <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
       <DialogContent className="max-h-[92dvh] max-w-3xl overflow-y-auto p-0">
-        <DialogHeader className="sticky top-0 z-10 border-b border-border bg-white px-6 py-4 text-left">
-          <DialogTitle className="text-[#164E50]">{isEdit ? `Edit ${pole!.poleCode}` : 'Add New Light Pole'}</DialogTitle>
+        <DialogHeader className="sticky top-0 z-10 border-b border-border bg-card px-6 py-4 text-left">
+          <DialogTitle className="text-lt-black">{isEdit ? `Edit ${pole!.poleCode}` : 'Add New Light Pole'}</DialogTitle>
           <DialogDescription>{isEdit ? 'Update registry details. The pole ID and QR destination never change.' : 'Register a streetlight asset. All fields except remarks are required.'}</DialogDescription>
         </DialogHeader>
 
@@ -129,13 +129,13 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 px-6 pb-6 pt-2" noValidate>
-              <div className="flex items-center gap-3 rounded-lg border border-dashed border-[#164E50]/25 bg-[#F4F7F5] px-4 py-3">
-                <Hash className="h-4 w-4 text-[#164E50]" />
+              <div className="flex items-center gap-3 rounded-lg border border-dashed border-border bg-background px-4 py-3">
+                <Hash className="h-4 w-4 text-lt-black" />
                 <div className="text-sm">
-                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#64716D]">Pole ID</div>
+                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-lt-support">Pole ID</div>
                   {isEdit
-                    ? <div className="font-mono font-semibold text-[#164E50]" data-testid="text-form-pole-code">{pole!.poleCode}</div>
-                    : <div className="text-[#263238]" data-testid="text-form-pole-code">Auto-assigned on save <span className="text-[#64716D]">(format LP-MH-0000)</span></div>}
+                    ? <div className="font-mono font-semibold text-lt-black" data-testid="text-form-pole-code">{pole!.poleCode}</div>
+                    : <div className="text-lt-body" data-testid="text-form-pole-code">Auto-assigned on save <span className="text-lt-support">(format LP-MH-0000)</span></div>}
                 </div>
               </div>
 
@@ -172,7 +172,7 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
               )} />
 
               <div>
-                <div className="mb-2 flex items-center gap-2 text-sm font-medium text-[#263238]"><MapPin className="h-4 w-4 text-[#F3A65A]" /> Location</div>
+                <div className="mb-2 flex items-center gap-2 text-sm font-medium text-lt-body"><MapPin className="h-4 w-4 text-lt-orange" /> Location</div>
                 <LocationPicker lat={lat} lng={lng} onPick={(a, b) => {
                   form.setValue('latitude', String(a), { shouldValidate: true, shouldDirty: true });
                   form.setValue('longitude', String(b), { shouldValidate: true, shouldDirty: true });
@@ -185,7 +185,7 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
                     <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input inputMode="decimal" placeholder="72.826400" className="font-mono" {...field} data-testid="input-longitude" /></FormControl><FormMessage /></FormItem>
                   )} />
                 </div>
-                <p className="mt-1.5 text-xs text-[#64716D]">If the map does not load, type coordinates manually. Registered coordinates are the official pole location.</p>
+                <p className="mt-1.5 text-xs text-lt-support">If the map does not load, type coordinates manually. Registered coordinates are the official pole location.</p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -201,24 +201,24 @@ export function PoleFormDialog({ open, onOpenChange, pole, onSaved }: {
               </div>
               {statusChanged && (
                 <FormField control={form.control} name="statusChangeReason" render={({ field }) => (
-                  <FormItem className="rounded-lg border border-[#F3A65A]/40 bg-[#F3A65A]/8 p-3">
-                    <FormLabel>Reason for status change <span className="font-normal text-[#64716D]">({savedStatus} to {statusVal})</span></FormLabel>
+                  <FormItem className="rounded-lg border border-lt-orange/40 bg-lt-orange/8 p-3">
+                    <FormLabel>Reason for status change <span className="font-normal text-lt-support">({savedStatus} to {statusVal})</span></FormLabel>
                     <FormControl><Textarea rows={3} maxLength={1200} placeholder="Why is the status changing?" {...field} value={field.value ?? ''} disabled={pending} data-testid="input-status-change-reason" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
               )}
               <FormField control={form.control} name="remarks" render={({ field }) => (
-                <FormItem><FormLabel>Remarks <span className="font-normal text-[#64716D]">(optional)</span></FormLabel><FormControl><Textarea rows={3} {...field} data-testid="input-remarks" /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Remarks <span className="font-normal text-lt-support">(optional)</span></FormLabel><FormControl><Textarea rows={3} {...field} data-testid="input-remarks" /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {serverError && <p className="lt-shake rounded-lg bg-[#D9534F]/8 px-3 py-2 text-sm text-[#B23B37]" role="alert" data-testid="text-form-error">{serverError}</p>}
+              {serverError && <p className="lt-shake rounded-lg bg-danger/8 px-3 py-2 text-sm text-danger-text" role="alert" data-testid="text-form-error">{serverError}</p>}
 
               <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
                 <button type="button" onClick={() => onOpenChange(false)} disabled={pending} data-testid="button-cancel-pole"
-                  className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-[#263238] transition hover:bg-[#F4F7F5] disabled:opacity-60">Cancel</button>
+                  className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-lt-body transition hover:bg-background disabled:opacity-60">Cancel</button>
                 <button type="submit" disabled={pending} data-testid="button-save-pole"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#164E50] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#123f41] active:scale-[.98] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3A65A]">
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-lt-black transition hover:bg-lt-orange-hover active:scale-[.98] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
                   {pending && <Loader2 className="h-4 w-4 animate-spin" />}
                   {pending ? 'Saving...' : isEdit ? 'Save changes' : 'Register pole'}
                 </button>

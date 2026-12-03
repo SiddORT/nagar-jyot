@@ -4,9 +4,9 @@ import { getGetCurrentAdminQueryKey } from '@workspace/api-client-react';
 import { errorStatus, isUnauthorized } from '@/lib/auth';
 
 export const STATUS_STYLES: Record<string, { dot: string; chip: string }> = {
-  Active: { dot: 'bg-[#2F9E6B]', chip: 'bg-[#2F9E6B]/10 text-[#1F7A50] ring-[#2F9E6B]/20' },
-  Inactive: { dot: 'bg-[#8A9591]', chip: 'bg-[#64716D]/10 text-[#4C5754] ring-[#64716D]/20' },
-  'Under Maintenance': { dot: 'bg-[#E08A2E]', chip: 'bg-[#F3A65A]/15 text-[#9a5a12] ring-[#F3A65A]/35' },
+  Active: { dot: 'bg-success', chip: 'bg-success/10 text-success-text ring-success/20' },
+  Inactive: { dot: 'bg-lt-support', chip: 'bg-lt-support/10 text-lt-body ring-lt-support/20' },
+  'Under Maintenance': { dot: 'bg-primary', chip: 'bg-lt-orange/15 text-warning-text ring-lt-orange/35' },
 };
 
 export const MUMBAI_CENTER: [number, number] = [18.9322, 72.8264];
@@ -117,21 +117,37 @@ export async function downloadPoleQrZip(codes: string[]) {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
+const PRINT_TOKENS = ['--lt-white', '--lt-black', '--lt-orange', '--lt-text', '--lt-brand-text'] as const;
+const PRINT_FALLBACK: Record<(typeof PRINT_TOKENS)[number], string> = {
+  '--lt-white': '#FFFFFF', '--lt-black': '#17191C', '--lt-orange': '#E99A45', '--lt-text': '#25282B', '--lt-brand-text': '#17191C',
+};
+/** Copies known semantic colour tokens from the live document; values are restricted to hex/rgb() to stay safe. */
+function printTokenCss() {
+  const cs = typeof window !== 'undefined' ? getComputedStyle(document.documentElement) : null;
+  const decls = PRINT_TOKENS.map((k) => {
+    const v = cs?.getPropertyValue(k).trim() ?? '';
+    const safe = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,/%]+\))$/.test(v) ? v : PRINT_FALLBACK[k];
+    return `${k}:${safe}`;
+  });
+  return `:root{${decls.join(';')}}`;
+}
+
 /** Opens an isolated print window containing only the sticker; prints after QR image load. */
 export function printSticker(code: string, imageDataUrl: string) {
   const w = window.open('', '_blank', 'width=480,height=640');
   if (!w) return false;
   w.document.write(`<!doctype html><html><head><title>${esc(code)} sticker</title>
 <style>
+${printTokenCss()}
 @page{size:80mm 110mm;margin:0}
-*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;font-family:'Plus Jakarta Sans',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.s{width:76mm;border:2px solid #164E50;border-radius:5mm;padding:5mm;text-align:center;background:#fff;color:#164E50}
-.b{font-weight:800;font-size:18pt;letter-spacing:.06em}.b span{color:#F3A65A}
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;background:var(--lt-white);font-family:'Plus Jakarta Sans',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:76mm;border:2px solid var(--lt-black);border-radius:5mm;padding:5mm;text-align:center;background:var(--lt-white);color:var(--lt-black)}
+.b{font-weight:800;font-size:18pt;letter-spacing:.06em}.b span{color:var(--lt-brand-text)}
 .t{font-size:8pt;font-weight:700;letter-spacing:.28em;margin-top:1mm}
-.bar{height:1.2mm;width:18mm;background:#F3A65A;border-radius:1mm;margin:3mm auto}
+.bar{height:1.2mm;width:18mm;background:var(--lt-orange);border-radius:1mm;margin:3mm auto}
 img{width:52mm;height:52mm;image-rendering:pixelated;display:block;margin:0 auto}
 .id{margin-top:3mm;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12pt}
-.c{margin-top:2mm;font-size:8.5pt;color:#263238}
+.c{margin-top:2mm;font-size:8.5pt;color:var(--lt-text)}
 </style></head><body><div class="s"><div class="b">LIGHT<span>TRACK</span></div><div class="t">SMART STREETLIGHT</div><div class="bar"></div>
 <img id="q" alt="QR code for ${esc(code)}" src="${imageDataUrl}"/><div class="id">POLE ID: ${esc(code)}</div><div class="c">Scan to report a streetlight complaint.</div></div>
 <script>var i=document.getElementById('q');function p(){setTimeout(function(){window.focus();window.print();},150)}if(i.complete)p();else i.onload=p;</script></body></html>`);

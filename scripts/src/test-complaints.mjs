@@ -103,7 +103,14 @@ try {
   await db.update(lightPoles).set({operationalStatus:"Active"}).where(eq(lightPoles.id,active.id));
   const stale=fakeStore.newKey();objects.set(stale,Buffer.from("orphan"));
   await db.insert(complaintPhotoStaging).values({storageKey:stale,createdAt:new Date(Date.now()-25*3600*1000)});
-  await cleanupComplaintPhotos(fakeStore); check(!objects.has(stale),"durable cleanup removes old crash orphan");
+  // The cleanup routine is global. Never let this test remove another run's
+  // staging ledger entries (including attached objects or old user uploads).
+  const agedStaging=await db.select().from(complaintPhotoStaging).where(sql`${complaintPhotoStaging.createdAt} < now() - interval '24 hours'`);
+  if (agedStaging.every(row=>keys.includes(row.storageKey))) {
+    await cleanupComplaintPhotos(fakeStore); check(!objects.has(stale),"durable cleanup removes old crash orphan");
+  } else {
+    console.log("SKIP global orphan cleanup: unrelated aged staging entries exist; left unchanged.");
+  }
 
   const options=await (await get(`/complaint-poles/options?zone=${encodeURIComponent(zone)}&ward=Test%20Ward&street=Test%20Street`)).json();
   check(options.poles.length===1&&options.poles[0].poleCode===active.poleCode,"cascade selects only eligible poles");

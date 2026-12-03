@@ -6,7 +6,7 @@ import { MUMBAI_CENTER } from '@/lib/poles';
 
 const pinIcon = L.divIcon({
   className: '',
-  html: `<div style="position:relative;width:28px;height:38px"><svg width="28" height="38" viewBox="0 0 28 38"><path d="M14 0C6.3 0 0 6.2 0 13.9 0 24.3 14 38 14 38s14-13.7 14-24.1C28 6.2 21.7 0 14 0z" fill="#164E50"/><circle cx="14" cy="14" r="6" fill="#F3A65A"/></svg></div>`,
+  html: `<div style="position:relative;width:28px;height:38px"><svg width="28" height="38" viewBox="0 0 28 38"><path d="M14 0C6.3 0 0 6.2 0 13.9 0 24.3 14 38 14 38s14-13.7 14-24.1C28 6.2 21.7 0 14 0z" fill="var(--lt-black)"/><circle cx="14" cy="14" r="6" fill="var(--lt-orange)"/></svg></div>`,
   iconSize: [28, 38],
   iconAnchor: [14, 38],
   popupAnchor: [0, -34],
@@ -46,7 +46,7 @@ export function LocationPicker({ lat, lng, onPick }: { lat: number | null; lng: 
           }} />
         )}
       </MapContainer>
-      <div className="pointer-events-none absolute left-2 top-2 z-[400] rounded-md bg-white/90 px-2 py-1 text-[11px] font-medium text-[#164E50] shadow-sm">
+      <div className="pointer-events-none absolute left-2 top-2 z-[400] rounded-md bg-lt-inverse/90 px-2 py-1 text-[11px] font-medium text-lt-black shadow-sm">
         {pos ? 'Drag the pin or click to move it' : 'Click the map to drop the pole pin'}
       </div>
     </div>
@@ -55,7 +55,7 @@ export function LocationPicker({ lat, lng, onPick }: { lat: number | null; lng: 
 
 export function PoleLocationMap({ lat, lng, code, ward, street }: { lat: number; lng: number; code: string; ward: string; street: string }) {
   if (!valid(lat, lng)) {
-    return <div className="grid h-64 place-items-center rounded-xl border border-dashed border-border bg-[#F4F7F5] text-sm text-[#64716D]">No valid coordinates recorded.</div>;
+    return <div className="grid h-64 place-items-center rounded-xl border border-dashed border-border bg-background text-sm text-lt-support">No valid coordinates recorded.</div>;
   }
   return (
     <div className="overflow-hidden rounded-xl border border-border" data-testid="map-pole">
@@ -63,9 +63,9 @@ export function PoleLocationMap({ lat, lng, code, ward, street }: { lat: number;
         <TileLayer url={TILE} attribution={ATTR} />
         <Marker position={[lat, lng]} icon={pinIcon}>
           <Popup>
-            <div className="font-mono text-[13px] font-bold text-[#164E50]">{code}</div>
-            <div className="text-xs text-[#263238]">{ward}</div>
-            <div className="text-xs text-[#64716D]">{street}</div>
+            <div className="font-mono text-[13px] font-bold text-lt-black">{code}</div>
+            <div className="text-xs text-lt-body">{ward}</div>
+            <div className="text-xs text-lt-support">{street}</div>
           </Popup>
         </Marker>
       </MapContainer>
