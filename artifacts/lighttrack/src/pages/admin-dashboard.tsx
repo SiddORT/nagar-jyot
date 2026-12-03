@@ -92,7 +92,10 @@ export default function CommandDashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      {/* Header: unboxed heading + toolbar, reference composition */}
+      <FilterDisclosure label="Complaint date window"
+        contentClassName={`${card} flex flex-wrap items-end gap-3 p-4`}
+        summary={`${period === 'custom' ? `${urlFrom || 'Start date needed'} – ${urlTo || 'End date needed'}` : PERIODS.find((p) => p.v === period)?.label} · ${bucket}${from !== urlFrom || to !== urlTo ? ' · Unapplied dates' : ''}${formErr || customErr ? ' · Check dates' : ''}`}
+        toolbar={(trigger) => (
       <header className="lt-rise flex flex-wrap items-end gap-x-6 gap-y-4">
         <div className="min-w-0 flex-1 basis-72">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lt-peach-text">Streetlight Infrastructure &amp; Complaint Monitoring</p>
@@ -113,17 +116,16 @@ export default function CommandDashboardPage() {
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : failedCount ? <Siren className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
             {statusText}
           </div>
+          <div className="flex items-center gap-2">
+          {trigger}
           <button type="button" onClick={refreshAll} disabled={refreshing} data-testid="button-refresh"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-lt-black px-3.5 text-sm font-semibold text-lt-inverse transition-colors hover:bg-lt-text disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
             <RotateCw className={`h-4 w-4 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
           </button>
+          </div>
         </div>
       </header>
-      <div className={`${card} overflow-hidden`}>
-      {/* Date window */}
-        <FilterDisclosure label="Complaint date window" className="rounded-none border-0 bg-card"
-          contentClassName="flex flex-wrap items-end gap-3"
-          summary={`${period === 'custom' ? `${urlFrom || 'Start date needed'} – ${urlTo || 'End date needed'}` : PERIODS.find((p) => p.v === period)?.label} · ${bucket}${from !== urlFrom || to !== urlTo ? ' · Unapplied dates' : ''}${formErr || customErr ? ' · Check dates' : ''}`}>
+        )}>
           <div className="min-w-0">
             <p className="text-[10.5px] font-semibold uppercase tracking-wide text-lt-support">Complaint window (KPIs, charts, ward metrics)</p>
             <div role="group" aria-label="Reporting period" className="mt-1 flex flex-wrap gap-1 rounded-lg bg-background p-1 ring-1 ring-lt-hairline">
@@ -153,15 +155,14 @@ export default function CommandDashboardPage() {
           </p>
           {(formErr || customErr) && <p className="w-full text-sm text-danger-text" role="alert" data-testid="status-date-error">{formErr ?? customErr}</p>}
         </FilterDisclosure>
-      </div>
 
       <Kpis ops={ops} a={a} cHref={cHref} stale={aStale} />
 
       {/* Map + alerts */}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className={`${card} min-w-0 p-4`} aria-labelledby="map-h">
-          <SectionHead id="map-h" eyebrow="All time, current" title="Command map" />
-          <div className="mt-3"><GisMapPanel basePath={base} prefix="map_" embedded /></div>
+          <GisMapPanel basePath={base} prefix="map_" embedded
+            embeddedHeading={<SectionHead id="map-h" eyebrow="All time, current" title="Command map" />} />
         </section>
         <div className="flex min-w-0 flex-col gap-5">
           <ResolutionSummary a={a} stale={aStale} />
@@ -289,9 +290,12 @@ function Alerts({ ops, pendingDays, setDays }: { ops: OQ; pendingDays: number; s
   const n = Number(draft); const ok = Number.isInteger(n) && n >= 1 && n <= 365;
   return (
     <section className={`${card} flex min-w-0 flex-col p-4`} aria-labelledby="alerts-h">
-      <SectionHead id="alerts-h" eyebrow="All time, current" title="Attention Required"
-        right={<Freshness what="alerts" updatedAt={ops.dataUpdatedAt} isError={ops.isError} isFetching={ops.isFetching} hasData={!!o} onRetry={() => ops.refetch()} />} />
-      <FilterDisclosure label="Long-pending alerts" className="mt-3"
+      <FilterDisclosure label="Long-pending alerts"
+        toolbar={(trigger) => <SectionHead id="alerts-h" eyebrow="All time, current" title="Attention Required"
+          right={<div className="flex flex-wrap items-center gap-2">
+            <Freshness what="alerts" updatedAt={ops.dataUpdatedAt} isError={ops.isError} isFetching={ops.isFetching} hasData={!!o} onRetry={() => ops.refetch()} />
+            {trigger}
+          </div>} />}
         summary={`Older than ${pendingDays} days${draft !== String(pendingDays) ? ' · Unapplied threshold' : ''}${!ok ? ' · Enter 1–365 days' : ''}`}>
       <form className="flex flex-wrap items-end gap-2 text-xs" onSubmit={(e) => { e.preventDefault(); if (ok) setDays(n); }}>
         <label className="text-lt-support">Long-pending age threshold (days, not an SLA)
@@ -377,25 +381,24 @@ function WardTable({ a, params, update, stale }: { a: AQ; params: URLSearchParam
 
   return (
     <section className={`${card} overflow-hidden`} aria-labelledby="wards-h">
-      <div className="flex flex-wrap items-end gap-3 border-b border-lt-hairline px-4 py-3">
-        <SectionHead id="wards-h" eyebrow="Complaint window" title="Ward Performance Overview" sub="Total Poles is current inventory; complaint columns use the window." />
-        <div className="ml-auto">
-          <Freshness what="wards" updatedAt={a.dataUpdatedAt} isError={a.isError} isFetching={a.isFetching} hasData={!!d} onRetry={() => a.refetch()} />
-        </div>
-        <FilterDisclosure label="Ward table" className="w-full" contentClassName="flex flex-wrap items-center gap-2"
+        <FilterDisclosure label="Ward table" className="border-b border-lt-hairline px-4 py-3" contentClassName="flex flex-wrap items-center gap-2"
+          toolbar={(trigger) => <SectionHead id="wards-h" eyebrow="Complaint window" title="Ward Performance Overview" sub="Total Poles is current inventory; complaint columns use the window."
+            right={<div className="flex flex-wrap items-center gap-2">
+              <Freshness what="wards" updatedAt={a.dataUpdatedAt} isError={a.isError} isFetching={a.isFetching} hasData={!!d} onRetry={() => a.refetch()} />
+              {trigger}
+            </div>} />}
           summary={`${wq || wzone ? 'Filters active' : 'All wards'}${text.trim() !== wq ? ' · Search update pending' : ''}`}>
-          <div className="relative">
+          <div className="relative min-w-0 max-w-full">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lt-support" aria-hidden="true" />
             <input value={text} aria-label="Search wards" placeholder="Search ward or zone" maxLength={100} data-testid="input-ward-search" className={`${ctl} w-52 max-w-full pl-8`}
               onChange={(e) => { const v = e.target.value; setText(v); window.clearTimeout(t.current); t.current = window.setTimeout(() => upRef.current({ wq: v.trim() || null, wpage: null }, true), 300); }} />
           </div>
-          <select value={wzone} onChange={(e) => update({ wzone: e.target.value || null, wpage: null }, true)} aria-label="Filter by zone" data-testid="select-ward-zone" className={ctl}>
+          <select value={wzone} onChange={(e) => update({ wzone: e.target.value || null, wpage: null }, true)} aria-label="Filter by zone" data-testid="select-ward-zone" className={`${ctl} min-w-0 max-w-full`}>
             <option value="">All zones</option>
             {wzone && !zones.includes(wzone) && <option value={wzone}>{wzone}</option>}
             {zones.map((z) => <option key={z} value={z}>{z}</option>)}
           </select>
         </FilterDisclosure>
-      </div>
       {!d ? (a.isError ? <p className="px-4 py-8 text-center text-sm text-lt-support">Ward metrics unavailable.</p> : <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <Skel key={i} className="h-9" />)}</div>)
         : !rows.length ? <p className="px-4 py-10 text-center text-sm text-lt-support" data-testid="status-wards-empty">{d.wards.length ? 'No wards match this search or zone.' : 'No wards to show.'}</p> : (
           <div className="overflow-x-auto">
@@ -464,9 +467,16 @@ function Latest({ recent, q, setQ }: { recent: RQ; q: string; setQ: (v: string) 
   const rows = recent.data;
   return (
     <section className={`${card} min-w-0 overflow-hidden`} aria-labelledby="latest-h">
-      <div className="flex flex-wrap items-end gap-3 border-b border-lt-hairline px-4 py-3">
-        <SectionHead id="latest-h" eyebrow="All time" title="Latest Citizen Complaints" sub="Newest ten matching complaints, server-side search." />
-        <FilterDisclosure label="Latest complaints" className="w-full" summary={`${q ? 'Search active' : 'All complaints'}${text.trim() !== q ? ' · Search update pending' : ''}`}>
+        <FilterDisclosure label="Latest complaints" className="border-b border-lt-hairline px-4 py-3"
+          toolbar={(trigger) => <SectionHead id="latest-h" eyebrow="All time" title="Latest Citizen Complaints" sub="Newest ten matching complaints, server-side search."
+            right={<div className="flex flex-wrap items-center gap-2">
+              <Freshness what="recent" updatedAt={recent.dataUpdatedAt} isError={recent.isError} isFetching={recent.isFetching} hasData={!!rows} onRetry={() => recent.refetch()} />
+              <div className="flex flex-wrap items-center gap-2">
+                {trigger}
+                <Link href="/admin/complaints" className="inline-flex items-center gap-1 text-sm font-semibold text-lt-black underline decoration-lt-orange underline-offset-4" data-testid="link-view-all-complaints">View All Complaints <ArrowRight className="h-4 w-4" /></Link>
+              </div>
+            </div>} />}
+          summary={`${q ? 'Search active' : 'All complaints'}${text.trim() !== q ? ' · Search update pending' : ''}`}>
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lt-support" aria-hidden="true" />
             <input value={text} aria-label="Search latest complaints" placeholder="Reference, pole, ward" maxLength={100} data-testid="input-recent-search" className={`${ctl} w-full max-w-56 pl-8 pr-7`}
@@ -474,11 +484,6 @@ function Latest({ recent, q, setQ }: { recent: RQ; q: string; setQ: (v: string) 
             {text && <button type="button" aria-label="Clear search" onClick={() => { window.clearTimeout(t.current); setText(''); setQ(''); }} className="absolute right-2 top-1/2 -translate-y-1/2 text-lt-support hover:text-lt-black" data-testid="button-clear-recent"><X className="h-3.5 w-3.5" /></button>}
           </div>
         </FilterDisclosure>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Freshness what="recent" updatedAt={recent.dataUpdatedAt} isError={recent.isError} isFetching={recent.isFetching} hasData={!!rows} onRetry={() => recent.refetch()} />
-          <Link href="/admin/complaints" className="inline-flex items-center gap-1 text-sm font-semibold text-lt-black underline decoration-lt-orange underline-offset-4" data-testid="link-view-all-complaints">View All Complaints <ArrowRight className="h-4 w-4" /></Link>
-        </div>
-      </div>
       {!rows ? (recent.isError ? <p className="px-4 py-8 text-center text-sm text-lt-support">Latest complaints unavailable.</p> : <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <Skel key={i} className="h-9" />)}</div>)
         : !rows.length ? <p className="px-4 py-10 text-center text-sm text-lt-support" data-testid="status-recent-empty">{q ? `No complaints match "${q}".` : 'No complaints have been registered yet.'}</p> : (
           <div className="overflow-x-auto">

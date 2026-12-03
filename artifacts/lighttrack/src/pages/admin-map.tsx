@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -93,7 +93,7 @@ export default function AdminMapPage() {
 }
 
 /** Shared GIS map. Standalone at /admin/map; embedded uses prefixed URL params to avoid collisions. */
-export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = false }: { basePath?: string; prefix?: string; embedded?: boolean }) {
+export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = false, embeddedHeading }: { basePath?: string; prefix?: string; embedded?: boolean; embeddedHeading?: ReactNode }) {
   const { params, update: rawUpdate, reset: rawReset } = useUrlParams(basePath);
   const pk = (k: string) => prefix + k;
   const update = (patch: Record<string, string | null | undefined>, replace = false) =>
@@ -171,8 +171,29 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
     else update({ [k]: v || null });
   };
 
-  return (
-    <div className={embedded ? '' : 'mx-auto max-w-[1400px]'}>
+  const mapActions = (trigger?: ReactNode) => (
+    <>
+      <div className={embedded ? 'flex items-center gap-2' : 'contents'}>
+      {trigger}
+      <button type="button" onClick={() => { void gis.refetch(); void opts.refetch(); }}
+        disabled={gis.isFetching || opts.isFetching} aria-label="Refresh GIS map" data-testid="button-refresh-gis"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-black/6 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
+        <RefreshCw className={`h-4 w-4 ${gis.isFetching || opts.isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+        {gis.isFetching || opts.isFetching ? 'Refreshing…' : 'Refresh'}
+      </button>
+      </div>
+      <button type="button" onClick={() => setNonce((n) => n + 1)} disabled={!points.length} data-testid="button-fit-markers"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-orange-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
+        <Crosshair className="h-4 w-4" /> Fit All Matching Poles
+      </button>
+      <button type="button" onClick={toggleFull} aria-pressed={isFull} data-testid="button-fullscreen"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-black/6 focus-visible:outline-2 focus-visible:outline-lt-focus">
+        {isFull ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />} {isFull ? 'Exit full screen' : 'Full screen'}
+      </button>
+    </>
+  );
+
+  const overview = (
       <div className="lt-rise flex flex-wrap items-end justify-between gap-3">
         {!embedded ? (
         <div>
@@ -189,8 +210,20 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
           </span>
         </div>
       </div>
+  );
 
-      <FilterDisclosure label={embedded ? 'Command map' : 'GIS map'} className="mt-5"
+  return (
+    <div className={embedded ? '' : 'mx-auto max-w-[1400px]'}>
+      {!embedded && overview}
+      <FilterDisclosure label={embedded ? 'Command map' : 'GIS map'} className={embedded ? '' : 'mt-5'}
+        toolbar={embedded ? (trigger) => (
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            {embeddedHeading}
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {mapActions(trigger)}
+            </div>
+          </div>
+        ) : undefined}
         summary={`${activeCount ? `${activeCount} active filter${activeCount === 1 ? '' : 's'}` : 'All poles'}${searchText.trim() !== (filters.search ?? '') ? ' · Search update pending' : ''}`}>
         <div className={`grid gap-3 sm:grid-cols-2 ${embedded ? '' : 'xl:grid-cols-4'}`}>
           <div className="sm:col-span-2">
@@ -258,23 +291,9 @@ export function GisMapPanel({ basePath = '/admin/map', prefix = '', embedded = f
           </button>
         </div>
       </FilterDisclosure>
+      {embedded && <div className="mt-3">{overview}</div>}
       {opts.isError && <p className="mt-2 text-xs text-danger-text" data-testid="status-options-error">Filter options could not be loaded. <button className="font-semibold underline" onClick={() => opts.refetch()}>Retry</button></p>}
-        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onClick={() => { void gis.refetch(); void opts.refetch(); }}
-            disabled={gis.isFetching || opts.isFetching} aria-label="Refresh GIS map" data-testid="button-refresh-gis"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-black/6 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
-            <RefreshCw className={`h-4 w-4 ${gis.isFetching || opts.isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {gis.isFetching || opts.isFetching ? 'Refreshing…' : 'Refresh'}
-          </button>
-          <button type="button" onClick={() => setNonce((n) => n + 1)} disabled={!points.length} data-testid="button-fit-markers"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-orange-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-lt-focus">
-            <Crosshair className="h-4 w-4" /> Fit All Matching Poles
-          </button>
-          <button type="button" onClick={toggleFull} aria-pressed={isFull} data-testid="button-fullscreen"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-lt-black hover:bg-lt-black/6 focus-visible:outline-2 focus-visible:outline-lt-focus">
-            {isFull ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />} {isFull ? 'Exit full screen' : 'Full screen'}
-          </button>
-        </div>
+        {!embedded && <div className="mt-3 flex flex-wrap items-center justify-end gap-2">{mapActions()}</div>}
 
       {gis.isError && !gis.data && <div className="mt-4"><QueryError error={gis.error} onRetry={() => gis.refetch()} what="map data" /></div>}
       {gis.isError && gis.data && <p className="mt-3 text-sm text-danger-text" data-testid="status-refresh-error">Showing previous results; the latest refresh failed. <button className="font-semibold underline" onClick={() => gis.refetch()}>Retry</button></p>}
