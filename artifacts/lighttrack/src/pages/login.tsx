@@ -8,6 +8,7 @@ import { useLoginAdmin, getGetCurrentAdminQueryKey } from '@workspace/api-client
 import { AlertCircle, ArrowRight, Eye, EyeOff, Info, Loader2, Lock, Mail, ShieldCheck, WifiOff } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { BrandMark } from '@/components/brand';
+import ortLogo from '@assets/onerooftech_logo_1796265132138.jpg';
 import { broadcastAuthChange, errorStatus, sameOrigin, useAuth } from '@/lib/auth';
 
 const schema = z.object({
@@ -103,7 +104,7 @@ export default function LoginPage() {
       </aside>
 
       {/* Form */}
-      <main className="flex items-center justify-center px-5 py-10 sm:px-10">
+      <main className="flex flex-col items-center justify-center gap-6 px-5 py-10 sm:px-10">
         <div className="w-full max-w-[420px] rounded-2xl bg-white p-7 sm:p-9 shadow-[0_24px_60px_-30px_rgba(22,78,80,0.35)] border border-card-border lt-rise" style={{ animationDelay: '80ms' }}>
           <h1 className="text-[1.75rem] font-bold text-[#164E50] tracking-tight">Welcome Back</h1>
           <p className="mt-1.5 text-sm text-[#64716D]">Sign in to access the administration portal.</p>
@@ -226,6 +227,10 @@ export default function LoginPage() {
             Access is restricted to authorized administrators.
           </p>
         </div>
+        <footer className="flex items-center justify-center gap-2 text-xs text-[#64716D]" aria-label="By ORT">
+          <span>by</span>
+          <img src={ortLogo} alt="ORT" className="h-7 w-auto rounded-sm" />
+        </footer>
       </main>
     </div>
   );
