@@ -12,7 +12,7 @@ import { ErrorPanel } from './bits';
 export function QrSticker({ code, image }: { code: string; image: string }) {
   return (
     <div className="mx-auto w-[248px] rounded-2xl border-2 border-lt-black bg-card p-4 text-center text-lt-black shadow-[0_18px_40px_-24px_rgb(var(--lt-black-rgb)/0.6)]" data-testid="sticker-qr">
-      <div className="text-xl font-extrabold tracking-[0.06em]">LIGHT<span className="text-lt-brand-text">TRACK</span></div>
+      <div className="text-xl font-extrabold tracking-[0.06em]">Nagar<span className="text-lt-brand-text">jyot</span></div>
       <div className="mt-0.5 text-[10px] font-bold tracking-[0.28em]">SMART STREETLIGHT</div>
       <div className="mx-auto my-3 h-1 w-14 rounded-full bg-primary" />
       <img src={image} alt={`QR code for ${code}`} className="mx-auto h-44 w-44 [image-rendering:pixelated]" data-testid="img-qr" />

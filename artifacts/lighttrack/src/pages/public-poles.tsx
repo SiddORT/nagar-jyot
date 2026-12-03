@@ -119,7 +119,7 @@ function PoleCard({ p, i }: { p: PublicPole; i: number }) {
 }
 
 export default function PublicPolesPage() {
-  usePageMeta('Explore Registered Light Poles · LightTrack', 'Every light pole has a unique identity. Scan its QR code to report an issue directly from its location.');
+  usePageMeta('Explore Registered Light Poles · Nagarjyot', 'Every light pole has a unique identity. Scan its QR code to report an issue directly from its location.');
   const q = useListPublicPoles({ query: { queryKey: getListPublicPolesQueryKey(), staleTime: 30_000, refetchOnMount: true, refetchOnWindowFocus: true } });
   const [term, setTerm] = useState('');
   const all = q.data ?? [];

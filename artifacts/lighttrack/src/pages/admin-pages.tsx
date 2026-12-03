@@ -22,7 +22,7 @@ export function DashboardPage() {
         <p className="relative text-[11px] font-semibold uppercase tracking-[0.2em] text-lt-orange">Administration portal</p>
         <h2 className="relative mt-3 font-serif text-2xl sm:text-3xl">Welcome, {admin?.name ?? 'Administrator'}</h2>
         <p className="relative mt-2 max-w-xl text-sm text-lt-inverse/75">
-          You are signed in to LightTrack. Operational modules are being built and will appear here as they become available.
+          You are signed in to Nagarjyot. Operational modules are being built and will appear here as they become available.
         </p>
       </section>
 

@@ -10,7 +10,7 @@ export function BrandMark({ light = false, compact = false }: { light?: boolean;
       {!compact && (
         <div className="leading-tight">
           <div className={`text-lg font-extrabold tracking-tight ${light ? 'text-lt-inverse' : 'text-lt-black'}`}>
-            Light<span className={light ? 'text-lt-orange' : 'text-lt-brand-text'}>Track</span>
+            Nagar<span className={light ? 'text-lt-orange' : 'text-lt-brand-text'}>jyot</span>
           </div>
         </div>
       )}

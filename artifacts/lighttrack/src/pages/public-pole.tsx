@@ -28,7 +28,7 @@ export default function PublicPolePage() {
   try { code = decodeURIComponent(raw).trim(); } catch { /* Malformed IDs use the friendly not-found state. */ }
   const ok = CODE_RE.test(code);
   const q = useGetPublicPole(code, { query: { queryKey: getGetPublicPoleQueryKey(code), enabled: ok, staleTime: 30_000, refetchOnWindowFocus: true } });
-  usePageMeta(`Pole ${code || ''} · LightTrack`, `Registered streetlight ${code}: location, status and issue reporting.`);
+  usePageMeta(`Pole ${code || ''} · Nagarjyot`, `Registered streetlight ${code}: location, status and issue reporting.`);
 
   let body: React.ReactNode;
   const s = q.isError ? errorStatus(q.error) : null;

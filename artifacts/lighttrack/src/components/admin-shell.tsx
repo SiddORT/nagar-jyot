@@ -12,6 +12,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
 import { BrandMark } from '@/components/brand';
+import { usePageMeta } from '@/lib/page-meta';
 import { broadcastAuthChange, errorStatus, sameOrigin, useAuth } from '@/lib/auth';
 
 export const NAV = [
@@ -56,9 +57,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const isNavActive = (href: string) => href === '/admin' ? location === '/admin' || location === '/admin/' : location === href || location.startsWith(`${href}/`);
   const active = NAV.find((n) => isNavActive(n.href)) ?? NAV[0];
 
-  useEffect(() => {
-    document.title = `${active.label} · LightTrack`;
-  }, [active.label]);
+  usePageMeta(`${active.label} · Nagarjyot`, `${active.label} in the Nagarjyot municipal streetlight administration portal.`);
 
   if (status === 'network-error') {
     return (

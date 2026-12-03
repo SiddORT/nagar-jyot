@@ -108,10 +108,10 @@ router.get("/admin/poles/qr.zip", async (req, res, next): Promise<void> => {
   })));
   const archive = new ZipArchive({ zlib: { level: 6 } });
   archive.on("error", (err: Error) => { if (res.headersSent) res.destroy(err); else next(err); });
-  res.attachment("LightTrack-QR-codes.zip");
+  res.attachment("Nagarjyot-QR-codes.zip");
   archive.pipe(res);
   for (const image of images) archive.append(image.image, { name: image.name });
-  archive.append("LightTrack QR codes. Preview URLs are for testing only. Publish the application before printing field stickers.", { name: "README.txt" });
+  archive.append("Nagarjyot QR codes. Preview URLs are for testing only. Publish the application before printing field stickers.", { name: "README.txt" });
   await archive.finalize();
 });
 

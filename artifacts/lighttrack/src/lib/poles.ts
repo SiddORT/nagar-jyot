@@ -112,7 +112,7 @@ export async function downloadPoleQrPng(code: string) {
 export async function downloadPoleQrZip(codes: string[]) {
   const list = codes.slice(0, 100).map(encodeURIComponent).join(',');
   const blob = await fetchBlob(`/api/admin/poles/qr.zip?codes=${list}`);
-  saveBlob(blob, `lighttrack-qr-${codes.length}-poles.zip`);
+  saveBlob(blob, `nagarjyot-qr-${codes.length}-poles.zip`);
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -148,7 +148,7 @@ ${printTokenCss()}
 img{width:52mm;height:52mm;image-rendering:pixelated;display:block;margin:0 auto}
 .id{margin-top:3mm;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12pt}
 .c{margin-top:2mm;font-size:8.5pt;color:var(--lt-text)}
-</style></head><body><div class="s"><div class="b">LIGHT<span>TRACK</span></div><div class="t">SMART STREETLIGHT</div><div class="bar"></div>
+</style></head><body><div class="s"><div class="b">Nagar<span>jyot</span></div><div class="t">SMART STREETLIGHT</div><div class="bar"></div>
 <img id="q" alt="QR code for ${esc(code)}" src="${imageDataUrl}"/><div class="id">POLE ID: ${esc(code)}</div><div class="c">Scan to report a streetlight complaint.</div></div>
 <script>var i=document.getElementById('q');function p(){setTimeout(function(){window.focus();window.print();},150)}if(i.complete)p();else i.onload=p;</script></body></html>`);
   w.document.close();

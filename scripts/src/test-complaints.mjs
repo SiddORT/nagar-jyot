@@ -132,7 +132,9 @@ try {
   check((await (await submit(base,null,{key})).json()).reference===c.reference,"HTTP retry same result");
   check((await submit({...base,remarks:"different"},null,{key})).status===409,"HTTP mismatched retry rejected");
   check((await submit(base,null,{headers:{origin:"https://evil.example"}})).status===403,"foreign origin rejected");
-  check((await submit(base,null,{headers:{"X-LightTrack-Request":""}})).status===403,"simple cross-site form cannot submit");
+  const untrusted = await submit(base,null,{headers:{"X-LightTrack-Request":""}});
+  check(untrusted.status===403,"simple cross-site form cannot submit");
+  check((await untrusted.json()).error==="Submit complaints from the Nagarjyot registration form.","rejected form uses current portal branding");
   check((await submit(base,null,{headers:{"Idempotency-Key":"invalid"}})).status===400,"invalid retry key rejected");
   check((await submit({...base,mobile:"123"})).status===400,"HTTP validation enforced");
   for (const format of ["jpeg","png","webp"]) {

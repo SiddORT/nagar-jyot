@@ -42,7 +42,7 @@ router.post("/complaints", limiter, (req, res, next) => {
   let foreign = false;
   try { if (origin) foreign = !hosts.includes(new URL(origin).host); } catch { foreign = true; }
   if (foreign || req.get("sec-fetch-site") === "cross-site" || req.get("x-lighttrack-request") !== "complaint") {
-    res.status(403).json({error:"Submit complaints from the LightTrack registration form."}); return;
+    res.status(403).json({error:"Submit complaints from the Nagarjyot registration form."}); return;
   }
   if (!req.is("multipart/form-data")) { res.status(415).json({error:"Send complaint details as multipart form data."}); return; }
   if (!SubmitComplaintHeader.safeParse({"Idempotency-Key":req.get("idempotency-key"),"X-LightTrack-Request":req.get("x-lighttrack-request")}).success) { res.status(400).json({error:"A valid submission UUID is required."}); return; }

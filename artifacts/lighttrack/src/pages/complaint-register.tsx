@@ -163,7 +163,7 @@ export default function ComplaintRegisterPage() {
   const legacy = new URLSearchParams(useSearch()).get('poleId') ?? '';
   const routeCode = (params.poleId ?? legacy).trim();
   const codeOk = CODE_RE.test(routeCode);
-  usePageMeta('Register a Streetlight Complaint · LightTrack', 'Help us keep your neighbourhood safe and well illuminated. Report a fault against a registered streetlight pole.');
+  usePageMeta('Register a Streetlight Complaint · Nagarjyot', 'Help us keep your neighbourhood safe and well illuminated. Report a fault against a registered streetlight pole.');
 
   const q = useGetComplaintPole(routeCode, { query: { queryKey: getGetComplaintPoleQueryKey(routeCode), enabled: !!routeCode && codeOk } });
   const [picked, setPicked] = useState<PublicPole | null>(null);
@@ -368,7 +368,7 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
                 ))}
               </div>
               <FieldErr id="priority-err" msg={errors.priority?.message} />
-              <p className="mt-2 text-xs text-lt-support" data-testid="text-priority-note">This is your requested priority; ward administrators may review and adjust it. LightTrack is not an emergency response service. For immediate danger such as live wires, call your local emergency number.</p>
+              <p className="mt-2 text-xs text-lt-support" data-testid="text-priority-note">This is your requested priority; ward administrators may review and adjust it. Nagarjyot is not an emergency response service. For immediate danger such as live wires, call your local emergency number.</p>
             </div>
             <div className="sm:col-span-2">
               <div className="flex items-baseline justify-between">

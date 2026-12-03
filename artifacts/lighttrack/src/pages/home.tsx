@@ -9,7 +9,7 @@ const CARDS = [
 ];
 
 export default function HomePage() {
-  usePageMeta('LightTrack · Brighter Streets. Better Communities.', 'Report faulty streetlights and contribute to a brighter neighbourhood. Online tracking is not yet available.');
+  usePageMeta('Nagarjyot · Brighter Streets. Better Communities.', 'Report faulty streetlights and contribute to a brighter neighbourhood. Online tracking is not yet available.');
   return (
     <PublicLayout>
       <section className="relative isolate overflow-hidden bg-lt-body text-lt-inverse">

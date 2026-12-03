@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { PNG } from "pngjs";
 import jsQR from "jsqr";
+import { inflateRawSync } from "node:zlib";
 
 // Integration checks create and archive only their own clearly named test poles.
 const base = "http://localhost:80";
@@ -167,7 +168,29 @@ try {
   assert.equal(Buffer.from(await png.arrayBuffer()).readUInt32BE(0), 0x89504e47);
   const zip = await request(`/admin/poles/qr.zip?codes=${created.join(",")}`);
   assert.equal(zip.status, 200);
-  assert.equal(Buffer.from(await zip.arrayBuffer()).subarray(0, 2).toString(), "PK");
+  assert.match(zip.headers.get("content-disposition"), /Nagarjyot-QR-codes\.zip/);
+  const zipBytes = Buffer.from(await zip.arrayBuffer());
+  assert.equal(zipBytes.subarray(0, 2).toString(), "PK");
+  // Read the central directory: streaming ZIP entries use data descriptors,
+  // so compressed sizes must not be taken from local headers.
+  const end = zipBytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  assert.ok(end >= 0);
+  let offset = zipBytes.readUInt32LE(end + 16);
+  let readme;
+  for (let i = 0; i < zipBytes.readUInt16LE(end + 10); i++) {
+    assert.equal(zipBytes.readUInt32LE(offset), 0x02014b50);
+    const nameLength = zipBytes.readUInt16LE(offset + 28);
+    const name = zipBytes.subarray(offset + 46, offset + 46 + nameLength).toString();
+    if (name === "README.txt") {
+      const local = zipBytes.readUInt32LE(offset + 42);
+      const start = local + 30 + zipBytes.readUInt16LE(local + 26) + zipBytes.readUInt16LE(local + 28);
+      const compressed = zipBytes.subarray(start, start + zipBytes.readUInt32LE(offset + 20));
+      readme = (zipBytes.readUInt16LE(offset + 10) === 8 ? inflateRawSync(compressed) : compressed).toString();
+    }
+    offset += 46 + nameLength + zipBytes.readUInt16LE(offset + 30) + zipBytes.readUInt16LE(offset + 32);
+  }
+  assert.match(readme, /^Nagarjyot QR codes\./);
+  assert.doesNotMatch(readme, /lighttrack/i);
   pass("QR decodes to the correct working pole URL; PNG and bulk ZIP downloads valid");
   const changed = await json(`/admin/poles/${pole.poleCode}`, "PUT", { ...input, address: "Edited integration address" });
   assert.equal(changed.status, 200);

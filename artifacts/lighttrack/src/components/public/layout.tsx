@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Menu, X } from 'lucide-react';
 import ortLogo from '@assets/onerooftech_logo_1796265132138.jpg';
+export { usePageMeta } from '@/lib/page-meta';
 
 export const NAV = [
   { href: '/', label: 'Home', id: 'home' },
@@ -13,24 +14,9 @@ function PublicBrand() {
   return (
     <span className="flex items-center gap-3">
       <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={40} height={40} alt="" className="rounded-xl ring-1 ring-lt-inverse/20" />
-      <span className="text-lg font-extrabold tracking-tight text-lt-inverse">Light<span className="text-lt-orange">Track</span></span>
+      <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-lt-inverse">Nagar<span className="text-lt-orange">jyot</span></span>
     </span>
   );
-}
-
-export function usePageMeta(title: string, description: string) {
-  useEffect(() => {
-    document.title = title;
-    const set = (attr: string, key: string, val: string) => {
-      let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
-      if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
-      el.content = val;
-    };
-    set('name', 'description', description);
-    set('property', 'og:title', title);
-    set('property', 'og:description', description);
-    set('name', 'robots', 'noindex');
-  }, [title, description]);
 }
 
 export function PublicLayout({ children }: { children: ReactNode }) {
@@ -49,7 +35,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-[100dvh] flex-col bg-background text-lt-body">
       <header data-surface="dark" className={`sticky top-0 z-[1000] bg-lt-black transition-shadow ${scrolled ? 'shadow-[0_8px_24px_-12px_rgb(var(--lt-black-rgb)/0.55)]' : ''}`}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
-          <Link href="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lt-orange" data-testid="link-brand-home" aria-label="LightTrack home"><PublicBrand /></Link>
+          <Link href="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lt-orange" data-testid="link-brand-home" aria-label="Nagarjyot home"><PublicBrand /></Link>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} data-testid={`link-nav-${n.id}`}
@@ -88,7 +74,7 @@ function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_1fr] lg:px-8">
         <div>
           <PublicBrand />
-          <p className="mt-4 max-w-md text-sm font-semibold text-lt-inverse">LightTrack – Light Pole Complaint Management System</p>
+          <p className="mt-4 max-w-md text-sm font-semibold text-lt-inverse">Nagarjyot – Light Pole Complaint Management System</p>
           <p className="mt-1 font-serif text-lg italic text-lt-orange">Brighter Streets. Better Communities.</p>
         </div>
         <div>
@@ -100,7 +86,7 @@ function Footer() {
       </div>
       <div className="border-t border-lt-inverse/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs md:flex-row md:items-center md:justify-between lg:px-8">
-          <p className="max-w-2xl leading-relaxed text-lt-inverse/55" data-testid="text-demo-disclaimer">Demonstration platform. Pole records marked "Demo" are fictional and do not represent real municipal assets. Online complaint tracking is not yet available. LightTrack is not an emergency service; for dangerous faults, contact your ward office or emergency services.</p>
+          <p className="max-w-2xl leading-relaxed text-lt-inverse/55" data-testid="text-demo-disclaimer">Demonstration platform. Pole records marked "Demo" are fictional and do not represent real municipal assets. Online complaint tracking is not yet available. Nagarjyot is not an emergency service; for dangerous faults, contact your ward office or emergency services.</p>
           <div className="flex items-center gap-2 text-lt-inverse/60"><span>By</span><img src={ortLogo} alt="ORT" className="h-7 w-auto rounded-sm" /></div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { useLoginAdmin, getGetCurrentAdminQueryKey } from '@workspace/api-client
 import { AlertCircle, ArrowRight, Eye, EyeOff, Info, Loader2, Lock, Mail, ShieldCheck, WifiOff } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { BrandMark } from '@/components/brand';
+import { usePageMeta } from '@/lib/page-meta';
 import ortLogo from '@assets/onerooftech_logo_1796265132138.jpg';
 import { broadcastAuthChange, errorStatus, sameOrigin, useAuth } from '@/lib/auth';
 
@@ -19,7 +20,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export default function LoginPage() {
-  useEffect(() => { document.title = 'Admin Login · LightTrack'; }, []);
+  usePageMeta('Admin Login · Nagarjyot', 'Sign in to the Nagarjyot administration portal for authorized municipal staff.');
   const [, setLocation] = useLocation();
   const qc = useQueryClient();
   const { status } = useAuth();

@@ -3,7 +3,7 @@ import { ClipboardList, Info, Phone } from 'lucide-react';
 import { PageHeading, PublicLayout, usePageMeta } from '@/components/public/layout';
 
 export default function TrackPage() {
-  usePageMeta('Track Complaint · LightTrack', 'Online complaint tracking is not yet available on LightTrack.');
+  usePageMeta('Track Complaint · Nagarjyot', 'Online complaint tracking is not yet available on Nagarjyot.');
   return (
     <PublicLayout>
       <PageHeading eyebrow="Complaint status" title="Track Your Complaint" sub="Keep the reference number you received after registering a complaint." />
@@ -12,7 +12,7 @@ export default function TrackPage() {
           <div className="grid h-12 w-12 place-items-center rounded-xl bg-lt-black/8 text-lt-black"><ClipboardList className="h-5 w-5" /></div>
           <h2 className="mt-4 text-xl font-bold text-lt-black">Online tracking is not available yet</h2>
           <p className="mt-2 text-sm leading-relaxed text-lt-support">
-            LightTrack cannot look up complaint status online at the moment. No search is performed on this page. Please keep your complaint reference number safe and quote it when you contact your municipal ward office.
+            Nagarjyot cannot look up complaint status online at the moment. No search is performed on this page. Please keep your complaint reference number safe and quote it when you contact your municipal ward office.
           </p>
           <Link href="/complaint" className="mt-6 inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-lt-black transition hover:bg-lt-orange-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lt-orange" data-testid="link-track-report">Register a new complaint</Link>
         </section>
