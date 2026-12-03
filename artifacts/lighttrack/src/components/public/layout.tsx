@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ArrowRight, Menu, X } from 'lucide-react';
+import { ScanPoleButton } from '@/components/public/scan-pole-button';
 import ortLogo from '@/assets/oneroof-logo.jpg';
 export { usePageMeta } from '@/lib/page-meta';
 
@@ -31,6 +32,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   }, []);
   const active = (h: string) => (h === '/' ? loc === '/' : loc.startsWith(h) || (h === '/complaint' && loc.startsWith('/pole/')));
   const showMobileRegister = !loc.startsWith('/complaint');
+  const selectedPole = /^\/pole\/(LP-MH-\d{4,})\/?$/.exec(loc)?.[1];
+  const registerHref = selectedPole ? `/complaint/${encodeURIComponent(selectedPole)}` : '/complaint';
 
   return (
     <div className={`flex min-h-[100dvh] flex-col bg-background text-lt-body ${showMobileRegister ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
@@ -64,11 +67,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <Footer />
       {showMobileRegister && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgb(0_0_0/0.08)] md:hidden">
-          <Link href="/complaint" data-testid="link-mobile-sticky-register"
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-lt-black transition-colors hover:bg-lt-orange-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-2 border-t border-border bg-card px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgb(0_0_0/0.08)] md:hidden">
+          <Link href={registerHref} data-testid="link-mobile-sticky-register"
+            className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-sm font-bold text-lt-black transition-colors hover:bg-lt-orange-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lt-focus">
             Register Complaint <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
+          <ScanPoleButton label={selectedPole ? 'Scan another QR' : 'Scan QR'} className="max-w-28 flex-col gap-0.5 px-2 text-[10px]" />
         </div>
       )}
     </div>

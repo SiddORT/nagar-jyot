@@ -7,6 +7,7 @@ import { apiMessage, coord } from '@/lib/poles';
 import { DemoTag, ErrorPanel, Field, StatusBadge } from '@/components/poles/bits';
 import { PoleLocationMap } from '@/components/poles/pole-map';
 import { PublicLayout, usePageMeta } from '@/components/public/layout';
+import { ScanPoleButton } from '@/components/public/scan-pole-button';
 
 const CODE_RE = /^[A-Za-z0-9-]{1,40}$/;
 
@@ -85,7 +86,10 @@ export default function PublicPolePage() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-12">
-        <Link href="/poles" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-lt-support hover:text-lt-black" data-testid="link-back-gallery"><ArrowLeft className="h-4 w-4" />All light poles</Link>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <Link href="/poles" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-lt-support hover:text-lt-black" data-testid="link-back-gallery"><ArrowLeft className="h-4 w-4" />All light poles</Link>
+          <ScanPoleButton />
+        </div>
         {body}
       </div>
     </PublicLayout>

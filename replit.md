@@ -69,6 +69,7 @@ Keep QR sticker dimensions and exported document layouts isolated from portal th
 The user wants a working application, not static mockups. Follow the current Product scope above.
 Filter panels should start collapsed and use an icon-only funnel toggle rather than visible Show/Hide text.
 On mobile public pages, keep Register Complaint fixed at the bottom without covering content; omit this navigation action on the registration flow itself.
+If a pole is already selected, the sticky Register Complaint action must go directly to that pole's registration, not ask the citizen to select it again. Provide a Scan another QR option on pole pages.
 
 ## Gotchas
 
