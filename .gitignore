@@ -10,3 +10,4 @@ coverage/
 .cache/
 .tmp/
 uploads/
+*.tsbuildinfo
