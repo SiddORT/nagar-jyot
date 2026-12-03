@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { seedAdministrator } from "./lib/auth";
 import { seedPoles } from "./lib/poles";
+import { cleanupComplaintPhotos } from "./lib/complaint-storage";
 
 const rawPort = process.env["PORT"];
 
@@ -19,8 +20,11 @@ if (Number.isNaN(port) || port <= 0) {
 
 await seedAdministrator();
 await seedPoles();
+const cleanPhotos = () => cleanupComplaintPhotos().catch(() => logger.warn("Complaint photo cleanup could not run; it will be retried."));
+void cleanPhotos();
+setInterval(() => void cleanPhotos(), 60 * 60 * 1000).unref();
 
-app.listen(port, (err) => {
+const server = app.listen(port, (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");
     process.exit(1);
@@ -28,3 +32,5 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
 });
+server.requestTimeout = 60_000;
+server.headersTimeout = 30_000;

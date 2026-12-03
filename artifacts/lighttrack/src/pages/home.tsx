@@ -3,13 +3,13 @@ import { ArrowRight, ClipboardList, Lightbulb, QrCode } from 'lucide-react';
 import { PublicLayout, usePageMeta } from '@/components/public/layout';
 
 const CARDS = [
-  { icon: QrCode, title: 'Report a Streetlight Issue', text: 'Scan the QR code on your light pole and report an issue.', cta: 'Register Complaint', href: '/poles', id: 'report' },
-  { icon: ClipboardList, title: 'Track Your Complaint', text: 'Check the current status of your submitted complaint.', cta: 'Track Complaint', href: '/track', id: 'track' },
+  { icon: QrCode, title: 'Report a Streetlight Issue', text: 'Scan the QR code on your light pole and report an issue.', cta: 'Register Complaint', href: '/complaint', id: 'report' },
+  { icon: ClipboardList, title: 'Track Your Complaint', text: 'Online tracking is not available yet. Keep your complaint reference safe.', cta: 'About Tracking', href: '/track', id: 'track' },
   { icon: Lightbulb, title: 'Smart Streetlight Network', text: 'Every registered light pole has a unique identity and QR code.', cta: 'Explore Light Poles', href: '/poles', id: 'explore' },
 ];
 
 export default function HomePage() {
-  usePageMeta('LightTrack · Brighter Streets. Better Communities.', 'Report faulty streetlights, track complaints and contribute to a brighter neighbourhood.');
+  usePageMeta('LightTrack · Brighter Streets. Better Communities.', 'Report faulty streetlights and contribute to a brighter neighbourhood. Online tracking is not yet available.');
   return (
     <PublicLayout>
       <section className="relative isolate overflow-hidden bg-[#0F3537] text-white">
@@ -23,10 +23,10 @@ export default function HomePage() {
             Brighter Streets.<br /><span className="font-serif font-semibold italic text-[#F7C38D]">Better Communities.</span>
           </h1>
           <p className="lt-rise mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg" style={{ animationDelay: '160ms' }}>
-            Help us keep our streets safe and illuminated. Report faulty streetlights, track complaints and contribute to a brighter neighbourhood.
+            Help us keep our streets safe and illuminated. Report faulty streetlights and save your complaint reference for future tracking.
           </p>
           <div className="lt-rise mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '240ms' }}>
-            <Link href="/poles" data-testid="link-hero-register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#F3A65A] px-6 font-bold text-[#123F41] shadow-[0_10px_30px_-10px_#F3A65A] transition hover:-translate-y-0.5">
+            <Link href="/complaint" data-testid="link-hero-register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#F3A65A] px-6 font-bold text-[#123F41] shadow-[0_10px_30px_-10px_#F3A65A] transition hover:-translate-y-0.5">
               Register a Complaint <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link href="/track" data-testid="link-hero-track" className="inline-flex h-12 items-center justify-center rounded-xl border border-white/30 bg-white/5 px-6 font-semibold text-white backdrop-blur transition hover:bg-white/15">

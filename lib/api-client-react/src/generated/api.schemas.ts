@@ -5,6 +5,83 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type ComplaintInputCategory = typeof ComplaintInputCategory[keyof typeof ComplaintInputCategory];
+
+
+export const ComplaintInputCategory = {
+  Light_Not_Working: 'Light Not Working',
+  Light_Flickering: 'Light Flickering',
+  Dim_Light: 'Dim Light',
+  Pole_Damaged: 'Pole Damaged',
+  Exposed_Wiring: 'Exposed Wiring',
+  Pole_Missing: 'Pole Missing',
+  Other: 'Other',
+} as const;
+
+export type ComplaintInputPriority = typeof ComplaintInputPriority[keyof typeof ComplaintInputPriority];
+
+
+export const ComplaintInputPriority = {
+  Low: 'Low',
+  Medium: 'Medium',
+  High: 'High',
+  Emergency: 'Emergency',
+} as const;
+
+export interface ComplaintInput {
+  /** @pattern ^[A-Za-z0-9-]{1,40}$ */
+  poleCode: string;
+  category: ComplaintInputCategory;
+  priority: ComplaintInputPriority;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  remarks: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  citizenName: string;
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  mobile: string;
+  /** @maxLength 254 */
+  email?: string;
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  citizenLatitude?: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  citizenLongitude?: number;
+}
+
+export type ComplaintSubmission = ComplaintInput & ({
+  photo?: Blob | File;
+});
+
+export type ComplaintConfirmationStatus = typeof ComplaintConfirmationStatus[keyof typeof ComplaintConfirmationStatus];
+
+
+export const ComplaintConfirmationStatus = {
+  Open: 'Open',
+} as const;
+
+export interface ComplaintConfirmation {
+  reference: string;
+  poleCode: string;
+  category: string;
+  priority: string;
+  createdAt: string;
+  status: ComplaintConfirmationStatus;
+}
+
 export type PoleInputOperationalStatus = typeof PoleInputOperationalStatus[keyof typeof PoleInputOperationalStatus];
 
 
@@ -189,6 +266,32 @@ export interface Message {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetComplaintPoleOptionsParams = {
+/**
+ * @maxLength 160
+ */
+zone?: string;
+/**
+ * @maxLength 160
+ */
+ward?: string;
+/**
+ * @maxLength 160
+ */
+street?: string;
+/**
+ * @maxLength 100
+ */
+search?: string;
+};
+
+export type GetComplaintPoleOptions200 = {
+  zones: string[];
+  wards: string[];
+  streets: string[];
+  poles: PublicPole[];
+};
 
 export type ListPolesParams = {
 /**

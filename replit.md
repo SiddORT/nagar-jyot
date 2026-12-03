@@ -41,10 +41,11 @@ Light Pole Complaint Management System — Smart Streetlight Monitoring & Compla
 Current scope: administrator login/logout, protected dashboard shell, and Light Pole Master:
 inventory CRUD, immutable IDs/QR associations, QR PNG/ZIP downloads, printed stickers,
 Leaflet pole location selection/previews, and public read-only pole information.
-Complaints, GIS Map, Ward Analytics, Reports, and Settings remain explicit placeholders.
+Citizen complaint registration is available publicly; administrator complaint management,
+GIS Map, Ward Analytics, Reports, and Settings remain explicit placeholders.
 Public website scope includes the homepage, active-pole QR gallery, read-only pole details/map,
-complaint-registration placeholder carrying Pole ID, and honest tracking placeholder.
-Do not implement citizen complaint submission, complaint management, the full GIS module, or analytics until requested.
+complaint registration carrying the permanent printed Pole ID, and honest tracking placeholder.
+Do not implement administrator complaint management, the full GIS module, or analytics until requested.
 The user specifically requires preserving the existing login/dashboard appearance while adding this module.
 The public tagline is “Brighter Streets. Better Communities.” Keep the existing admin login copy unchanged.
 The public gallery lists only operationally `Active`, non-archived poles; scanned non-archived poles remain viewable even when under maintenance or inactive.
@@ -68,6 +69,7 @@ The user wants a working application, not static mockups. Follow the current Pro
 - Preview QR codes are test-only. Publish before printing permanent field stickers, and retain the published origin for already printed codes.
 - `node scripts/src/test-light-poles.mjs` — checks API CRUD, ID concurrency, validation, QR decoding/downloads, and unauthorized access; creates and archives only its own test poles.
 - `node scripts/src/test-public-poles.mjs` — read-only public API/QR decoding checks and existing admin-access regression check.
+- Citizen complaint migration, private App Storage configuration, API contracts, and test commands: `docs/citizen-complaints.md`.
 
 ## Pointers
 

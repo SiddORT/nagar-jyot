@@ -1,1 +1,2 @@
 - [Form validation compatibility](form-validation-compatibility.md) — keep Zod and React Hook Form resolver versions compatible; partial validation must return field errors.
+- [App Storage server writes](app-storage-server-writes.md) — use sidecar signing when SDK project discovery fails; keep anonymous complaint uploads server-mediated and private.

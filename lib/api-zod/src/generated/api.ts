@@ -8,6 +8,113 @@
 import * as zod from 'zod';
 
 
+export const getComplaintPoleOptionsQueryZoneMax = 160;
+
+export const getComplaintPoleOptionsQueryWardMax = 160;
+
+export const getComplaintPoleOptionsQueryStreetMax = 160;
+
+export const getComplaintPoleOptionsQuerySearchMax = 100;
+
+
+
+export const GetComplaintPoleOptionsQueryParams = zod.object({
+  "zone": zod.coerce.string().max(getComplaintPoleOptionsQueryZoneMax).optional(),
+  "ward": zod.coerce.string().max(getComplaintPoleOptionsQueryWardMax).optional(),
+  "street": zod.coerce.string().max(getComplaintPoleOptionsQueryStreetMax).optional(),
+  "search": zod.coerce.string().max(getComplaintPoleOptionsQuerySearchMax).optional()
+})
+
+export const GetComplaintPoleOptionsResponse = zod.object({
+  "zones": zod.array(zod.string()),
+  "wards": zod.array(zod.string()),
+  "streets": zod.array(zod.string()),
+  "poles": zod.array(zod.object({
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "operationalStatus": zod.string(),
+  "isDemo": zod.boolean()
+}))
+})
+
+
+export const getComplaintPolePathCodeRegExp = new RegExp('^[A-Za-z0-9-]{1,40}$');
+
+
+export const GetComplaintPoleParams = zod.object({
+  "code": zod.coerce.string().regex(getComplaintPolePathCodeRegExp)
+})
+
+export const GetComplaintPoleResponse = zod.object({
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "operationalStatus": zod.string(),
+  "isDemo": zod.boolean()
+})
+
+
+/**
+ * Single optional photo, at most 5242880 bytes, decoded JPEG/PNG/WebP.
+ * Idempotency-Key is a client UUID retained in memory for uncertain retries.
+ * Identical normalized payload and photo bytes return the original confirmation.
+ * Reusing a key with different data returns 409. No public read endpoint exists.
+ */
+export const SubmitComplaintHeader = zod.object({
+  "Idempotency-Key": zod.uuid(),
+  "X-LightTrack-Request": zod.enum(['complaint'])
+})
+
+export const submitComplaintBodyOnePoleCodeRegExp = new RegExp('^[A-Za-z0-9-]{1,40}$');
+export const submitComplaintBodyOneRemarksMax = 2000;
+
+export const submitComplaintBodyOneCitizenNameMax = 120;
+
+export const submitComplaintBodyOneMobileMax = 40;
+
+export const submitComplaintBodyOneEmailMax = 254;
+
+export const submitComplaintBodyOneCitizenLatitudeMin = -90;
+export const submitComplaintBodyOneCitizenLatitudeMax = 90;
+
+export const submitComplaintBodyOneCitizenLongitudeMin = -180;
+export const submitComplaintBodyOneCitizenLongitudeMax = 180;
+
+
+
+export const SubmitComplaintBody = zod.object({
+  "poleCode": zod.string().regex(submitComplaintBodyOnePoleCodeRegExp),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']),
+  "remarks": zod.string().min(1).max(submitComplaintBodyOneRemarksMax),
+  "citizenName": zod.string().min(1).max(submitComplaintBodyOneCitizenNameMax),
+  "mobile": zod.string().min(1).max(submitComplaintBodyOneMobileMax),
+  "email": zod.string().max(submitComplaintBodyOneEmailMax).optional(),
+  "citizenLatitude": zod.number().min(submitComplaintBodyOneCitizenLatitudeMin).max(submitComplaintBodyOneCitizenLatitudeMax).optional(),
+  "citizenLongitude": zod.number().min(submitComplaintBodyOneCitizenLongitudeMin).max(submitComplaintBodyOneCitizenLongitudeMax).optional()
+}).and(zod.object({
+  "photo": zod.instanceof(Blob).optional()
+}))
+
+export const SubmitComplaintResponse = zod.object({
+  "reference": zod.string(),
+  "poleCode": zod.string(),
+  "category": zod.string(),
+  "priority": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['Open'])
+})
+
+
 /**
  * Returns server health status
  * @summary Health check

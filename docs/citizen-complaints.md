@@ -1,0 +1,108 @@
+# Citizen complaint registration
+
+## Scope and navigation
+
+- Public: `/complaint`, `/complaint/:poleId` (permanent printed **pole code**).
+- Existing `/pole/:code` destinations and QR associations are unchanged. Active, non-archived pole pages link to registration; other statuses explain why they cannot accept new complaints.
+- Legacy `/complaint/register?poleId=CODE` remains supported.
+- Existing home, gallery, login and administrator routes remain in place.
+- `/track` deliberately announces that tracking is not yet available. There is no tracking/search API or administrator complaint management in this phase.
+
+## Database migration
+
+The project previously used Drizzle schema push rather than a migration journal. Do not recreate or destructively synchronize the database.
+
+For development, using the existing configured `DATABASE_URL`:
+
+```sh
+node scripts/src/apply-complaint-migration.mjs
+```
+
+This first runs `lib/db/migrations/0000_pole_status_baseline.sql`, adding only the two nullable audit columns already expected by the existing pole-status code if missing. It then runs `lib/db/migrations/0001_citizen_complaints.sql`, an additive, rerunnable SQL transaction creating `complaints`, `complaint_attachments`, `complaint_photo_staging`, their sequences, constraints and indexes. Existing poles, operational status/history, sessions and administrator data are untouched. Apply this SQL through the approved migration process for any other environment before running the updated API. This task did not deploy or modify a production database.
+
+Drizzle definitions mirror the SQL. Use this migration for an existing schema-push baseline; do not introduce a new baseline or run `push-force`.
+
+References use the complaint primary-key PostgreSQL sequence and a database-server year default, with a stored generated `CMP-<year>-<at least five digits>` column. References never depend on a count or maximum. Sequence gaps after rollback are normal; numbering does not reset each year. The database's configured timezone determines the year.
+
+Complaints have a pole FK, requested category/priority, immutable initial `Open` status, contact details, optional **paired supplementary GPS**, UUID idempotency key, normalized payload hash, and timestamps. Attachments are one per complaint with private key, verified type, byte count, dimensions and creation time. Files are not stored in PostgreSQL.
+
+## Private durable photos
+
+Uses built-in Replit App Storage (GCS-backed), not a deployment filesystem or an external third-party account. Development storage was configured during implementation. Required server configuration:
+
+- `PRIVATE_OBJECT_DIR`: private bucket/prefix supplied by App Storage setup.
+- Replit sidecar signing access, using the official App Storage signed-object protocol exclusively on the server.
+- `DEFAULT_OBJECT_STORAGE_BUCKET_ID` and `PUBLIC_OBJECT_SEARCH_PATHS` are also created by App Storage setup, but this module does not serve the public prefix.
+
+Ensure the intended environment has its App Storage private directory configured and sidecar access before using photo submission. There are **no public attachment routes, directory listings, browser presigned upload URLs, or contact/complaint read APIs**. A missing/failing store returns an explicit error and does not silently discard the photo or fall back to local files. No citizen authentication was added: the specification explicitly requires anonymous registration. The general-purpose authenticated upload templates are not mounted.
+
+The server accepts one multipart image <=5 MiB, JPEG (`.jpg` uses `image/jpeg`), PNG or WebP, matching actual decoded type, at most 20 megapixels and non-animated. Sharp fully decodes and re-encodes it, removing embedded metadata including EXIF GPS. Re-encoded output must also fit 5 MiB. User filenames are never used as keys.
+
+A committed staging ledger is created before storage writes. Failed transactions attempt object deletion; failed deletions and uncertain COMMIT outcomes remain queued. Startup and hourly reconciliation remove unattached objects older than 24 hours, 100 per pass; attached objects are preserved. Keep the API running for periodic cleanup. Files remain private and survive app restarts independently of the deployment filesystem. The photo upload occurs server-side so arbitrary bytes cannot bypass validation into permanent attachments.
+
+## Public API contract
+
+Source: `lib/api-spec/openapi.yaml`; regenerate with:
+
+```sh
+pnpm --filter @workspace/api-spec run codegen
+```
+
+- `GET /api/complaint-poles/options?zone=&ward=&street=&search=` — active, non-archived location choices. Wards need zone; streets need zone and ward; pole choices need all three. Pole search is literal, case-insensitive, bounded to 100 matches; narrow by printed code if needed. Responses use allowlists.
+- `GET /api/complaint-poles/:code` — eligible public pole details only; 404 unknown, 409 inactive/maintenance, 410 archived.
+- `POST /api/complaints` — multipart form with `poleCode`, `category`, `priority`, `remarks`, `citizenName`, `mobile`, optional `email`, paired `citizenLatitude`/`citizenLongitude`, optional `photo`.
+  - Headers: `Idempotency-Key: <UUID>` and `X-LightTrack-Request: complaint`.
+  - Same-origin/fetch-site checks mirror the existing API's proxy-aware approach. No permissive CORS is enabled; the custom header prevents cross-site simple-form submissions.
+  - Per-process/IP limit: 20 attempts/15 minutes, checked before multipart decoding/storage. All attempts count. Deployment-level shared rate limits are a separate hardening option for multiple replicas.
+  - Existing JSON limit remains 8 KiB. Multipart has one-file, per-field, part-count, and file-size limits; server request and header timeouts bound slow uploads.
+  - Mobile removes whitespace, parentheses, dots and hyphens, accepting ten local digits or `+` and 7–15 international digits, first digit nonzero. Optional email is validated; text is trimmed and bounded. GPS is optional and never replaces official pole coordinates.
+  - Server rechecks eligibility with a row lock inside the complaint transaction. It does not change pole status or automatically escalate citizen-requested priority.
+  - PostgreSQL advisory transaction locks and unique UUID/reference constraints serialize retries and parallel submissions across processes.
+  - Identical normalized details and original photo bytes return the original confirmation even if the pole later becomes ineligible. Changed payload under the same key returns 409.
+  - A 200 response contains only `reference`, `poleCode`, `category`, `priority`, `createdAt`, `status`. No public retrieval by reference or UUID exists.
+  - Validation errors may include `fields: {fieldName: string[]}`. Contact values, request bodies, multipart data, SQL errors and private object keys are not logged by submission handlers.
+
+## Client retries and privacy
+
+The browser keeps the UUID, frozen payload and photo only in component memory. While pending or after an uncertain network/server result, the form locks and offers **Retry same submission** using exactly the same key and payload. A synchronous guard prevents double clicks from generating parallel keys. Leaving/reloading the page loses that memory; a before-unload warning is shown while pending or uncertain. Explicitly unlocking for a new submission warns about duplicate risk. Do not place PII or retry data in URLs, localStorage or sessionStorage.
+
+Confirmation renders only the successful server response. Save the reference before navigating away. Contact fields are not retained on the confirmation screen.
+
+## Verification commands and coverage
+
+```sh
+pnpm run typecheck
+node scripts/src/test-public-poles.mjs
+node scripts/src/test-light-poles.mjs
+pnpm --filter @workspace/scripts exec tsx src/test-complaints.mjs
+pnpm --filter @workspace/scripts exec tsx src/test-complaint-photo-edges.mjs
+# Optional explicit restart check:
+pnpm --filter @workspace/scripts exec tsx src/test-complaint-storage-persistence.mjs seed
+# Restart the managed API workflow, then:
+pnpm --filter @workspace/scripts exec tsx src/test-complaint-storage-persistence.mjs verify
+```
+
+Complaint integration checks create/delete only their own clearly labelled fixtures. They exercise normalization and limits, all 28 category/priority combinations in parallel, unique references, identical/mismatched concurrent retries, eligibility changes and locking, rollback after attachment failure, storage failure/orphan cleanup, cascading options, private-field allowlists, same-origin/UUID checks, real durable uploads for JPEG/PNG/WebP, spoofed/disallowed/corrupt/oversized images, paired GPS, and rate limiting. The test intentionally exhausts its development IP rate-limit window; restart the API or wait 15 minutes before manually submitting from that same IP. It deletes its real uploaded test files afterward.
+
+Browser-only checks and actual results belong in the final handoff; the commands above describe available checks, not a claim that every check has run.
+
+## Results verified in development
+
+- Workspace `pnpm run typecheck`: passed across shared libraries, API, web, mockup sandbox and scripts.
+- Existing public-pole and light-pole integration scripts: passed, including authentication, all pole status transitions, private audit context, immutable QR associations and QR downloads.
+- Complaint integration script: **65 assertions passed**, including all 28 category/priority combinations, parallel unique references and idempotent retries, transactional eligibility locking, real JPEG/PNG/WebP private uploads, rejection cases, cleanup, privacy and rate limits.
+- Supplemental image checks: embedded metadata was stripped; animated WebP and >20-megapixel images were rejected.
+- Explicit storage persistence probe: object bytes and committed PostgreSQL staging metadata survived restarting the API; anonymous direct object reads were denied. The probe was deleted afterward.
+- Browser: public navigation, partial-form errors, QR-prefilled/invalid-code entry, keyboard priority selection, 2,000-character limit, simulated GPS denial, and desktop/402px layout passed. Manual cascading selection initially exposed a native-select replacement crash; keeping selects mounted during loading fixed it, and the same tester rechecked only that flow at both widths.
+- Browser: a server-successful submission with an intentionally dropped response locked the form; retry returned the original confirmation. PostgreSQL contained exactly one matching complaint. Tracking showed the explicit unavailable notice.
+- Browser: page-generated PNG selection, single preview, replacement and removal passed at 402px. Contact data was absent from URLs, localStorage and sessionStorage.
+- Not physically verified: a device camera, the real OS file chooser, and a real GPS permission grant. GPS denial was simulated; actual image decoding/storage was independently covered through the API. The map loaded in the preview; its tile-error fallback was implemented but not tested by forcing a tile outage.
+
+## Main changed files
+
+- Public routes and registration: `artifacts/lighttrack/src/App.tsx`, `src/pages/complaint-register.tsx`, `src/components/complaint/complaint-map.tsx`.
+- Public integration/copy: `src/pages/public-pole.tsx`, `src/pages/home.tsx`, `src/pages/track.tsx`, `src/components/public/layout.tsx` in the same web artifact.
+- API: `artifacts/api-server/src/routes/complaints.ts`, `src/lib/complaints.ts`, `src/lib/complaint-validation.ts`, `src/lib/complaint-storage.ts`, plus router/startup/error-handler wiring.
+- Database: `lib/db/src/schema/complaints.ts`, `complaint-attachments.ts`, schema exports, and the two additive SQL migrations.
+- Contracts: `lib/api-spec/openapi.yaml` and regenerated React client/Zod validators and types. The validator package includes DOM types because generated multipart schemas reference Node's available `Blob` global.
+- Checks/setup: the complaint migration runner and three `test-complaint*.mjs` scripts in `scripts/src/`; this guide and `replit.md`.

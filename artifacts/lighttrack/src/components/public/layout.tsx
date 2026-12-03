@@ -5,7 +5,7 @@ import ortLogo from '@assets/onerooftech_logo_1796265132138.jpg';
 
 export const NAV = [
   { href: '/', label: 'Home', id: 'home' },
-  { href: '/poles', label: 'Register a Complaint', id: 'poles' },
+  { href: '/complaint', label: 'Register a Complaint', id: 'poles' },
   { href: '/track', label: 'Track Complaint', id: 'track' },
 ];
 
@@ -43,7 +43,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     f(); window.addEventListener('scroll', f, { passive: true });
     return () => window.removeEventListener('scroll', f);
   }, []);
-  const active = (h: string) => (h === '/' ? loc === '/' : loc.startsWith(h) || (h === '/poles' && (loc.startsWith('/pole/') || loc.startsWith('/complaint'))));
+  const active = (h: string) => (h === '/' ? loc === '/' : loc.startsWith(h) || (h === '/complaint' && loc.startsWith('/pole/')));
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[#F4F7F5] text-[#263238]">
@@ -100,7 +100,7 @@ function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs md:flex-row md:items-center md:justify-between lg:px-8">
-          <p className="max-w-2xl leading-relaxed text-white/55" data-testid="text-demo-disclaimer">Demonstration platform. Pole records marked "Demo" are fictional and do not represent real municipal assets. Complaint submission and tracking are not yet live; for urgent faults, contact your ward office.</p>
+          <p className="max-w-2xl leading-relaxed text-white/55" data-testid="text-demo-disclaimer">Demonstration platform. Pole records marked "Demo" are fictional and do not represent real municipal assets. Online complaint tracking is not yet available. LightTrack is not an emergency service; for dangerous faults, contact your ward office or emergency services.</p>
           <div className="flex items-center gap-2 text-white/60"><span>By</span><img src={ortLogo} alt="ORT" className="h-7 w-auto rounded-sm" /></div>
         </div>
       </div>

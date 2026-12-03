@@ -26,7 +26,11 @@ import type {
 
 import type {
   Admin,
+  ComplaintConfirmation,
+  ComplaintSubmission,
   DownloadPoleQrBulkParams,
+  GetComplaintPoleOptions200,
+  GetComplaintPoleOptionsParams,
   HealthStatus,
   ListPolesParams,
   LoginInput,
@@ -67,6 +71,297 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetComplaintPoleOptionsUrl = (params?: GetComplaintPoleOptionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/complaint-poles/options?${stringifiedParams}` : `/api/complaint-poles/options`
+}
+
+export const getComplaintPoleOptions = async (params?: GetComplaintPoleOptionsParams, options?: Parameters<typeof customFetch>[1]): Promise<GetComplaintPoleOptions200> => {
+
+  return customFetch<GetComplaintPoleOptions200>(getGetComplaintPoleOptionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComplaintPoleOptionsQueryKey = (params?: GetComplaintPoleOptionsParams,) => {
+    return [
+    `/api/complaint-poles/options`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetComplaintPoleOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError = ErrorType<unknown>>(params?: GetComplaintPoleOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComplaintPoleOptionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComplaintPoleOptions>>> = ({ signal }) => getComplaintPoleOptions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetComplaintPoleOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getComplaintPoleOptions>>>
+export type GetComplaintPoleOptionsQueryError = ErrorType<unknown>
+
+
+export function useGetComplaintPoleOptions<TData = Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetComplaintPoleOptionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getComplaintPoleOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getComplaintPoleOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetComplaintPoleOptions<TData = Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError = ErrorType<unknown>>(
+ params?: GetComplaintPoleOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getComplaintPoleOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getComplaintPoleOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetComplaintPoleOptions<TData = Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError = ErrorType<unknown>>(
+ params?: GetComplaintPoleOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetComplaintPoleOptions<TData = Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError = ErrorType<unknown>>(
+ params?: GetComplaintPoleOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPoleOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetComplaintPoleOptionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetComplaintPoleUrl = (code: string,) => {
+
+
+
+
+  return `/api/complaint-poles/${code}`
+}
+
+export const getComplaintPole = async (code: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicPole> => {
+
+  return customFetch<PublicPole>(getGetComplaintPoleUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComplaintPoleQueryKey = (code: string,) => {
+    return [
+    `/api/complaint-poles/${code}`
+    ] as const;
+    }
+
+
+export const getGetComplaintPoleQueryOptions = <TData = Awaited<ReturnType<typeof getComplaintPole>>, TError = ErrorType<void>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPole>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComplaintPoleQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComplaintPole>>> = ({ signal }) => getComplaintPole(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComplaintPole>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetComplaintPoleQueryResult = NonNullable<Awaited<ReturnType<typeof getComplaintPole>>>
+export type GetComplaintPoleQueryError = ErrorType<void>
+
+
+export function useGetComplaintPole<TData = Awaited<ReturnType<typeof getComplaintPole>>, TError = ErrorType<void>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPole>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getComplaintPole>>,
+          TError,
+          Awaited<ReturnType<typeof getComplaintPole>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetComplaintPole<TData = Awaited<ReturnType<typeof getComplaintPole>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPole>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getComplaintPole>>,
+          TError,
+          Awaited<ReturnType<typeof getComplaintPole>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetComplaintPole<TData = Awaited<ReturnType<typeof getComplaintPole>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPole>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetComplaintPole<TData = Awaited<ReturnType<typeof getComplaintPole>>, TError = ErrorType<void>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getComplaintPole>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetComplaintPoleQueryOptions(code,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitComplaintUrl = () => {
+
+
+
+
+  return `/api/complaints`
+}
+
+/**
+ * Single optional photo, at most 5242880 bytes, decoded JPEG/PNG/WebP.
+ * Idempotency-Key is a client UUID retained in memory for uncertain retries.
+ * Identical normalized payload and photo bytes return the original confirmation.
+ * Reusing a key with different data returns 409. No public read endpoint exists.
+ */
+export const submitComplaint = async (complaintSubmission: ComplaintSubmission, options?: Parameters<typeof customFetch>[1]): Promise<ComplaintConfirmation> => {
+    const formData = new FormData();
+formData.append(`poleCode`, complaintSubmission.poleCode);
+formData.append(`category`, complaintSubmission.category);
+formData.append(`priority`, complaintSubmission.priority);
+formData.append(`remarks`, complaintSubmission.remarks);
+formData.append(`citizenName`, complaintSubmission.citizenName);
+formData.append(`mobile`, complaintSubmission.mobile);
+if(complaintSubmission.email !== undefined) {
+ formData.append(`email`, complaintSubmission.email);
+ }
+if(complaintSubmission.citizenLatitude !== undefined) {
+ formData.append(`citizenLatitude`, complaintSubmission.citizenLatitude.toString())
+ }
+if(complaintSubmission.citizenLongitude !== undefined) {
+ formData.append(`citizenLongitude`, complaintSubmission.citizenLongitude.toString())
+ }
+
+if(complaintSubmission.photo !== undefined) {
+ formData.append(`photo`, complaintSubmission.photo);
+ }
+
+  return customFetch<ComplaintConfirmation>(getSubmitComplaintUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSubmitComplaintMutationKey = () => ['submitComplaint'] as const;
+
+export const getSubmitComplaintMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitComplaint>>, TError,SubmitComplaintMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitComplaint>>, TError,SubmitComplaintMutationVariables, TContext> => {
+
+const mutationKey = getSubmitComplaintMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitComplaint>>, SubmitComplaintMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitComplaint(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitComplaintMutationResult = NonNullable<Awaited<ReturnType<typeof submitComplaint>>>
+    export type SubmitComplaintMutationBody = BodyType<ComplaintSubmission>
+    export type SubmitComplaintMutationError = ErrorType<void>
+    export type SubmitComplaintMutationVariables = {data: BodyType<ComplaintSubmission>}
+
+    export const useSubmitComplaint = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitComplaint>>, TError,SubmitComplaintMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitComplaint>>,
+        TError,
+        SubmitComplaintMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitComplaintMutationOptions(options), queryClient);
+    }
 
 export const getHealthCheckUrl = () => {
 

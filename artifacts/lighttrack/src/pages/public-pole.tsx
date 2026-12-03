@@ -17,7 +17,7 @@ export function Notice({ icon: Icon, title, text, testId }: { icon: typeof Archi
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#164E50]/8 text-[#164E50]"><Icon className="h-6 w-6" /></div>
       <h1 className="mt-4 text-xl font-bold text-[#164E50]">{title}</h1>
       <p className="mt-2 text-sm text-[#64716D]">{text}</p>
-      <Link href="/poles" className="mt-6 inline-flex h-11 items-center gap-1.5 rounded-lg bg-[#164E50] px-5 text-sm font-bold text-white" data-testid="link-browse-poles"><ArrowLeft className="h-4 w-4" />Browse registered poles</Link>
+      <Link href="/complaint" className="mt-6 inline-flex h-11 items-center gap-1.5 rounded-lg bg-[#164E50] px-5 text-sm font-bold text-white" data-testid="link-browse-poles"><ArrowLeft className="h-4 w-4" />Choose a pole from the list</Link>
     </div>
   );
 }
@@ -60,14 +60,24 @@ export default function PublicPolePage() {
           </section>
         </div>
         <aside className="space-y-5">
+          {p.operationalStatus === 'Active' ? (
           <section className="lt-rise rounded-2xl bg-[#164E50] p-6 text-white sm:p-7" style={{ animationDelay: '120ms' }}>
             <Megaphone className="h-6 w-6 text-[#F3A65A]" />
             <h2 className="mt-3 text-xl font-bold">Something wrong with this light?</h2>
             <p className="mt-1.5 text-sm text-white/75">Flickering, dark, damaged or leaning. Report it against this exact pole so the right crew is sent.</p>
-            <Link href={`/complaint/register?poleId=${encodeURIComponent(p.poleCode)}`} data-testid="link-report-issue" className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#F3A65A] font-bold text-[#123F41] transition hover:-translate-y-0.5">
-              Report an Issue with This Pole <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <Link href={`/complaint/${encodeURIComponent(p.poleCode)}`} data-testid="link-report-issue" className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#F3A65A] font-bold text-[#123F41] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              Register a Complaint for This Pole <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </section>
+          ) : (
+          <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6 sm:p-7" style={{ animationDelay: '120ms' }} data-testid="status-complaint-unavailable">
+            <Megaphone className="h-6 w-6 text-[#164E50]" />
+            <h2 className="mt-3 text-lg font-bold text-[#164E50]">Complaints are paused for this pole</h2>
+            <p className="mt-1.5 text-sm text-[#64716D]">{p.operationalStatus === 'Under Maintenance'
+              ? 'This pole is already under maintenance by the ward team, so new complaints are not accepted until work is complete.'
+              : `This pole is currently marked ${p.operationalStatus} in municipal records, so online complaints cannot be registered against it. For an urgent hazard, contact your ward office.`}</p>
+          </section>
+          )}
           <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6" style={{ animationDelay: '160ms' }}>
             <h2 className="mb-4 text-sm font-bold text-[#164E50]">Pole QR code</h2>
             <QrBlock code={p.poleCode} size="lg" />

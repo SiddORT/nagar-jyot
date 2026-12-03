@@ -37,7 +37,10 @@ app.use((_req, res, next) => {
 app.use("/api", router);
 app.use("/api", (_req, res) => { res.status(404).json({ error: "Endpoint not found." }); });
 const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
-  req.log.error({ err }, "API request failed");
+  // Body-parser errors can include the raw request body. Never log those for
+  // the anonymous citizen endpoint, including malformed non-multipart requests.
+  if (req.path === "/api/complaints") req.log.error("Complaint request failed before submission.");
+  else req.log.error({ err }, "API request failed");
   const status = typeof err.status === "number" && err.status >= 400 && err.status < 500 ? err.status : 500;
   res.status(status).json({ error: status === 500 ? "Something went wrong. Please try again." : "Invalid request." });
 };

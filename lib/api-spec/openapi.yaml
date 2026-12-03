@@ -11,6 +11,70 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /complaint-poles/options:
+    get:
+      operationId: getComplaintPoleOptions
+      parameters:
+        - { name: zone, in: query, schema: { type: string, maxLength: 160 } }
+        - { name: ward, in: query, schema: { type: string, maxLength: 160 } }
+        - { name: street, in: query, schema: { type: string, maxLength: 160 } }
+        - { name: search, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Cascading choices from active non-archived poles; poles require all three location filters
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [zones, wards, streets, poles]
+                properties:
+                  zones: { type: array, items: { type: string } }
+                  wards: { type: array, items: { type: string } }
+                  streets: { type: array, items: { type: string } }
+                  poles: { type: array, items: { $ref: "#/components/schemas/PublicPole" } }
+  /complaint-poles/{code}:
+    get:
+      operationId: getComplaintPole
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9-]{1,40}$' } }
+      responses:
+        "200":
+          description: Eligible pole identified by permanent printed code, never database ID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicPole" }
+        "404": { description: Unknown pole }
+        "409": { description: Inactive or under maintenance }
+        "410": { description: Archived }
+  /complaints:
+    post:
+      operationId: submitComplaint
+      description: |
+        Single optional photo, at most 5242880 bytes, decoded JPEG/PNG/WebP.
+        Idempotency-Key is a client UUID retained in memory for uncertain retries.
+        Identical normalized payload and photo bytes return the original confirmation.
+        Reusing a key with different data returns 409. No public read endpoint exists.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-LightTrack-Request, in: header, required: true, schema: { type: string, enum: [complaint] } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ComplaintSubmission"
+      responses:
+        "200":
+          description: Registered or identical retry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintConfirmation" }
+        "400": { description: Invalid fields or image }
+        "403": { description: Cross-origin request rejected }
+        "409": { description: Ineligible pole or mismatched retry }
+        "413": { description: Photo or multipart limits exceeded }
+        "429": { description: Rate limited }
+        "503": { description: Photo storage unavailable; no complaint saved }
   /healthz:
     get:
       operationId: healthCheck
@@ -244,6 +308,35 @@ paths:
               schema: { type: string, format: binary }
 components:
   schemas:
+    ComplaintSubmission:
+      allOf:
+        - { $ref: "#/components/schemas/ComplaintInput" }
+        - type: object
+          properties:
+            photo: { type: string, format: binary }
+    ComplaintInput:
+      type: object
+      required: [poleCode, category, priority, remarks, citizenName, mobile]
+      properties:
+        poleCode: { type: string, pattern: '^[A-Za-z0-9-]{1,40}$' }
+        category: { type: string, enum: [Light Not Working, Light Flickering, Dim Light, Pole Damaged, Exposed Wiring, Pole Missing, Other] }
+        priority: { type: string, enum: [Low, Medium, High, Emergency] }
+        remarks: { type: string, minLength: 1, maxLength: 2000 }
+        citizenName: { type: string, minLength: 1, maxLength: 120 }
+        mobile: { type: string, minLength: 1, maxLength: 40 }
+        email: { type: string, maxLength: 254 }
+        citizenLatitude: { type: number, minimum: -90, maximum: 90 }
+        citizenLongitude: { type: number, minimum: -180, maximum: 180 }
+    ComplaintConfirmation:
+      type: object
+      required: [reference, poleCode, category, priority, createdAt, status]
+      properties:
+        reference: { type: string }
+        poleCode: { type: string }
+        category: { type: string }
+        priority: { type: string }
+        createdAt: { type: string, format: date-time }
+        status: { type: string, enum: [Open] }
     PoleInput:
       type: object
       required: [zone, ward, street, address, latitude, longitude, installationDate, operationalStatus]

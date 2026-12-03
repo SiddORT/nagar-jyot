@@ -8,7 +8,15 @@
 
 export * from './admin';
 export * from './adminRole';
+export * from './complaintConfirmation';
+export * from './complaintConfirmationStatus';
+export * from './complaintInput';
+export * from './complaintInputCategory';
+export * from './complaintInputPriority';
+export * from './complaintSubmission';
 export * from './downloadPoleQrBulkParams';
+export * from './getComplaintPoleOptions200';
+export * from './getComplaintPoleOptionsParams';
 export * from './healthStatus';
 export * from './listPolesParams';
 export * from './loginInput';

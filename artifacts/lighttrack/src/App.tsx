@@ -49,7 +49,9 @@ function Router() {
         <Route path="/" component={HomePage} />
         <Route path="/poles" component={PublicPolesPage} />
         <Route path="/track" component={TrackPage} />
+        <Route path="/complaint" component={ComplaintRegisterPage} />
         <Route path="/complaint/register" component={ComplaintRegisterPage} />
+        <Route path="/complaint/:poleId" component={ComplaintRegisterPage} />
         <Route path="/login" component={LoginPage} />
         <Route path="/pole/:code" component={PublicPolePage} />
         <Route path="/admin" component={AdminRoutes} />

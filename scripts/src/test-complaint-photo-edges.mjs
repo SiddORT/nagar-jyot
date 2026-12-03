@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { validatePhoto } from "../../artifacts/api-server/src/lib/complaint-validation.ts";
+const require = createRequire(new URL("../../artifacts/api-server/package.json", import.meta.url));
+const sharp = require("sharp");
+const file = (buffer,mimetype) => ({buffer,size:buffer.length,mimetype});
+const original = await sharp({create:{width:8,height:8,channels:3,background:"#164e50"}}).withMetadata().jpeg().toBuffer();
+assert.ok((await sharp(original).metadata()).exif);
+const sanitized=await validatePhoto(file(original,"image/jpeg"));
+assert.equal((await sharp(sanitized.bytes).metadata()).exif,undefined);
+const huge=await sharp({create:{width:5000,height:4001,channels:3,background:"#164e50"}}).png().toBuffer();
+await assert.rejects(()=>validatePhoto(file(huge,"image/png")),e=>e.status===400);
+const frames=Buffer.alloc(8*16*3,200);
+frames.fill(30,8*8*3);
+const animated=await sharp(frames,{raw:{width:8,height:16,channels:3,pageHeight:8}}).webp({loop:0,delay:[100,100]}).toBuffer();
+assert.equal((await sharp(animated,{animated:true}).metadata()).pages,2);
+await assert.rejects(()=>validatePhoto(file(animated,"image/webp")),e=>e.status===400);
+console.log("PASS: photo metadata stripping, >20-megapixel rejection, and animated WebP rejection.");
