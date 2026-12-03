@@ -7,7 +7,6 @@ import { apiMessage, coord } from '@/lib/poles';
 import { DemoTag, ErrorPanel, Field, StatusBadge } from '@/components/poles/bits';
 import { PoleLocationMap } from '@/components/poles/pole-map';
 import { PublicLayout, usePageMeta } from '@/components/public/layout';
-import { QrBlock } from '@/pages/public-poles';
 
 const CODE_RE = /^[A-Za-z0-9-]{1,40}$/;
 
@@ -78,10 +77,6 @@ export default function PublicPolePage() {
               : `This pole is currently marked ${p.operationalStatus} in municipal records, so online complaints cannot be registered against it. For an urgent hazard, contact your ward office.`}</p>
           </section>
           )}
-          <section className="lt-rise rounded-2xl border border-border bg-card p-6" style={{ animationDelay: '160ms' }}>
-            <h2 className="mb-4 text-sm font-bold text-lt-black">Pole QR code</h2>
-            <QrBlock code={p.poleCode} size="lg" />
-          </section>
         </aside>
       </div>
     );

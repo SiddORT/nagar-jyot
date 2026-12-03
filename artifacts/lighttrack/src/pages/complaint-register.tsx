@@ -24,7 +24,6 @@ const CATEGORIES = Object.values(ComplaintInputCategory) as string[];
 const PRIORITIES = Object.values(ComplaintInputPriority) as string[];
 const PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const PHOTO_MAX = 5 * 1024 * 1024;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function photoMessage(m: string) {
   if (/animat/i.test(m)) return 'Animated images are not accepted. Please use a still JPEG, PNG or WebP photo.';
@@ -41,7 +40,6 @@ const schema = z.object({
   remarks: z.string().trim().min(1, 'Please describe the issue.').max(2000, 'Keep the description under 2000 characters.'),
   citizenName: z.string().trim().min(1, 'Enter your name.').max(120, 'Name must be 120 characters or fewer.'),
   mobile: z.string().trim().min(1, 'Enter your mobile number.').refine((v) => validMobile(normalizeMobile(v)), 'Use a 10-digit number, or + country code followed by 7 to 15 digits.'),
-  email: z.string().trim().max(254, 'Email must be 254 characters or fewer.').refine((v) => !v || EMAIL_RE.test(v), 'Enter a valid email address, or leave it blank.'),
 });
 type Values = z.infer<typeof schema>;
 
@@ -192,7 +190,7 @@ export default function ComplaintRegisterPage() {
 
 function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: PublicPole | null; picked: PublicPole | null; onPick: (p: PublicPole | null) => void; onDone: (c: ComplaintConfirmation) => void }) {
   const pole = fixedPole ?? picked;
-  const form = useForm<Values>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: { category: '', priority: 'Medium', remarks: '', citizenName: '', mobile: '', email: '' } });
+  const form = useForm<Values>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: { category: '', priority: 'Medium', remarks: '', citizenName: '', mobile: '' } });
   const { register, handleSubmit, watch, setError, formState: { errors } } = form;
   const remarksLen = watch('remarks').length;
   const priority = watch('priority');
@@ -263,7 +261,7 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
         const data = (err as { data?: unknown }).data as { error?: unknown; fields?: Record<string, unknown> } | null | undefined;
         const fields = data && typeof data === 'object' && data.fields && typeof data.fields === 'object' ? data.fields : null;
         if (fields) {
-          const formKeys = ['category', 'priority', 'remarks', 'citizenName', 'mobile', 'email'] as const;
+          const formKeys = ['category', 'priority', 'remarks', 'citizenName', 'mobile'] as const;
           for (const [k, v] of Object.entries(fields)) {
             const msg = Array.isArray(v) && typeof v[0] === 'string' ? v[0] : 'This value was rejected.';
             if ((formKeys as readonly string[]).includes(k)) setError(k as (typeof formKeys)[number], { type: 'server', message: msg });
@@ -293,7 +291,6 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
       remarks: v.remarks.trim(),
       citizenName: v.citizenName.trim(),
       mobile: normalizeMobile(v.mobile),
-      ...(v.email.trim() ? { email: v.email.trim() } : {}),
       ...(gps.state === 'ok' && gps.lat !== undefined && gps.lng !== undefined ? { citizenLatitude: gps.lat, citizenLongitude: gps.lng } : {}),
       ...(photo ? { photo } : {}),
     };
@@ -407,7 +404,7 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
 
         <Card step={4} title="Your contact details" hint="So the ward team can reach you about this fault.">
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+            <div>
               <label htmlFor="citizenName" className="text-sm font-bold text-lt-black">Full name</label>
               <input id="citizenName" autoComplete="name" maxLength={160} {...register('citizenName')} aria-invalid={!!errors.citizenName} aria-describedby={errors.citizenName ? 'name-err' : undefined} className={`${inputCls(!!errors.citizenName)} mt-1.5 h-12`} data-testid="input-name" />
               <FieldErr id="name-err" msg={errors.citizenName?.message} />
@@ -416,11 +413,6 @@ function ComplaintForm({ fixedPole, picked, onPick, onDone }: { fixedPole: Publi
               <label htmlFor="mobile" className="text-sm font-bold text-lt-black">Mobile number</label>
               <input id="mobile" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} placeholder="98765 43210 or +91 98765 43210" {...register('mobile')} aria-invalid={!!errors.mobile} aria-describedby={errors.mobile ? 'mobile-err' : undefined} className={`${inputCls(!!errors.mobile)} mt-1.5 h-12`} data-testid="input-mobile" />
               <FieldErr id="mobile-err" msg={errors.mobile?.message} />
-            </div>
-            <div>
-              <label htmlFor="email" className="text-sm font-bold text-lt-black">Email <span className="font-normal text-lt-support">(optional)</span></label>
-              <input id="email" type="email" autoComplete="email" maxLength={254} {...register('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-err' : undefined} className={`${inputCls(!!errors.email)} mt-1.5 h-12`} data-testid="input-email" />
-              <FieldErr id="email-err" msg={errors.email?.message} />
             </div>
           </div>
           <p className="mt-5 flex gap-2 rounded-xl bg-lt-black/[0.05] p-3 text-xs leading-relaxed text-lt-body" data-testid="text-privacy">
