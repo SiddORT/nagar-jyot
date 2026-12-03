@@ -25,6 +25,8 @@ export const NAV = [
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
+const SIDEBAR_NAV = NAV.filter((item) => item.href !== '/admin/settings');
+
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || 'A';
 }
@@ -121,7 +123,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </div>
       <p className="px-6 pt-6 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-lt-inverse/45">Operations</p>
       <ul className="flex-1 space-y-0.5 px-3">
-        {NAV.map((item) => {
+        {SIDEBAR_NAV.map((item) => {
           const isActive = isNavActive(item.href);
           const Icon = item.icon;
           return (
