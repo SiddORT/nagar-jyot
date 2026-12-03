@@ -4,7 +4,7 @@ import { useGetAdminComplaintSummary, getGetAdminComplaintSummaryQueryKey } from
 import { sameOrigin } from '@/lib/auth';
 import { SummaryCards, PriorityBadge, StatusBadge, QueryError, fmtDate, type SummaryKey } from '@/components/complaint/admin-complaint-ui';
 
-const AVAILABLE = ['/admin/light-poles', '/admin/complaints', '/admin/map', '/admin/analytics'];
+const AVAILABLE = ['/admin/light-poles', '/admin/complaints', '/admin/map', '/admin/analytics', '/admin/reports'];
 const cardHref = (k: SummaryKey) => k === 'total' ? '/admin/complaints' : k === 'emergency' ? '/admin/complaints?priority=Emergency'
   : `/admin/complaints?status=${encodeURIComponent(k === 'open' ? 'Open' : k === 'inProgress' ? 'In Progress' : 'Resolved')}`;
 

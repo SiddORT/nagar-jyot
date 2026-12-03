@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:dashboard": "tsx src/test-dashboard.mjs",
+    "test:reports": "tsx src/test-reports.mjs",
     "test:gis-analytics": "tsx src/test-gis-analytics.mjs",
     "test:complaint-tracking": "node src/test-complaint-tracking-logs.mjs",
     "hello": "tsx ./src/hello.ts",

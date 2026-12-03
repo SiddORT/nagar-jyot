@@ -39,11 +39,13 @@ import type {
   DashboardComplaint,
   DashboardOperations,
   DownloadPoleQrBulkParams,
+  DownloadReportParams,
   GetComplaintPoleOptions200,
   GetComplaintPoleOptionsParams,
   GetDashboardOperationsParams,
   GetDashboardRecentParams,
   GetGisParams,
+  GetReportPageParams,
   GetWardAnalyticsParams,
   GisOptions,
   GisResult,
@@ -60,6 +62,9 @@ import type {
   PoleStatusInput,
   PoleUpdateInput,
   PublicPole,
+  ReportFilters,
+  ReportTable,
+  ReportView,
   WardAnalytics
 } from './api.schemas';
 
@@ -282,6 +287,393 @@ export function useGetDashboardRecent<TData = Awaited<ReturnType<typeof getDashb
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetDashboardRecentQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetReportOptionsUrl = () => {
+
+
+
+
+  return `/api/admin/reports/options`
+}
+
+export const getReportOptions = async ( options?: Parameters<typeof customFetch>[1]): Promise<GisOptions> => {
+
+  return customFetch<GisOptions>(getGetReportOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReportOptionsQueryKey = () => {
+    return [
+    `/api/admin/reports/options`
+    ] as const;
+    }
+
+
+export const getGetReportOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getReportOptions>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReportOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReportOptions>>> = ({ signal }) => getReportOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReportOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReportOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getReportOptions>>>
+export type GetReportOptionsQueryError = ErrorType<void>
+
+
+export function useGetReportOptions<TData = Awaited<ReturnType<typeof getReportOptions>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReportOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getReportOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReportOptions<TData = Awaited<ReturnType<typeof getReportOptions>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReportOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getReportOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReportOptions<TData = Awaited<ReturnType<typeof getReportOptions>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetReportOptions<TData = Awaited<ReturnType<typeof getReportOptions>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReportOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateReportPreviewUrl = () => {
+
+
+
+
+  return `/api/admin/reports/preview`
+}
+
+/**
+ * Captures one repeatable-read PostgreSQL dataset for all seven reports. UTC inclusive submission dates. Inventory ignores complaint predicates. Maximum 10000 complaints and 10000 scoped poles; larger selections fail explicitly. Session-bound capture expires after 15 minutes or server restart. All responses private/no-store.
+ */
+export const createReportPreview = async (reportFilters: ReportFilters, options?: Parameters<typeof customFetch>[1]): Promise<ReportView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReportView>(getCreateReportPreviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reportFilters)
+  }
+);}
+
+
+
+
+
+export const getCreateReportPreviewMutationKey = () => ['createReportPreview'] as const;
+
+export const getCreateReportPreviewMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReportPreview>>, TError,CreateReportPreviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReportPreview>>, TError,CreateReportPreviewMutationVariables, TContext> => {
+
+const mutationKey = getCreateReportPreviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReportPreview>>, CreateReportPreviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createReportPreview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReportPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof createReportPreview>>>
+    export type CreateReportPreviewMutationBody = BodyType<ReportFilters>
+    export type CreateReportPreviewMutationError = ErrorType<void>
+    export type CreateReportPreviewMutationVariables = {data: BodyType<ReportFilters>}
+
+    export const useCreateReportPreview = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReportPreview>>, TError,CreateReportPreviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createReportPreview>>,
+        TError,
+        CreateReportPreviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateReportPreviewMutationOptions(options), queryClient);
+    }
+
+export const getGetReportPageUrl = (params: GetReportPageParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/reports/page?${stringifiedParams}` : `/api/admin/reports/page`
+}
+
+export const getReportPage = async (params: GetReportPageParams, options?: Parameters<typeof customFetch>[1]): Promise<ReportTable> => {
+
+  return customFetch<ReportTable>(getGetReportPageUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReportPageQueryKey = (params?: GetReportPageParams,) => {
+    return [
+    `/api/admin/reports/page`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetReportPageQueryOptions = <TData = Awaited<ReturnType<typeof getReportPage>>, TError = ErrorType<void>>(params: GetReportPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportPage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReportPageQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReportPage>>> = ({ signal }) => getReportPage(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReportPage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReportPageQueryResult = NonNullable<Awaited<ReturnType<typeof getReportPage>>>
+export type GetReportPageQueryError = ErrorType<void>
+
+
+export function useGetReportPage<TData = Awaited<ReturnType<typeof getReportPage>>, TError = ErrorType<void>>(
+ params: GetReportPageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportPage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReportPage>>,
+          TError,
+          Awaited<ReturnType<typeof getReportPage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReportPage<TData = Awaited<ReturnType<typeof getReportPage>>, TError = ErrorType<void>>(
+ params: GetReportPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportPage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReportPage>>,
+          TError,
+          Awaited<ReturnType<typeof getReportPage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReportPage<TData = Awaited<ReturnType<typeof getReportPage>>, TError = ErrorType<void>>(
+ params: GetReportPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportPage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetReportPage<TData = Awaited<ReturnType<typeof getReportPage>>, TError = ErrorType<void>>(
+ params: GetReportPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportPage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReportPageQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDownloadReportUrl = (params: DownloadReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/reports/download?${stringifiedParams}` : `/api/admin/reports/download`
+}
+
+/**
+ * Entire selected report from the same capture, never only a table page. HTML is an isolated printable document; no public assets contain report data.
+ */
+export const downloadReport = async (params: DownloadReportParams, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadReportQueryKey = (params?: DownloadReportParams,) => {
+    return [
+    `/api/admin/reports/download`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getDownloadReportQueryOptions = <TData = Awaited<ReturnType<typeof downloadReport>>, TError = ErrorType<void>>(params: DownloadReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadReport>>> = ({ signal }) => downloadReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadReport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DownloadReportQueryResult = NonNullable<Awaited<ReturnType<typeof downloadReport>>>
+export type DownloadReportQueryError = ErrorType<void>
+
+
+export function useDownloadReport<TData = Awaited<ReturnType<typeof downloadReport>>, TError = ErrorType<void>>(
+ params: DownloadReportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadReport>>,
+          TError,
+          Awaited<ReturnType<typeof downloadReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDownloadReport<TData = Awaited<ReturnType<typeof downloadReport>>, TError = ErrorType<void>>(
+ params: DownloadReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadReport>>,
+          TError,
+          Awaited<ReturnType<typeof downloadReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDownloadReport<TData = Awaited<ReturnType<typeof downloadReport>>, TError = ErrorType<void>>(
+ params: DownloadReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useDownloadReport<TData = Awaited<ReturnType<typeof downloadReport>>, TError = ErrorType<void>>(
+ params: DownloadReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDownloadReportQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

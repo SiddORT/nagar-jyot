@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { db, administrators, adminSessions } from "@workspace/db";
 import type { Request, Response, NextFunction, CookieOptions } from "express";
+import { clearReports } from "./report-captures";
 
 const cookieName = "lighttrack_session";
 const cookieOptions: CookieOptions = {
@@ -32,6 +33,7 @@ export async function clearSession(req: Request, res: Response): Promise<void> {
   const token = req.cookies?.[cookieName];
   if (typeof token === "string") {
     await db.delete(adminSessions).where(eq(adminSessions.tokenHash, digest(token)));
+    clearReports(token);
   }
   res.clearCookie(cookieName, cookieOptions);
 }

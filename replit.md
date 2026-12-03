@@ -80,4 +80,8 @@ The user wants a working application, not static mockups. Follow the current Pro
 
 ## Pointers
 
+- Nagarjyot administrator Reports & Export is implemented at `/admin/reports`;
+  contracts, UTC/inventory scope rules, capture limits, export privacy and
+  verification limitations are documented in `docs/reports-and-export.md`.
+
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details

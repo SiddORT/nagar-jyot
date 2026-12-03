@@ -21,12 +21,13 @@ import { useCrossTabAuthSync } from '@/lib/auth';
 import { Route, Switch, useLocation, useSearch, Redirect, Router as WouterRouter } from 'wouter';
 import AdminMapPage from '@/pages/admin-map';
 import AdminAnalyticsPage from '@/pages/admin-analytics';
+import AdminReportsPage from '@/pages/admin-reports';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 });
 
-const PLACEHOLDERS = ['reports', 'settings'];
+const PLACEHOLDERS = ['settings'];
 
 function aliasTo(target: string) {
   return function AliasRedirect() {
@@ -52,6 +53,7 @@ function AdminRoutes() {
           <Route path="/admin/gis-map" component={GisAlias} />
           <Route path="/admin/analytics" component={AdminAnalyticsPage} />
           <Route path="/admin/ward-analytics" component={AnalyticsAlias} />
+          <Route path="/admin/reports" component={AdminReportsPage} />
           {PLACEHOLDERS.map((p) => (
             <Route key={p} path={`/admin/${p}`} component={PlaceholderPage} />
           ))}

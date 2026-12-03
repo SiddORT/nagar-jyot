@@ -5,20 +5,31 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export type PoleOperationalStatus = typeof PoleOperationalStatus[keyof typeof PoleOperationalStatus];
+export type ReportSection = typeof ReportSection[keyof typeof ReportSection];
 
 
-export const PoleOperationalStatus = {
-  Active: 'Active',
-  Inactive: 'Inactive',
-  Under_Maintenance: 'Under Maintenance',
+export const ReportSection = {
+  complaints: 'complaints',
+  wards: 'wards',
+  priorities: 'priorities',
+  statuses: 'statuses',
+  categories: 'categories',
+  poles: 'poles',
+  resolution: 'resolution',
 } as const;
 
-export interface GisLocation {
-  zone: string;
-  ward: string;
-  street: string;
-}
+export type ReportFiltersPeriod = typeof ReportFiltersPeriod[keyof typeof ReportFiltersPeriod];
+
+
+export const ReportFiltersPeriod = {
+  today: 'today',
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+  month: 'month',
+  lastMonth: 'lastMonth',
+  custom: 'custom',
+} as const;
 
 export type ComplaintCategory = typeof ComplaintCategory[keyof typeof ComplaintCategory];
 
@@ -51,6 +62,123 @@ export const AdminComplaintStatus = {
   In_Progress: 'In Progress',
   Resolved: 'Resolved',
 } as const;
+
+export interface ReportFilters {
+  period?: ReportFiltersPeriod;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  from?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  to?: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  zone?: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  ward?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  street?: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  poleCode?: string;
+  category?: ComplaintCategory;
+  priority?: ComplaintPriority;
+  status?: AdminComplaintStatus;
+}
+
+export type ReportColumnType = typeof ReportColumnType[keyof typeof ReportColumnType];
+
+
+export const ReportColumnType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+} as const;
+
+export interface ReportColumn {
+  label: string;
+  type: ReportColumnType;
+}
+
+export interface ReportRow {
+  cells: (string | number | null)[];
+}
+
+export interface ReportTable {
+  title: string;
+  columns: ReportColumn[];
+  rows: ReportRow[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+export interface ReportMetric {
+  label: string;
+  /** @nullable */
+  value: number | null;
+}
+
+export interface ReportSeriesPoint {
+  name: string;
+  /** @nullable */
+  count: number | null;
+}
+
+export type ReportChartKind = typeof ReportChartKind[keyof typeof ReportChartKind];
+
+
+export const ReportChartKind = {
+  bar: 'bar',
+  pie: 'pie',
+  line: 'line',
+  percentage: 'percentage',
+} as const;
+
+export interface ReportChart {
+  title: string;
+  kind: ReportChartKind;
+  points: ReportSeriesPoint[];
+}
+
+export interface ReportView {
+  captureId: string;
+  generatedAt: string;
+  expiresAt: string;
+  from: string;
+  to: string;
+  timezone: string;
+  scope: string;
+  filters: ReportFilters;
+  metrics: ReportMetric[];
+  performance: ReportMetric[];
+  charts: ReportChart[];
+  table: ReportTable;
+  limit: number;
+}
+
+export type PoleOperationalStatus = typeof PoleOperationalStatus[keyof typeof PoleOperationalStatus];
+
+
+export const PoleOperationalStatus = {
+  Active: 'Active',
+  Inactive: 'Inactive',
+  Under_Maintenance: 'Under Maintenance',
+} as const;
+
+export interface GisLocation {
+  zone: string;
+  ward: string;
+  street: string;
+}
 
 export interface GisOptions {
   locations: GisLocation[];
@@ -624,6 +752,51 @@ export type GetDashboardRecentParams = {
  */
 search?: string;
 };
+
+export type GetReportPageParams = {
+captureId: string;
+section: ReportSection;
+/**
+ * @minimum 1
+ * @maximum 10000
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+size?: number;
+/**
+ * @minimum 0
+ * @maximum 20
+ */
+sort?: number;
+direction?: GetReportPageDirection;
+};
+
+export type GetReportPageDirection = typeof GetReportPageDirection[keyof typeof GetReportPageDirection];
+
+
+export const GetReportPageDirection = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
+
+export type DownloadReportParams = {
+captureId: string;
+section: ReportSection;
+format: DownloadReportFormat;
+};
+
+export type DownloadReportFormat = typeof DownloadReportFormat[keyof typeof DownloadReportFormat];
+
+
+export const DownloadReportFormat = {
+  xlsx: 'xlsx',
+  pdf: 'pdf',
+  csv: 'csv',
+  html: 'html',
+} as const;
 
 export type GetGisParams = {
 /**

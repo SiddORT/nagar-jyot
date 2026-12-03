@@ -64,6 +64,162 @@ export const GetDashboardRecentResponseItem = zod.object({
 export const GetDashboardRecentResponse = zod.array(GetDashboardRecentResponseItem)
 
 
+export const GetReportOptionsResponse = zod.object({
+  "locations": zod.array(zod.object({
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string()
+})),
+  "categories": zod.array(zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other'])),
+  "priorities": zod.array(zod.enum(['Low', 'Medium', 'High', 'Emergency'])),
+  "statuses": zod.array(zod.enum(['Open', 'In Progress', 'Resolved'])),
+  "operationalStatuses": zod.array(zod.enum(['Active', 'Inactive', 'Under Maintenance']))
+})
+
+
+/**
+ * Captures one repeatable-read PostgreSQL dataset for all seven reports. UTC inclusive submission dates. Inventory ignores complaint predicates. Maximum 10000 complaints and 10000 scoped poles; larger selections fail explicitly. Session-bound capture expires after 15 minutes or server restart. All responses private/no-store.
+ */
+export const createReportPreviewBodyPeriodDefault = `30d`;
+export const createReportPreviewBodyFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createReportPreviewBodyToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createReportPreviewBodyZoneMax = 120;
+
+export const createReportPreviewBodyWardMax = 120;
+
+export const createReportPreviewBodyStreetMax = 200;
+
+export const createReportPreviewBodyPoleCodeMax = 100;
+
+
+
+export const CreateReportPreviewBody = zod.object({
+  "period": zod.enum(['today', '7d', '30d', '90d', 'month', 'lastMonth', 'custom']).default(createReportPreviewBodyPeriodDefault),
+  "from": zod.string().regex(createReportPreviewBodyFromRegExp).optional(),
+  "to": zod.string().regex(createReportPreviewBodyToRegExp).optional(),
+  "zone": zod.string().min(1).max(createReportPreviewBodyZoneMax).optional(),
+  "ward": zod.string().min(1).max(createReportPreviewBodyWardMax).optional(),
+  "street": zod.string().min(1).max(createReportPreviewBodyStreetMax).optional(),
+  "poleCode": zod.string().min(1).max(createReportPreviewBodyPoleCodeMax).optional(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']).optional(),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']).optional(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']).optional()
+})
+
+export const createReportPreviewResponseFiltersPeriodDefault = `30d`;
+export const createReportPreviewResponseFiltersFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createReportPreviewResponseFiltersToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createReportPreviewResponseFiltersZoneMax = 120;
+
+export const createReportPreviewResponseFiltersWardMax = 120;
+
+export const createReportPreviewResponseFiltersStreetMax = 200;
+
+export const createReportPreviewResponseFiltersPoleCodeMax = 100;
+
+
+
+export const CreateReportPreviewResponse = zod.object({
+  "captureId": zod.string(),
+  "generatedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "from": zod.string(),
+  "to": zod.string(),
+  "timezone": zod.string(),
+  "scope": zod.string(),
+  "filters": zod.object({
+  "period": zod.enum(['today', '7d', '30d', '90d', 'month', 'lastMonth', 'custom']).default(createReportPreviewResponseFiltersPeriodDefault),
+  "from": zod.string().regex(createReportPreviewResponseFiltersFromRegExp).optional(),
+  "to": zod.string().regex(createReportPreviewResponseFiltersToRegExp).optional(),
+  "zone": zod.string().min(1).max(createReportPreviewResponseFiltersZoneMax).optional(),
+  "ward": zod.string().min(1).max(createReportPreviewResponseFiltersWardMax).optional(),
+  "street": zod.string().min(1).max(createReportPreviewResponseFiltersStreetMax).optional(),
+  "poleCode": zod.string().min(1).max(createReportPreviewResponseFiltersPoleCodeMax).optional(),
+  "category": zod.enum(['Light Not Working', 'Light Flickering', 'Dim Light', 'Pole Damaged', 'Exposed Wiring', 'Pole Missing', 'Other']).optional(),
+  "priority": zod.enum(['Low', 'Medium', 'High', 'Emergency']).optional(),
+  "status": zod.enum(['Open', 'In Progress', 'Resolved']).optional()
+}),
+  "metrics": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number().nullable()
+})),
+  "performance": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number().nullable()
+})),
+  "charts": zod.array(zod.object({
+  "title": zod.string(),
+  "kind": zod.enum(['bar', 'pie', 'line', 'percentage']),
+  "points": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.number().nullable()
+}))
+})),
+  "table": zod.object({
+  "title": zod.string(),
+  "columns": zod.array(zod.object({
+  "label": zod.string(),
+  "type": zod.enum(['text', 'number', 'date'])
+})),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.union([zod.string(),zod.number(),zod.null()]))
+})),
+  "total": zod.int(),
+  "page": zod.int(),
+  "size": zod.int()
+}),
+  "limit": zod.int()
+})
+
+
+export const getReportPageQueryPageDefault = 1;
+export const getReportPageQueryPageMax = 10000;
+
+export const getReportPageQuerySizeDefault = 25;
+export const getReportPageQuerySizeMax = 100;
+
+export const getReportPageQuerySortDefault = 0;
+export const getReportPageQuerySortMin = 0;
+export const getReportPageQuerySortMax = 20;
+
+export const getReportPageQueryDirectionDefault = `asc`;
+
+export const GetReportPageQueryParams = zod.object({
+  "captureId": zod.uuid(),
+  "section": zod.enum(['complaints', 'wards', 'priorities', 'statuses', 'categories', 'poles', 'resolution']),
+  "page": zod.coerce.number().int().min(1).max(getReportPageQueryPageMax).default(getReportPageQueryPageDefault),
+  "size": zod.coerce.number().int().min(1).max(getReportPageQuerySizeMax).default(getReportPageQuerySizeDefault),
+  "sort": zod.coerce.number().int().min(getReportPageQuerySortMin).max(getReportPageQuerySortMax).default(getReportPageQuerySortDefault),
+  "direction": zod.enum(['asc', 'desc']).default(getReportPageQueryDirectionDefault)
+})
+
+export const GetReportPageResponse = zod.object({
+  "title": zod.string(),
+  "columns": zod.array(zod.object({
+  "label": zod.string(),
+  "type": zod.enum(['text', 'number', 'date'])
+})),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.union([zod.string(),zod.number(),zod.null()]))
+})),
+  "total": zod.int(),
+  "page": zod.int(),
+  "size": zod.int()
+})
+
+
+/**
+ * Entire selected report from the same capture, never only a table page. HTML is an isolated printable document; no public assets contain report data.
+ */
+export const DownloadReportQueryParams = zod.object({
+  "captureId": zod.uuid(),
+  "section": zod.enum(['complaints', 'wards', 'priorities', 'statuses', 'categories', 'poles', 'resolution']),
+  "format": zod.enum(['xlsx', 'pdf', 'csv', 'html'])
+})
+
+export const DownloadReportResponse = zod.unknown()
+
+
 export const GetGisOptionsResponse = zod.object({
   "locations": zod.array(zod.object({
   "zone": zod.string(),

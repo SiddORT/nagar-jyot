@@ -41,6 +41,75 @@ paths:
         "400": { description: Invalid search }
         "401": { description: Administrator session required }
         "503": { description: Service unavailable }
+  /admin/reports/options:
+    get:
+      operationId: getReportOptions
+      security: [{ adminSession: [] }]
+      responses:
+        "200":
+          description: Private geography including archived assets and enum options
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GisOptions" }
+        "401": { description: Administrator required }
+  /admin/reports/preview:
+    post:
+      operationId: createReportPreview
+      security: [{ adminSession: [] }]
+      description: Captures one repeatable-read PostgreSQL dataset for all seven reports. UTC inclusive submission dates. Inventory ignores complaint predicates. Maximum 10000 complaints and 10000 scoped poles; larger selections fail explicitly. Session-bound capture expires after 15 minutes or server restart. All responses private/no-store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportFilters" }
+      responses:
+        "200":
+          description: Captured report metadata, aggregates, charts and first complaint page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportView" }
+        "400": { description: Invalid filters }
+        "401": { description: Administrator required }
+        "413": { description: Narrow selection to at most 10000 complaints and poles }
+        "429": { description: Reporting capacity reached; retry shortly }
+  /admin/reports/page:
+    get:
+      operationId: getReportPage
+      security: [{ adminSession: [] }]
+      parameters:
+        - { name: captureId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: section, in: query, required: true, schema: { $ref: "#/components/schemas/ReportSection" } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: sort, in: query, schema: { type: integer, minimum: 0, maximum: 20, default: 0 } }
+        - { name: direction, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
+      responses:
+        "200":
+          description: Bounded deterministic page from immutable captured data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportTable" }
+        "400": { description: Invalid pagination or sort }
+        "401": { description: Administrator required }
+        "410": { description: Capture expired; refresh preview }
+  /admin/reports/download:
+    get:
+      operationId: downloadReport
+      security: [{ adminSession: [] }]
+      description: Entire selected report from the same capture, never only a table page. HTML is an isolated printable document; no public assets contain report data.
+      parameters:
+        - { name: captureId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: section, in: query, required: true, schema: { $ref: "#/components/schemas/ReportSection" } }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [xlsx, pdf, csv, html] } }
+      responses:
+        "200":
+          description: Full report download
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "400": { description: Invalid format }
+        "401": { description: Administrator required }
+        "410": { description: Capture expired; refresh preview }
   /admin/gis/options:
     get:
       operationId: getGisOptions
@@ -524,6 +593,86 @@ components:
       in: cookie
       name: lighttrack_session
   schemas:
+    ReportSection:
+      type: string
+      enum: [complaints, wards, priorities, statuses, categories, poles, resolution]
+    ReportFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        period: { type: string, enum: [today, 7d, 30d, 90d, month, lastMonth, custom], default: 30d }
+        from: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        to: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        zone: { type: string, minLength: 1, maxLength: 120 }
+        ward: { type: string, minLength: 1, maxLength: 120 }
+        street: { type: string, minLength: 1, maxLength: 200 }
+        poleCode: { type: string, minLength: 1, maxLength: 100 }
+        category: { $ref: "#/components/schemas/ComplaintCategory" }
+        priority: { $ref: "#/components/schemas/ComplaintPriority" }
+        status: { $ref: "#/components/schemas/AdminComplaintStatus" }
+    ReportColumn:
+      type: object
+      required: [label, type]
+      properties:
+        label: { type: string }
+        type: { type: string, enum: [text, number, date] }
+    ReportRow:
+      type: object
+      required: [cells]
+      properties:
+        cells:
+          type: array
+          items:
+            oneOf:
+              - { type: string }
+              - { type: number }
+              - { type: "null" }
+    ReportTable:
+      type: object
+      required: [title, columns, rows, total, page, size]
+      properties:
+        title: { type: string }
+        columns: { type: array, items: { $ref: "#/components/schemas/ReportColumn" } }
+        rows: { type: array, items: { $ref: "#/components/schemas/ReportRow" } }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+    ReportMetric:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string }
+        value: { type: [number, "null"] }
+    ReportSeriesPoint:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: [number, "null"] }
+    ReportChart:
+      type: object
+      required: [title, kind, points]
+      properties:
+        title: { type: string }
+        kind: { type: string, enum: [bar, pie, line, percentage] }
+        points: { type: array, items: { $ref: "#/components/schemas/ReportSeriesPoint" } }
+    ReportView:
+      type: object
+      required: [captureId, generatedAt, expiresAt, from, to, timezone, scope, filters, metrics, performance, charts, table, limit]
+      properties:
+        captureId: { type: string }
+        generatedAt: { type: string }
+        expiresAt: { type: string }
+        from: { type: string }
+        to: { type: string }
+        timezone: { type: string }
+        scope: { type: string }
+        filters: { $ref: "#/components/schemas/ReportFilters" }
+        metrics: { type: array, items: { $ref: "#/components/schemas/ReportMetric" } }
+        performance: { type: array, items: { $ref: "#/components/schemas/ReportMetric" } }
+        charts: { type: array, items: { $ref: "#/components/schemas/ReportChart" } }
+        table: { $ref: "#/components/schemas/ReportTable" }
+        limit: { type: integer }
     PoleOperationalStatus:
       type: string
       enum: [Active, Inactive, Under Maintenance]
