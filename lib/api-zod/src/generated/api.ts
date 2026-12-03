@@ -267,6 +267,48 @@ export const GetPoleQrResponse = zod.object({
 })
 
 
+/**
+ * @summary List operationally active, non-archived public poles
+ */
+export const ListPublicPolesResponseItem = zod.object({
+  "poleCode": zod.string(),
+  "zone": zod.string(),
+  "ward": zod.string(),
+  "street": zod.string(),
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "operationalStatus": zod.string(),
+  "isDemo": zod.boolean()
+})
+export const ListPublicPolesResponse = zod.array(ListPublicPolesResponseItem)
+
+
+export const getPublicPoleQrPathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const GetPublicPoleQrParams = zod.object({
+  "code": zod.coerce.string().regex(getPublicPoleQrPathCodeRegExp)
+})
+
+export const GetPublicPoleQrResponse = zod.object({
+  "poleCode": zod.string(),
+  "url": zod.string(),
+  "imageDataUrl": zod.string(),
+  "isPreview": zod.boolean()
+})
+
+
+export const downloadPublicPoleQrPathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
+
+
+export const DownloadPublicPoleQrParams = zod.object({
+  "code": zod.coerce.string().regex(downloadPublicPoleQrPathCodeRegExp)
+})
+
+export const DownloadPublicPoleQrResponse = zod.unknown()
+
+
 export const getPublicPolePathCodeRegExp = new RegExp('^LP-MH-[0-9]{4,}$');
 
 
@@ -279,6 +321,7 @@ export const GetPublicPoleResponse = zod.object({
   "zone": zod.string(),
   "ward": zod.string(),
   "street": zod.string(),
+  "address": zod.string(),
   "latitude": zod.number(),
   "longitude": zod.number(),
   "operationalStatus": zod.string(),

@@ -42,15 +42,20 @@ Current scope: administrator login/logout, protected dashboard shell, and Light 
 inventory CRUD, immutable IDs/QR associations, QR PNG/ZIP downloads, printed stickers,
 Leaflet pole location selection/previews, and public read-only pole information.
 Complaints, GIS Map, Ward Analytics, Reports, and Settings remain explicit placeholders.
+Public website scope includes the homepage, active-pole QR gallery, read-only pole details/map,
+complaint-registration placeholder carrying Pole ID, and honest tracking placeholder.
 Do not implement citizen complaint submission, complaint management, the full GIS module, or analytics until requested.
 The user specifically requires preserving the existing login/dashboard appearance while adding this module.
+The public tagline is “Brighter Streets. Better Communities.” Keep the existing admin login copy unchanged.
+The public gallery lists only operationally `Active`, non-archived poles; scanned non-archived poles remain viewable even when under maintenance or inactive.
+Do not introduce SQLite, duplicate records, or a replacement database. Reuse the existing PostgreSQL tables and QR associations.
 
 ## User preferences
 
 Use the official palette consistently: Forest Teal `#164E50`, Light Orange `#F3A65A`, page `#F4F7F5`, card white,
 primary text `#263238`, secondary `#64716D`, success `#26966F`, warning `#E6A23C`, danger `#D9534F`.
 Teal is the primary brand/navigation color; orange is restrained and must not form large background areas.
-The user wants a working application, not static mockups, and explicitly restricts this stage to the authentication/dashboard shell.
+The user wants a working application, not static mockups. Follow the current Product scope above.
 
 ## Gotchas
 
@@ -62,6 +67,7 @@ The user wants a working application, not static mockups, and explicitly restric
 - QR associations store permanent relative pole paths; complete QR destinations use the current serving origin, or `PUBLIC_APP_URL` when configured to a verified published URL.
 - Preview QR codes are test-only. Publish before printing permanent field stickers, and retain the published origin for already printed codes.
 - `node scripts/src/test-light-poles.mjs` — checks API CRUD, ID concurrency, validation, QR decoding/downloads, and unauthorized access; creates and archives only its own test poles.
+- `node scripts/src/test-public-poles.mjs` — read-only public API/QR decoding checks and existing admin-access regression check.
 
 ## Pointers
 

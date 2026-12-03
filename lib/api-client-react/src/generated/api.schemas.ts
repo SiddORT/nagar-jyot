@@ -110,6 +110,7 @@ export interface PublicPole {
   zone: string;
   ward: string;
   street: string;
+  address: string;
   latitude: number;
   longitude: number;
   operationalStatus: string;

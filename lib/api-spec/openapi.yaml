@@ -148,6 +148,40 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PoleQr" }
+  /poles:
+    get:
+      operationId: listPublicPoles
+      summary: List operationally active, non-archived public poles
+      responses:
+        "200":
+          description: Existing PostgreSQL poles available in the public gallery
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PublicPole" }
+  /poles/{code}/qr:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
+    get:
+      operationId: getPublicPoleQr
+      responses:
+        "200":
+          description: Real public QR image and encoded pole destination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PoleQr" }
+  /poles/{code}/qr.png:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
+    get:
+      operationId: downloadPublicPoleQr
+      responses:
+        "200":
+          description: Downloadable public pole QR
+          content:
+            image/png:
+              schema: { type: string, format: binary }
   /poles/{code}:
     parameters:
       - { name: code, in: path, required: true, schema: { type: string, pattern: "^LP-MH-[0-9]{4,}$" } }
@@ -249,12 +283,13 @@ components:
         isPreview: { type: boolean }
     PublicPole:
       type: object
-      required: [poleCode, zone, ward, street, latitude, longitude, operationalStatus, isDemo]
+      required: [poleCode, zone, ward, street, address, latitude, longitude, operationalStatus, isDemo]
       properties:
         poleCode: { type: string }
         zone: { type: string }
         ward: { type: string }
         street: { type: string }
+        address: { type: string }
         latitude: { type: number }
         longitude: { type: number }
         operationalStatus: { type: string }

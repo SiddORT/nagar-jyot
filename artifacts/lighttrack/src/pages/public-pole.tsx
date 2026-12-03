@@ -1,68 +1,88 @@
-import { useEffect } from 'react';
-import { useParams } from 'wouter';
-import { Archive, Clock, MapPinned, SearchX } from 'lucide-react';
+import { Link, useParams } from 'wouter';
+import { Archive, ArrowLeft, ArrowRight, Megaphone, SearchX } from 'lucide-react';
 import { useGetPublicPole, getGetPublicPoleQueryKey } from '@workspace/api-client-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BrandMark } from '@/components/brand';
 import { errorStatus } from '@/lib/auth';
 import { apiMessage, coord } from '@/lib/poles';
 import { DemoTag, ErrorPanel, Field, StatusBadge } from '@/components/poles/bits';
+import { PoleLocationMap } from '@/components/poles/pole-map';
+import { PublicLayout, usePageMeta } from '@/components/public/layout';
+import { QrBlock } from '@/pages/public-poles';
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-[100dvh] bg-[#F4F7F5]">
-      <header className="bg-[#164E50] px-5 py-4"><div className="mx-auto max-w-md"><BrandMark light /></div></header>
-      <main className="mx-auto max-w-md px-5 py-6">{children}</main>
-    </div>
-  );
-}
+const CODE_RE = /^[A-Za-z0-9-]{1,40}$/;
 
-function Notice({ icon: Icon, title, text, testId }: { icon: typeof Archive; title: string; text: string; testId: string }) {
+export function Notice({ icon: Icon, title, text, testId }: { icon: typeof Archive; title: string; text: string; testId: string }) {
   return (
-    <div className="lt-rise rounded-2xl border border-card-border bg-white px-6 py-10 text-center" data-testid={testId}>
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#164E50]/8 text-[#164E50]"><Icon className="h-5 w-5" /></div>
-      <h1 className="mt-4 text-lg font-bold text-[#164E50]">{title}</h1>
+    <div className="lt-rise mx-auto max-w-lg rounded-2xl border border-[#E1E8E4] bg-white px-6 py-12 text-center" data-testid={testId}>
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#164E50]/8 text-[#164E50]"><Icon className="h-6 w-6" /></div>
+      <h1 className="mt-4 text-xl font-bold text-[#164E50]">{title}</h1>
       <p className="mt-2 text-sm text-[#64716D]">{text}</p>
+      <Link href="/poles" className="mt-6 inline-flex h-11 items-center gap-1.5 rounded-lg bg-[#164E50] px-5 text-sm font-bold text-white" data-testid="link-browse-poles"><ArrowLeft className="h-4 w-4" />Browse registered poles</Link>
     </div>
   );
 }
 
 export default function PublicPolePage() {
-  const { code = '' } = useParams<{ code: string }>();
-  const q = useGetPublicPole(code, { query: { queryKey: getGetPublicPoleQueryKey(code), enabled: !!code } });
-  useEffect(() => { document.title = `Pole ${code} · LightTrack`; }, [code]);
+  const { code: raw = '' } = useParams<{ code: string }>();
+  let code = '';
+  try { code = decodeURIComponent(raw).trim(); } catch { /* Malformed IDs use the friendly not-found state. */ }
+  const ok = CODE_RE.test(code);
+  const q = useGetPublicPole(code, { query: { queryKey: getGetPublicPoleQueryKey(code), enabled: ok, staleTime: 30_000, refetchOnWindowFocus: true } });
+  usePageMeta(`Pole ${code || ''} · LightTrack`, `Registered streetlight ${code}: location, status and issue reporting.`);
 
   let body: React.ReactNode;
-  if (q.isLoading) body = <div className="space-y-3"><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-32 rounded-2xl" /></div>;
-  else if (q.isError) {
-    const s = errorStatus(q.error);
-    if (s === 410) body = <Notice icon={Archive} testId="status-pole-archived" title="This pole is archived" text={`Pole ${code} has been retired from the active registry. Reports cannot be submitted for it.`} />;
-    else if (s === 404) body = <Notice icon={SearchX} testId="status-pole-missing" title="Pole not found" text={`We could not find a registered streetlight with ID ${code}. Check the sticker and scan again.`} />;
-    else body = <ErrorPanel title="Couldn't load pole information" message={apiMessage(q.error)} onRetry={() => q.refetch()} retrying={q.isFetching} />;
-  } else if (q.data) {
+  const s = q.isError ? errorStatus(q.error) : null;
+  if (!ok || s === 404 || s === 400) body = <Notice icon={SearchX} testId="status-pole-missing" title="Light pole not found" text={`We could not find a registered streetlight with ID ${code || '(blank)'}. Check the sticker and try again.`} />;
+  else if (s === 410) body = <Notice icon={Archive} testId="status-pole-archived" title="This pole is archived" text={`Pole ${code} has been retired from the active registry. Reports cannot be submitted for it.`} />;
+  else if (q.isLoading) body = <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]"><Skeleton className="h-96 rounded-2xl" /><Skeleton className="h-96 rounded-2xl" /></div>;
+  else if (q.isError) body = <ErrorPanel title="Couldn't load pole information" message={apiMessage(q.error)} onRetry={() => q.refetch()} retrying={q.isFetching} />;
+  else if (q.data) {
     const p = q.data;
     body = (
-      <div className="space-y-4">
-        <section className="lt-rise rounded-2xl border border-card-border bg-white p-6">
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#F3A65A]">Smart streetlight</p>
-          <h1 className="mt-1 font-mono text-2xl font-bold text-[#164E50]" data-testid="text-public-pole-code">{p.poleCode}</h1>
-          <div className="mt-2 flex flex-wrap gap-2"><StatusBadge status={p.operationalStatus} />{p.isDemo && <DemoTag />}</div>
-          <dl className="mt-5 grid grid-cols-2 gap-4">
-            <Field label="Ward">{p.ward}</Field>
-            <Field label="Zone">{p.zone}</Field>
-            <div className="col-span-2"><Field label="Street / Area">{p.street}</Field></div>
-            <div className="col-span-2"><Field label="Location" mono><span className="inline-flex items-center gap-1.5"><MapPinned className="h-3.5 w-3.5 text-[#F3A65A]" />{coord(p.latitude)}, {coord(p.longitude)}</span></Field></div>
-          </dl>
-          {p.isDemo && <p className="mt-4 text-xs text-[#64716D]">This is a fictional demonstration pole, not a real municipal asset.</p>}
-        </section>
-        <section className="lt-rise rounded-2xl border border-dashed border-[#F3A65A]/60 bg-[#F3A65A]/8 p-6 text-center" style={{ animationDelay: '80ms' }} data-testid="status-complaint-coming-soon">
-          <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-white text-[#b0691d]"><Clock className="h-5 w-5" /></div>
-          <h2 className="mt-3 font-bold text-[#164E50]">Complaint reporting coming soon</h2>
-          <p className="mt-1 text-sm text-[#64716D]">The citizen complaint form for this streetlight is not available yet. Please contact your municipal ward office to report a fault in the meantime.</p>
-        </section>
+      <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+        <div className="space-y-5">
+          <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6 sm:p-8">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#E08A2E]">Registered streetlight</p>
+            <h1 className="mt-1 font-mono text-3xl font-bold text-[#164E50]" data-testid="text-public-pole-code">{p.poleCode}</h1>
+            <div className="mt-3 flex flex-wrap gap-2"><StatusBadge status={p.operationalStatus} />{p.isDemo && <DemoTag />}</div>
+            <dl className="mt-6 grid grid-cols-2 gap-5">
+              <Field label="Ward">{p.ward}</Field>
+              <Field label="Zone">{p.zone}</Field>
+              <div className="col-span-2"><Field label="Street name">{p.street}</Field></div>
+              <div className="col-span-2"><Field label="Registered address">{p.address}</Field></div>
+              <Field label="Latitude" mono>{coord(p.latitude)}</Field>
+              <Field label="Longitude" mono>{coord(p.longitude)}</Field>
+            </dl>
+            {p.isDemo && <p className="mt-5 rounded-lg bg-[#F4F7F5] px-3 py-2 text-xs text-[#64716D]">This is a fictional demonstration pole, not a real municipal asset.</p>}
+          </section>
+          <section className="lt-rise" style={{ animationDelay: '80ms' }}>
+            <PoleLocationMap lat={p.latitude} lng={p.longitude} code={p.poleCode} ward={p.ward} street={p.street} />
+          </section>
+        </div>
+        <aside className="space-y-5">
+          <section className="lt-rise rounded-2xl bg-[#164E50] p-6 text-white sm:p-7" style={{ animationDelay: '120ms' }}>
+            <Megaphone className="h-6 w-6 text-[#F3A65A]" />
+            <h2 className="mt-3 text-xl font-bold">Something wrong with this light?</h2>
+            <p className="mt-1.5 text-sm text-white/75">Flickering, dark, damaged or leaning. Report it against this exact pole so the right crew is sent.</p>
+            <Link href={`/complaint/register?poleId=${encodeURIComponent(p.poleCode)}`} data-testid="link-report-issue" className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#F3A65A] font-bold text-[#123F41] transition hover:-translate-y-0.5">
+              Report an Issue with This Pole <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </section>
+          <section className="lt-rise rounded-2xl border border-[#E1E8E4] bg-white p-6" style={{ animationDelay: '160ms' }}>
+            <h2 className="mb-4 text-sm font-bold text-[#164E50]">Pole QR code</h2>
+            <QrBlock code={p.poleCode} size="lg" />
+          </section>
+        </aside>
       </div>
     );
   }
 
-  return <Shell>{body}<p className="mt-8 text-center text-[11px] text-[#64716D]">LightTrack · Light Pole Complaint Management System</p></Shell>;
+  return (
+    <PublicLayout>
+      <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-12">
+        <Link href="/poles" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#64716D] hover:text-[#164E50]" data-testid="link-back-gallery"><ArrowLeft className="h-4 w-4" />All light poles</Link>
+        {body}
+      </div>
+    </PublicLayout>
+  );
 }

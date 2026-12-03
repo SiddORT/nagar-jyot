@@ -5,7 +5,7 @@ import { db, lightPoles } from "@workspace/db";
 import {
   ListPolesQueryParams, ListPolesResponse, CreatePoleBody, CreatePoleResponse,
   GetPoleParams, GetPoleResponse, UpdatePoleBody, UpdatePoleResponse,
-  GetPoleQrResponse, GetPublicPoleResponse, GetPoleOptionsResponse,
+  GetPoleQrResponse, GetPoleOptionsResponse,
 } from "@workspace/api-zod";
 import { requireAdmin } from "../lib/auth";
 import { wards, statuses, serializePole, poleDestination, qrPng } from "../lib/poles";
@@ -144,9 +144,5 @@ router.get("/admin/poles/:code/qr", loadPole, async (req, res): Promise<void> =>
 router.get("/admin/poles/:code/qr.png", loadPole, async (req, res): Promise<void> => {
   const pole = res.locals.pole;
   res.type("png").attachment(`${pole.poleCode}.png`).send(await qrPng(poleDestination(req, pole).url));
-});
-router.get("/poles/:code", loadPole, (_req, res) => {
-  res.set("Cache-Control", "no-store");
-  res.json(GetPublicPoleResponse.parse(res.locals.pole));
 });
 export default router;

@@ -9,9 +9,13 @@ import { DashboardPage, PlaceholderPage } from '@/pages/admin-pages';
 import LightPolesPage from '@/pages/light-poles';
 import PoleDetailPage from '@/pages/pole-detail';
 import PublicPolePage from '@/pages/public-pole';
+import HomePage from '@/pages/home';
+import PublicPolesPage from '@/pages/public-poles';
+import TrackPage from '@/pages/track';
+import ComplaintRegisterPage from '@/pages/complaint-register';
 import { AdminShell } from '@/components/admin-shell';
 import { useCrossTabAuthSync } from '@/lib/auth';
-import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -42,7 +46,10 @@ function Router() {
   return (
     <RoutedErrorBoundary>
       <Switch>
-        <Route path="/"><Redirect to="/admin" replace /></Route>
+        <Route path="/" component={HomePage} />
+        <Route path="/poles" component={PublicPolesPage} />
+        <Route path="/track" component={TrackPage} />
+        <Route path="/complaint/register" component={ComplaintRegisterPage} />
         <Route path="/login" component={LoginPage} />
         <Route path="/pole/:code" component={PublicPolePage} />
         <Route path="/admin" component={AdminRoutes} />

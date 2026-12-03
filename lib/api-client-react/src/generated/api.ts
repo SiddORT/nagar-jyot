@@ -1033,6 +1033,297 @@ export function useGetPoleQr<TData = Awaited<ReturnType<typeof getPoleQr>>, TErr
 
 
 
+export const getListPublicPolesUrl = () => {
+
+
+
+
+  return `/api/poles`
+}
+
+/**
+ * @summary List operationally active, non-archived public poles
+ */
+export const listPublicPoles = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicPole[]> => {
+
+  return customFetch<PublicPole[]>(getListPublicPolesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicPolesQueryKey = () => {
+    return [
+    `/api/poles`
+    ] as const;
+    }
+
+
+export const getListPublicPolesQueryOptions = <TData = Awaited<ReturnType<typeof listPublicPoles>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicPoles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicPolesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicPoles>>> = ({ signal }) => listPublicPoles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicPoles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPublicPolesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicPoles>>>
+export type ListPublicPolesQueryError = ErrorType<unknown>
+
+
+export function useListPublicPoles<TData = Awaited<ReturnType<typeof listPublicPoles>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicPoles>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicPoles>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicPoles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPublicPoles<TData = Awaited<ReturnType<typeof listPublicPoles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicPoles>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicPoles>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicPoles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPublicPoles<TData = Awaited<ReturnType<typeof listPublicPoles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicPoles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List operationally active, non-archived public poles
+ */
+
+export function useListPublicPoles<TData = Awaited<ReturnType<typeof listPublicPoles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicPoles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPublicPolesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicPoleQrUrl = (code: string,) => {
+
+
+
+
+  return `/api/poles/${code}/qr`
+}
+
+export const getPublicPoleQr = async (code: string, options?: Parameters<typeof customFetch>[1]): Promise<PoleQr> => {
+
+  return customFetch<PoleQr>(getGetPublicPoleQrUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicPoleQrQueryKey = (code: string,) => {
+    return [
+    `/api/poles/${code}/qr`
+    ] as const;
+    }
+
+
+export const getGetPublicPoleQrQueryOptions = <TData = Awaited<ReturnType<typeof getPublicPoleQr>>, TError = ErrorType<unknown>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicPoleQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicPoleQrQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicPoleQr>>> = ({ signal }) => getPublicPoleQr(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicPoleQr>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPublicPoleQrQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicPoleQr>>>
+export type GetPublicPoleQrQueryError = ErrorType<unknown>
+
+
+export function useGetPublicPoleQr<TData = Awaited<ReturnType<typeof getPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicPoleQr>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicPoleQr>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicPoleQr>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicPoleQr<TData = Awaited<ReturnType<typeof getPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicPoleQr>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicPoleQr>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicPoleQr>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicPoleQr<TData = Awaited<ReturnType<typeof getPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicPoleQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPublicPoleQr<TData = Awaited<ReturnType<typeof getPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicPoleQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPublicPoleQrQueryOptions(code,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDownloadPublicPoleQrUrl = (code: string,) => {
+
+
+
+
+  return `/api/poles/${code}/qr.png`
+}
+
+export const downloadPublicPoleQr = async (code: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadPublicPoleQrUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadPublicPoleQrQueryKey = (code: string,) => {
+    return [
+    `/api/poles/${code}/qr.png`
+    ] as const;
+    }
+
+
+export const getDownloadPublicPoleQrQueryOptions = <TData = Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError = ErrorType<unknown>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadPublicPoleQrQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadPublicPoleQr>>> = ({ signal }) => downloadPublicPoleQr(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DownloadPublicPoleQrQueryResult = NonNullable<Awaited<ReturnType<typeof downloadPublicPoleQr>>>
+export type DownloadPublicPoleQrQueryError = ErrorType<unknown>
+
+
+export function useDownloadPublicPoleQr<TData = Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadPublicPoleQr>>,
+          TError,
+          Awaited<ReturnType<typeof downloadPublicPoleQr>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDownloadPublicPoleQr<TData = Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadPublicPoleQr>>,
+          TError,
+          Awaited<ReturnType<typeof downloadPublicPoleQr>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDownloadPublicPoleQr<TData = Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useDownloadPublicPoleQr<TData = Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicPoleQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDownloadPublicPoleQrQueryOptions(code,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetPublicPoleUrl = (code: string,) => {
 
 
